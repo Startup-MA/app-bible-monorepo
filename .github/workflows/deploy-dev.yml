@@ -62,14 +62,14 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/web-service:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/web-service:${{ steps.vars.outputs.sha_short }}
           build-args: |
-            REACT_APP_BACKEND_URL=${{ secrets.BACKEND_URL_DEV }}
+            REACT_APP_BACKEND_URL=${{ secrets.BACKEND_URL }}
             REACT_APP_PADDLE_INITIALIZE_TOKEN=${{ secrets.PADDLE_INITIALIZE_TOKEN_SANDBOX }}
-            REACT_APP_NODE_ENV=${{ secrets.NODE_ENV_DEV }}
-            REACT_APP_PADDLE_ENVIRONMENT=${{ secrets.PADDLE_ENVIRONMENT_DEV }}
-            REACT_APP_GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID_DEV }}
-            REACT_APP_GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET_DEV }}
-            REACT_APP_APPLE_SERVICE_ID=${{ secrets.APPLE_SERVICE_ID_DEV}}
-            REACT_APP_SUPPORT_EMAIL=${{ secrets.SUPPORT_EMAIL }}
+            REACT_APP_NODE_ENV=${{ vars.NODE_ENV }}
+            REACT_APP_PADDLE_ENVIRONMENT=${{ vars.PADDLE_ENVIRONMENT_SANDBOX }}
+            REACT_APP_GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
+            REACT_APP_GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
+            REACT_APP_APPLE_SERVICE_ID=${{ secrets.APPLE_SERVICE_ID }}
+            REACT_APP_SUPPORT_EMAIL=${{ vars.SUPPORT_EMAIL }}
             REACT_APP_PREMIUM_PRODUCT_ID=${{ vars.PREMIUM_PRODUCT_ID }}
             REACT_APP_FREE_TRIAL_MONTHLY_PRICE_ID=${{ vars.FREE_TRIAL_MONTHLY_PRICE_ID }}
             REACT_APP_MONTHLY_PRICE_ID=${{ vars.MONTHLY_PRICE_ID }}
@@ -79,6 +79,9 @@ jobs:
   deploy-to-droplet:
     needs: build-and-push
     runs-on: ubuntu-latest
+
+    environment: dev
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -91,9 +94,9 @@ jobs:
       - name: Copy docker-compose file to Droplet
         uses: appleboy/scp-action@v0.1.4
         with:
-          host: ${{ secrets.DROPLET_IP_DEV }}
+          host: ${{ secrets.DROPLET_IP }}
           username: root
-          key: ${{ secrets.DO_SSH_KEY_DEV }}
+          key: ${{ secrets.DO_SSH_KEY }}
           source: "docker-compose.yml, db"
           target: "/root/app-bible-backend"
           timeout: 120s
@@ -102,9 +105,9 @@ jobs:
       - name: Deploy to DigitalOcean via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.DROPLET_IP_DEV }}
+          host: ${{ secrets.DROPLET_IP }}
           username: root
-          key: ${{ secrets.DO_SSH_KEY_DEV }}
+          key: ${{ secrets.DO_SSH_KEY }}
           script: |
             cd /root/app-bible-backend
             
@@ -113,137 +116,105 @@ jobs:
             cat << 'EOF' > .env
             IMAGE_TAG=${{ steps.vars.outputs.sha_short }}
             DOCKERHUB_USERNAME=${{ secrets.DOCKERHUB_USERNAME }}
-            API_PORT=${{ secrets.API_PORT }}
             FRONTEND_PORT=${{ secrets.FRONTEND_PORT }}
             PGDATABASE=${{ secrets.PGDATABASE }}
             PGPASSWORD=${{ secrets.PGPASSWORD }}
             PGUSER=${{ secrets.PGUSER }}
-            TASKS_STREAM_NAME=${{secrets.TASKS_STREAM_NAME}}
-            DEAD_MESSAGES_QUEUE_NAME=${{secrets.DEAD_MESSAGES_QUEUE_NAME}}
-            TASKS_GROUP_NAME=${{secrets.TASKS_GROUP_NAME}}
-            EMAILS_STREAM_NAME=${{secrets.EMAILS_STREAM_NAME}}
-            MAILERS_GROUP_NAME=${{secrets.MAILERS_GROUP_NAME}}
-            DEAD_MESS_EMAIL_QUEUE_NAME=${{secrets.DEAD_MESS_EMAIL_QUEUE_NAME}}
             EOF
 
             # API envs
             cat << 'EOF' > .env.api
-            NODE_ENV=${{ secrets.NODE_ENV_DEV }}
-            FRONT_URL=${{ secrets.FRONTEND_URL_DEV}}
+            NODE_ENV=${{ vars.NODE_ENV }}
+            FRONT_URL=${{ secrets.FRONTEND_URL}}
             PGDATABASE=${{ secrets.PGDATABASE }}
             PGHOST=${{ secrets.PGHOST }}
             PGPASSWORD=${{ secrets.PGPASSWORD }}
             PGPORT=${{ secrets.PGPORT }}
             PGUSER=${{ secrets.PGUSER }}
-            MAX=${{ secrets.MAX }}
-            CONNECTION_TIMEOUT_MILLIS=${{ secrets.CONNECTION_TIMEOUT_MILLIS }}
-            IDLE_TIMEOUT_MILLIS=${{ secrets.IDLE_TIMEOUT_MILLIS }}
+            MAX=${{ vars.MAX }}
+            CONNECTION_TIMEOUT_MILLIS=${{ vars.CONNECTION_TIMEOUT_MILLIS }}
+            IDLE_TIMEOUT_MILLIS=${{ vars.IDLE_TIMEOUT_MILLIS }}
             ADMIN_EMAILS=${{ secrets.ADMIN_EMAILS }}
             ADMIN_PASSWORDS_HASHES='${{ secrets.ADMIN_PASSWORDS_HASHES }}'
             APP_PORT=${{ secrets.API_PORT }}
-            REDIS_TASKSQUEUE_URL=${{ secrets.REDIS_TASKSQUEUE_URL }}
-            REDIS_MAILER_URL=${{ secrets.REDIS_MAILER_URL }}
-            REDIS_CACHE_URL=${{ secrets.REDIS_CACHE_URL }}
-            TASKS_STREAM_NAME=${{ secrets.TASKS_STREAM_NAME }}
-            MAILER_STREAM_NAME=${{ secrets.MAILER_STREAM_NAME }}
-            DEAD_MESSAGES_QUEUE_NAME_TASKQUEUE=${{ secrets.DEAD_MESS_REG_QUEUE_NAME }}
-            DEAD_MESSAGES_QUEUE_NAME_EMAILS=${{ secrets.DEAD_MESS_EMAIL_QUEUE_NAME }}
-            GROUP_NAME_TAKSQUEUE=${{ secrets.TASKS_GROUP_NAME }}
-            GROUP_NAME_EMAILS=${{ secrets.MAILERS_GROUP_NAME }}
+            REDIS_TASKSQUEUE_URL=${{ vars.REDIS_TASKSQUEUE_URL }}
+            REDIS_MAILER_URL=${{ vars.REDIS_MAILER_URL }}
+            REDIS_CACHE_URL=${{ vars.REDIS_CACHE_URL }}
+            TASKS_STREAM_NAME=${{ vars.TASKS_STREAM_NAME }}
+            MAILER_STREAM_NAME=${{ vars.MAILER_STREAM_NAME }}
+            DEAD_MESSAGES_QUEUE_NAME_TASKQUEUE=${{ vars.DEAD_MESS_REG_QUEUE_NAME }}
+            DEAD_MESSAGES_QUEUE_NAME_EMAILS=${{ vars.DEAD_MESS_EMAIL_QUEUE_NAME }}
+            GROUP_NAME_TAKSQUEUE=${{ vars.TASKS_GROUP_NAME }}
+            GROUP_NAME_EMAILS=${{ vars.MAILERS_GROUP_NAME }}
             REDIS_SESSION_SECRET=${{ secrets.REDIS_SESSION_SECRET }}
-            SALT_ROUNDS=${{ secrets.SALT_ROUNDS_DEV }}
+            SALT_ROUNDS=${{ secrets.SALT_ROUNDS }}
             PADDLE_ALLOW_LIST=${{ secrets.PADDLE_SANDBOX_ALLOW_LIST }}
             PADDLE_API_KEY=${{ secrets.PADDLE_API_KEY_SANDBOX }}
             PADDLE_WEBHOOK_SECRET_KEY=${{ secrets.PADDLE_WEBHOOK_SECRET_KEY_SANDBOX }}
             PADDLE_API_URL=${{ secrets.PADDLE_API_URL_SANDBOX }}
-            OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY_DEV }}
-            GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID_DEV }}
-            GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET_DEV }}
+            OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
+            GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
+            GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
             BACKEND_URL=${{ secrets.BACKEND_URL_DEV }}
             APPLE_TEAM_ID=${{ secrets.APPLE_TEAM_ID }}
-            APPLE_KEY_ID=${{ secrets.APPLE_KEY_ID_DEV}}
-            APPLE_SERVICE_ID=${{ secrets.APPLE_SERVICE_ID_DEV }}
-            APPLE_PRIVATE_KEY="${{ secrets.APPLE_PRIVATE_KEY_DEV }}"
-            APPLE_APP_ID=${{ secrets.APPLE_APP_ID_DEV }}
-            ANDROID_PACKAGE_NAME=${{ secrets.ANDROID_PACKAGE_NAME_DEV }}
-            GOOGLE_PLAY_SANDBOX=${{ secrets.GOOGLE_PLAY_SANDBOX_DEV }}
-            GOOGLE_PLAY_PACKAGE_NAME=${{ secrets.ANDROID_PACKAGE_NAME_DEV }}
+            APPLE_KEY_ID=${{ secrets.APPLE_KEY_ID }}
+            APPLE_SERVICE_ID=${{ secrets.APPLE_SERVICE_ID }}
+            APPLE_PRIVATE_KEY="${{ secrets.APPLE_PRIVATE_KEY }}"
+            APPLE_APP_ID=${{ secrets.APPLE_APP_ID }}
+            ANDROID_PACKAGE_NAME=${{ secrets.ANDROID_PACKAGE_NAME }}
+            GOOGLE_PLAY_SANDBOX=${{ secrets.GOOGLE_PLAY_SANDBOX }}
+            GOOGLE_PLAY_PACKAGE_NAME=${{ secrets.ANDROID_PACKAGE_NAME }}
             GOOGLE_PLAY_SERVICE_ACCOUNT_FILE=${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_FILE_DEV }}
             GOOGLE_PLAY_PLANS=premium:monthly:Premium:month,premium:yearly:Premium:year
             GOOGLE_PUBSUB_PUSH_AUDIENCE=${{ secrets.BACKEND_URL_DEV }}/api/webhooks/google
             GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL=${{ secrets.GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_DEV }}
             EOF
             
-            # # EMPEROR-CONSUMER envs
-
-            # cat << 'EOF' > .env.emperor-consumer
-            # NODE_ENV=${{ secrets.NODE_ENV_DEV }}
-            # REDIS_ROME_URL=${{ secrets.REDIS_ROME_URL }}
-            # REDIS_MAILER_URL=${{ secrets.REDIS_MAILER_URL }}
-            # STREAM_NAME=${{ secrets.PRIV_STREAM_NAME }}
-            # MAILER_STREAM_NAME=${{ secrets.MAILER_STREAM_NAME }}
-            # DEAD_MESSAGES_QUEUE_NAME=${{ secrets.DEAD_MESS_PRIV_QUEUE_NAME }}
-            # GROUP_NAME=${{ secrets.PRIV_GROUP_NAME }}
-            # DELIVERIES_COUNTER_LIMIT=${{ secrets.DELIVERIES_COUNTER_LIMIT }}
-            # COUNT=${{ secrets.COUNT }}
-            # BLOCK=${{ secrets.BLOCK }}
-            # CLAIM=${{ secrets.CLAIM }}
-            # SLEEP=${{ secrets.SLEEP }}
-            # PGDATABASE=${{ secrets.PGDATABASE }}
-            # PGHOST=${{ secrets.PGHOST }}
-            # PGPASSWORD=${{ secrets.PGPASSWORD }}
-            # PGPORT=${{ secrets.PGPORT }}
-            # PGUSER=${{ secrets.PGUSER }}
-            # MAX=${{ secrets.MAX }}
-            # CONNECTION_TIMEOUT_MILLIS=${{ secrets.CONNECTION_TIMEOUT_MILLIS }}
-            # IDLE_TIMEOUT_MILLIS=${{ secrets.IDLE_TIMEOUT_MILLIS }}
-            # EOF
-            
             # MAILER envs
 
             cat << 'EOF' > .env.mailer
-            NODE_ENV=${{ secrets.NODE_ENV_DEV }}
-            REDIS_MAILER_URL=${{ secrets.REDIS_MAILER_URL }}
-            REDIS_CACHE_URL=${{ secrets.REDIS_CACHE_URL }}
-            STREAM_NAME=${{ secrets.MAILER_STREAM_NAME }}
-            DEAD_MESSAGES_QUEUE_NAME=${{ secrets.DEAD_MESS_EMAIL_QUEUE_NAME }}
-            GROUP_NAME=${{ secrets.MAILERS_GROUP_NAME }}
-            DELIVERIES_COUNTER_LIMIT=${{ secrets.DELIVERIES_COUNTER_LIMIT }}
-            COUNT=${{ secrets.COUNT }}
-            BLOCK=${{ secrets.BLOCK }}
-            CLAIM=${{ secrets.CLAIM }}
-            SLEEP=${{ secrets.SLEEP }}
+            NODE_ENV=${{ vars.NODE_ENV }}
+            REDIS_MAILER_URL=${{ vars.REDIS_MAILER_URL }}
+            REDIS_CACHE_URL=${{ vars.REDIS_CACHE_URL }}
+            STREAM_NAME=${{ vars.MAILER_STREAM_NAME }}
+            DEAD_MESSAGES_QUEUE_NAME=${{ vars.DEAD_MESS_EMAIL_QUEUE_NAME }}
+            GROUP_NAME=${{ vars.MAILERS_GROUP_NAME }}
+            DELIVERIES_COUNTER_LIMIT=${{ vars.DELIVERIES_COUNTER_LIMIT }}
+            COUNT=${{ vars.COUNT }}
+            BLOCK=${{ vars.BLOCK }}
+            CLAIM=${{ vars.CLAIM }}
+            SLEEP=${{ vars.SLEEP }}
             APP_PORT=${{ secrets.API_PORT }}
             RESEND_API_KEY=${{ secrets.RESEND_API_KEY }}
-            RESEND_FROM_ADDRESS=${{ secrets.RESEND_FROM_ADDRESS_DEV }}
+            RESEND_FROM_ADDRESS=${{ secrets.RESEND_FROM_ADDRESS }}
             EOF
             
             # SOLDIER-CONSUMER envs
 
             cat << 'EOF' > .env.soldier-consumer
-            NODE_ENV=${{ secrets.NODE_ENV_DEV }}
-            REDIS_TASKSQUEUE_URL=${{ secrets.REDIS_TASKSQUEUE_URL }}
-            REDIS_MAILER_URL=${{ secrets.REDIS_MAILER_URL }}
-            MAILER_STREAM_NAME=${{ secrets.MAILER_STREAM_NAME }}
-            TASKS_STREAM_NAME=${{ secrets.TASKS_STREAM_NAME }}
-            DEAD_MESSAGES_QUEUE_NAME=${{ secrets.DEAD_MESS_REG_QUEUE_NAME }}
-            GROUP_NAME=${{ secrets.TASKS_GROUP_NAME }}
-            DELIVERIES_COUNTER_LIMIT=${{ secrets.DELIVERIES_COUNTER_LIMIT }}
-            COUNT=${{ secrets.COUNT }}
-            BLOCK=${{ secrets.BLOCK }}
-            CLAIM=${{ secrets.CLAIM }}
-            SLEEP=${{ secrets.SLEEP }}
+            NODE_ENV=${{ vars.NODE_ENV }}
+            REDIS_TASKSQUEUE_URL=${{ vars.REDIS_TASKSQUEUE_URL }}
+            REDIS_MAILER_URL=${{ vars.REDIS_MAILER_URL }}
+            MAILER_STREAM_NAME=${{ vars.MAILER_STREAM_NAME }}
+            TASKS_STREAM_NAME=${{ vars.TASKS_STREAM_NAME }}
+            DEAD_MESSAGES_QUEUE_NAME=${{ vars.DEAD_MESS_REG_QUEUE_NAME }}
+            GROUP_NAME=${{ vars.TASKS_GROUP_NAME }}
+            DELIVERIES_COUNTER_LIMIT=${{ vars.DELIVERIES_COUNTER_LIMIT }}
+            COUNT=${{ vars.COUNT }}
+            BLOCK=${{ vars.BLOCK }}
+            CLAIM=${{ vars.CLAIM }}
+            SLEEP=${{ vars.SLEEP }}
             APP_PORT=${{ secrets.API_PORT }}
             PGDATABASE=${{ secrets.PGDATABASE }}
             PGHOST=${{ secrets.PGHOST }}
             PGPASSWORD=${{ secrets.PGPASSWORD }}
             PGPORT=${{ secrets.PGPORT }}
             PGUSER=${{ secrets.PGUSER }}
-            MAX=${{ secrets.MAX }}
-            CONNECTION_TIMEOUT_MILLIS=${{ secrets.CONNECTION_TIMEOUT_MILLIS }}
-            IDLE_TIMEOUT_MILLIS=${{ secrets.IDLE_TIMEOUT_MILLIS }}
+            MAX=${{ vars.MAX }}
+            CONNECTION_TIMEOUT_MILLIS=${{ vars.CONNECTION_TIMEOUT_MILLIS }}
+            IDLE_TIMEOUT_MILLIS=${{ vars.IDLE_TIMEOUT_MILLIS }}
             FRONT_URL=${{ secrets.FRONTEND_URL_DEV }}
-            SUPPORT_EMAIL=${{ secrets.SUPPORT_EMAIL }}
+            SUPPORT_EMAIL=${{ vars.SUPPORT_EMAIL }}
             EOF
 
             docker compose down

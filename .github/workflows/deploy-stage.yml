@@ -18,6 +18,9 @@ jobs:
   terraform:
     name: Run Terraform (DigitalOcean)
     runs-on: ubuntu-latest
+
+    environment: stage
+    
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -54,7 +57,9 @@ jobs:
   deploy-frontend:
     name: Sync Frontend to Backblaze B2
     runs-on: ubuntu-latest
+
     environment: stage
+    
     needs: terraform # Waits for Phase 1 to finish
     if: ${{ github.event_name == 'push' || inputs.deploy_frontend == true }}
     steps:
@@ -69,14 +74,14 @@ jobs:
       - name: Build Frontend
         working-directory: ./web-service
         env:
-          REACT_APP_BACKEND_URL: ${{ secrets.BACKEND_URL_STAGE }}
+          REACT_APP_BACKEND_URL: ${{ secrets.BACKEND_URL }}
           REACT_APP_PADDLE_INITIALIZE_TOKEN: ${{ secrets.PADDLE_INITIALIZE_TOKEN_SANDBOX }}
-          REACT_APP_NODE_ENV: ${{ secrets.NODE_ENV_STAGE }}
-          REACT_APP_PADDLE_ENVIRONMENT: ${{ secrets.PADDLE_ENVIRONMENT_STAGE}}
-          REACT_APP_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID_STAGE }}
-          REACT_APP_GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET_STAGE }}
-          REACT_APP_APPLE_SERVICE_ID: ${{ secrets.APPLE_SERVICE_ID_STAGE }}
-          REACT_APP_SUPPORT_EMAIL: ${{ secrets.SUPPORT_EMAIL }}
+          REACT_APP_NODE_ENV: ${{ vars.NODE_ENV }}
+          REACT_APP_PADDLE_ENVIRONMENT: ${{ secrets.PADDLE_ENVIRONMENT_SANDBOX}}
+          REACT_APP_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          REACT_APP_GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          REACT_APP_APPLE_SERVICE_ID: ${{ secrets.APPLE_SERVICE_ID }}
+          REACT_APP_SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
           REACT_APP_PREMIUM_PRODUCT_ID: ${{ vars.PREMIUM_PRODUCT_ID }}
           REACT_APP_FREE_TRIAL_MONTHLY_PRICE_ID: ${{ vars.FREE_TRIAL_MONTHLY_PRICE_ID }}
           REACT_APP_MONTHLY_PRICE_ID: ${{ vars.MONTHLY_PRICE_ID }}
@@ -93,11 +98,11 @@ jobs:
           sudo chmod +x /usr/local/bin/b2
           
           # 2. Authorize the CLI with your account credentials
-          b2 account authorize "${{ secrets.B2_KEY_ID_STAGE }}" "${{ secrets.B2_APP_KEY_STAGE }}"
+          b2 account authorize "${{ secrets.B2_KEY_ID }}" "${{ secrets.B2_APP_KEY }}"
           
       - name: Sync Assets to B2 Bucket
         # Syncs the built files and deletes old ones not in the build
-        run: b2 sync --delete ./web-service/build b2://${{ secrets.B2_BUCKET_NAME_STAGE }}
+        run: b2 sync --delete ./web-service/build b2://${{ secrets.B2_BUCKET_NAME }}
 
   # ==========================================
   # PHASE 3: Deploy Backend to Kubernetes
@@ -105,6 +110,9 @@ jobs:
   deploy-kubernetes:
     name: Apply K8s Manifests & Cloudflare Tunnel
     runs-on: ubuntu-latest
+
+    environment: stage
+
     needs: terraform # Waits for Phase 1 to finish
 
     permissions:
@@ -166,7 +174,7 @@ jobs:
           kubectl apply -f ./k8s/stage/namespace.yml
 
           kubectl create secret generic tunnel-token \
-            --from-literal=token="${{ secrets.CF_TUNNEL_TOKEN_STAGE }}" \
+            --from-literal=token="${{ secrets.CF_TUNNEL_TOKEN }}" \
             --namespace=app-bible-backend --dry-run=client -o yaml | kubectl apply -f -
           
           kubectl apply -f ./k8s/stage/cloudflare-tunnel/cloudflare-tunnel.yml
@@ -175,18 +183,18 @@ jobs:
         # The --dry-run... part ensures it updates existing secrets safely without throwing an error.
         env:
           ADMIN_PASSWORDS_HASHES: ${{ secrets.ADMIN_PASSWORDS_HASHES }}
-          ACCESS_SECRET_KEY: ${{ secrets.SPACES_SECRET_KEY_STAGE }}
+          ACCESS_SECRET_KEY: ${{ secrets.SPACES_SECRET_KEY }}
         run: |
           # Spaces Secrets for Database Backups
           kubectl create secret generic do-spaces-creds \
             --namespace=app-bible-backend \
-            --from-literal=ACCESS_KEY_ID="${{ secrets.SPACES_ACCESS_KEY_ID_STAGE }}" \
+            --from-literal=ACCESS_KEY_ID="${{ secrets.SPACES_ACCESS_KEY_ID }}" \
             --from-literal=ACCESS_SECRET_KEY=$ACCESS_SECRET_KEY \
             --dry-run=client -o yaml | kubectl apply -f -
 
           kubectl create secret generic api-secrets \
             --namespace=app-bible-backend \
-            --from-literal=NODE_ENV_STAGE="${{ secrets.NODE_ENV_STAGE }}" \
+            --from-literal=NODE_ENV="${{ vars.NODE_ENV }}" \
             --from-literal=ADMIN_EMAILS="${{ secrets.ADMIN_EMAILS }}" \
             --from-literal=ADMIN_PASSWORDS_HASHES=$ADMIN_PASSWORDS_HASHES \
             --from-literal=REDIS_SESSION_SECRET="${{ secrets.REDIS_SESSION_SECRET }}" \
@@ -194,14 +202,14 @@ jobs:
             --from-literal=PADDLE_API_KEY="${{ secrets.PADDLE_API_KEY_SANDBOX }}" \
             --from-literal=PADDLE_WEBHOOK_SECRET_KEY="${{ secrets.PADDLE_WEBHOOK_SECRET_KEY_SANDBOX_STAGE }}" \
             --from-literal=PADDLE_API_URL="${{ secrets.PADDLE_API_URL_SANDBOX }}" \
-            --from-literal=OPENAI_API_KEY="${{ secrets.OPENAI_API_KEY_STAGE }}" \
-            --from-literal=GOOGLE_CLIENT_ID="${{ secrets.GOOGLE_CLIENT_ID_STAGE }}" \
-            --from-literal=GOOGLE_CLIENT_SECRET="${{ secrets.GOOGLE_CLIENT_SECRET_STAGE }}" \
+            --from-literal=OPENAI_API_KEY="${{ secrets.OPENAI_API_KEY }}" \
+            --from-literal=GOOGLE_CLIENT_ID="${{ secrets.GOOGLE_CLIENT_ID }}" \
+            --from-literal=GOOGLE_CLIENT_SECRET="${{ secrets.GOOGLE_CLIENT_SECRET }}" \
             --from-literal=APPLE_TEAM_ID="${{ secrets.APPLE_TEAM_ID }}" \
-            --from-literal=APPLE_KEY_ID="${{ secrets.APPLE_KEY_ID_STAGE }}" \
-            --from-literal=APPLE_SERVICE_ID="${{ secrets.APPLE_SERVICE_ID_STAGE }}" \
-            --from-literal=APPLE_PRIVATE_KEY="${{ secrets.APPLE_PRIVATE_KEY_STAGE }}" \
-            --from-literal=APPLE_APP_ID="${{ secrets.APPLE_APP_ID_STAGE }}" \
+            --from-literal=APPLE_KEY_ID="${{ secrets.APPLE_KEY_ID }}" \
+            --from-literal=APPLE_SERVICE_ID="${{ secrets.APPLE_SERVICE_ID }}" \
+            --from-literal=APPLE_PRIVATE_KEY="${{ secrets.APPLE_PRIVATE_KEY }}" \
+            --from-literal=APPLE_APP_ID="${{ secrets.APPLE_APP_ID }}" \
             --from-literal=GOOGLE_PLAY_SERVICE_ACCOUNT_FILE="${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_FILE_STAGE }}" \
             --from-literal=GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL="${{ secrets.GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_STAGE }}" \
             --dry-run=client -o yaml | kubectl apply -f -
@@ -209,7 +217,7 @@ jobs:
           kubectl create secret generic mailers-secrets \
             --namespace=app-bible-backend \
             --from-literal=RESEND_API_KEY="${{ secrets.RESEND_API_KEY }}" \
-            --from-literal=RESEND_FROM_ADDRESS="${{ secrets.RESEND_FROM_ADDRESS_STAGE }}" \
+            --from-literal=RESEND_FROM_ADDRESS="${{ secrets.RESEND_FROM_ADDRESS }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: 2. Install CloudNativePG Operator
