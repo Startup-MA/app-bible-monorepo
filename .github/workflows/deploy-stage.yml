@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
 
     environment: stage
-    
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -200,7 +200,7 @@ jobs:
             --from-literal=REDIS_SESSION_SECRET="${{ secrets.REDIS_SESSION_SECRET }}" \
             --from-literal=PADDLE_ALLOW_LIST="${{ secrets.PADDLE_SANDBOX_ALLOW_LIST }}" \
             --from-literal=PADDLE_API_KEY="${{ secrets.PADDLE_API_KEY_SANDBOX }}" \
-            --from-literal=PADDLE_WEBHOOK_SECRET_KEY="${{ secrets.PADDLE_WEBHOOK_SECRET_KEY_SANDBOX_STAGE }}" \
+            --from-literal=PADDLE_WEBHOOK_SECRET_KEY="${{ secrets.PADDLE_WEBHOOK_SECRET_KEY_SANDBOX }}" \
             --from-literal=PADDLE_API_URL="${{ secrets.PADDLE_API_URL_SANDBOX }}" \
             --from-literal=OPENAI_API_KEY="${{ secrets.OPENAI_API_KEY }}" \
             --from-literal=GOOGLE_CLIENT_ID="${{ secrets.GOOGLE_CLIENT_ID }}" \
