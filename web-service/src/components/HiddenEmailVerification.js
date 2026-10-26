@@ -49,7 +49,7 @@ function HiddenEmailVerification({email, setAllowVerification, setError, setIsEr
 
             axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/auth/hiddenEmailCodeVerify/${uuid}`, {
                 email: email,
-                verCode: code.join(""),
+                code: code.join(""),
             }, {
                 withCredentials: true
             })
