@@ -146,7 +146,7 @@ jobs:
             --namespace observability \
             --set grafana.enabled=true \
             --set promtail.enabled=true \
-            --set grafana.adminPassword="${{ secrets.GRAFANA_ADMIN_PASSWORD_STAGE }}" \
+            --set grafana.adminPassword="${{ secrets.GRAFANA_ADMIN_PASSWORD }}" \
             --set loki.persistence.enabled=true \
             --set loki.persistence.storageClassName="do-block-storage" \
             --set loki.persistence.size=10Gi \
