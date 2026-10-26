@@ -177,7 +177,9 @@ function Pricing() {
                 setSubscriptionStatus(data.data.data.data.status)
                 setIsNoSubscription(false)
                 
-                if (data.data.data.data.scheduled_change || (data.data.data.data.billing_provider === "google" && data.data.data.data.status !== "canceled")) {
+                const storeManaged = data.data.data.data.billing_provider === "google" || data.data.data.data.billing_provider === "apple"
+
+                if (data.data.data.data.scheduled_change || (storeManaged && data.data.data.data.status !== "canceled")) {
                     setIsScheduledChange(true)
                 } else {
                     setIsScheduledChange(false)
@@ -326,7 +328,10 @@ function Pricing() {
     }
 
     const openCheckout = (event) => {
-        if (subscriptionData.billing_provider === "google" && subscriptionStatus !== "canceled") {
+        if (
+            (subscriptionData.billing_provider === "google" || subscriptionData.billing_provider === "apple")
+            && subscriptionStatus !== "canceled"
+        ) {
             return
         }
 

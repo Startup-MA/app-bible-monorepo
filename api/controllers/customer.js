@@ -3,6 +3,7 @@ import customerService from "../service/customer.js"
 import { logger } from "../utils/logger.js"
 import { clearCacheFields } from "../utils/clearCacheFields.js"
 import { assertPaddleSubscription, toPaddleShapedView } from "../utils/googleSubscription.js"
+import { toAppleShapedView } from "../utils/appleSubscription.js"
 
 async function getSubscription(req, res, next) {
     const { id, device } = req.session.user
@@ -24,6 +25,16 @@ async function getSubscription(req, res, next) {
             message: "Subscription data",
             data: {
                 data: toPaddleShapedView(customerInfo.data[0])
+            }
+        })
+    }
+
+    if (customerInfo.data[0].billing_provider === "apple") {
+        return res.status(StatusCodes.OK).json({
+            status: "success",
+            message: "Subscription data",
+            data: {
+                data: toAppleShapedView(customerInfo.data[0])
             }
         })
     }
@@ -51,7 +62,7 @@ async function getCurrentPaymentMethod(req, res, next) {
         })
     }
 
-    if (customerInfo.data[0].billing_provider === "google") {
+    if (customerInfo.data[0].billing_provider === "google" || customerInfo.data[0].billing_provider === "apple") {
         return res.status(StatusCodes.OK).json({
             message: "Subscription not found",
             data: 0
@@ -81,7 +92,7 @@ async function getLastYearTransactions(req, res, next) {
         })
     }
 
-    if (customerInfo.data[0].billing_provider === "google") {
+    if (customerInfo.data[0].billing_provider === "google" || customerInfo.data[0].billing_provider === "apple") {
         return res.status(StatusCodes.OK).json({
             message: "Subscription not found",
             data: 0
@@ -116,7 +127,7 @@ async function cancelSubscription(req, res, next) {
     const cancellationResult = await customerService.cancelSubscription(customerInfo.data[0].subscription_id)
 
     clearCacheFields([
-        `paddle:${id}:/api/customer/getSubscription`
+        `subscription:${id}:/api/customer/getSubscription`
     ])
     
     return res.status(StatusCodes.OK).json({
@@ -145,7 +156,7 @@ async function cancelScheduledCancel(req, res, next) {
     const cancellationResult = await customerService.cancelScheduledCancel(customerInfo.data[0].subscription_id)
 
     clearCacheFields([
-        `paddle:${id}:/api/customer/getSubscription`
+        `subscription:${id}:/api/customer/getSubscription`
     ])
 
     return res.status(StatusCodes.OK).json({
@@ -174,9 +185,9 @@ async function getUpdatePaymentMethodTransaction(req, res, next) {
     const updatePaymentMethodTransaction = await customerService.getUpdatePaymentMethodTransaction(customerInfo.data[0].subscription_id)
 
     clearCacheFields([
-        `paddle:${id}:/api/customer/getLastYearTransactions`,
-        `paddle:${id}:/api/customer/getCurrentPaymentMethod`,
-        `paddle:${id}:/api/customer/getSubscription`
+        `subscription:${id}:/api/customer/getLastYearTransactions`,
+        `subscription:${id}:/api/customer/getCurrentPaymentMethod`,
+        `subscription:${id}:/api/customer/getSubscription`
     ])
 
     return res.status(StatusCodes.OK).json({
@@ -206,9 +217,9 @@ async function upgradePlan(req, res, next) {
     const upgradePlanResult = await customerService.upgradePlan(customerInfo.data[0].subscription_id, body)
 
     clearCacheFields([
-        `paddle:${id}:/api/customer/getLastYearTransactions`,
-        `paddle:${id}:/api/customer/getCurrentPaymentMethod`,
-        `paddle:${id}:/api/customer/getSubscription`
+        `subscription:${id}:/api/customer/getLastYearTransactions`,
+        `subscription:${id}:/api/customer/getCurrentPaymentMethod`,
+        `subscription:${id}:/api/customer/getSubscription`
     ])
 
     return res.status(StatusCodes.OK).json({
@@ -226,9 +237,30 @@ async function registerGooglePurchase(req, res, next) {
     const result = await customerService.registerGooglePurchase(id, req.body.purchaseToken)
 
     clearCacheFields([
-        `paddle:${id}:/api/customer/getLastYearTransactions`,
-        `paddle:${id}:/api/customer/getCurrentPaymentMethod`,
-        `paddle:${id}:/api/customer/getSubscription`,
+        `subscription:${id}:/api/customer/getLastYearTransactions`,
+        `subscription:${id}:/api/customer/getCurrentPaymentMethod`,
+        `subscription:${id}:/api/customer/getSubscription`,
+        `dashboard:${id}:/api/authMe`
+    ])
+
+    return res.status(StatusCodes.OK).json({
+        status: "success",
+        message: result.message,
+        data: result.data
+    })
+}
+
+async function registerApplePurchase(req, res, next) {
+    const { id, device } = req.session.user
+
+    logger.info(`Recording App Store subscription for user: ${id} device: ${device}`)
+
+    const result = await customerService.registerApplePurchase(id, req.body.transactionId)
+
+    clearCacheFields([
+        `subscription:${id}:/api/customer/getLastYearTransactions`,
+        `subscription:${id}:/api/customer/getCurrentPaymentMethod`,
+        `subscription:${id}:/api/customer/getSubscription`,
         `dashboard:${id}:/api/authMe`
     ])
 
@@ -247,5 +279,6 @@ export default {
     cancelScheduledCancel: cancelScheduledCancel,
     getUpdatePaymentMethodTransaction: getUpdatePaymentMethodTransaction,
     upgradePlan: upgradePlan,
-    registerGooglePurchase: registerGooglePurchase
+    registerGooglePurchase: registerGooglePurchase,
+    registerApplePurchase: registerApplePurchase
 }

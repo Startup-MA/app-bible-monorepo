@@ -30,7 +30,7 @@ async function deleteAccount(id_user) {
     const customerInfo = await customerDAO.getAllCustomerInfoById(id_user)
     let paddleUserInfo = null
 
-    if (customerInfo[0].billing_provider !== "google") {
+    if (customerInfo[0].billing_provider !== "google" && customerInfo[0].billing_provider !== "apple") {
         if (!customerInfo[0].customer_id) {
             paddleUserInfo = await ApiGateway.paddle.getCustomerByEmail(customerInfo[0].email)
         }

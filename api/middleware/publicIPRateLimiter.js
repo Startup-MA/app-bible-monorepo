@@ -804,6 +804,36 @@ export const publicGoogleWebhooksRateLimiter = rateLimit({
     })
 })
 
+export const publicAppleWebhooksRateLimiter = rateLimit({
+    windowMs: 1000,
+    limit: 1000,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        status: "error",
+        message: "Too many requests"
+    },
+    store: new RedisStore({
+        sendCommand: (...args) => Cache.sendCommand(args),
+        prefix: "rl:appleWebhook:"
+    })
+})
+
+export const publicApplePurchaseRateLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        status: "error",
+        message: "Too many requests"
+    },
+    store: new RedisStore({
+        sendCommand: (...args) => Cache.sendCommand(args),
+        prefix: "rl:applePurchase:"
+    })
+})
+
 export const publicGooglePurchaseRateLimiter = rateLimit({
     windowMs: 60 * 1000,
     limit: 30,

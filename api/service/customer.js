@@ -12,6 +12,10 @@ import {
     canReplaceExistingSubscription,
     subscriptionInForce
 } from "../utils/googleSubscription.js"
+import {
+    normalizeAppleSubscription,
+    sameAppleSnapshot
+} from "../utils/appleSubscription.js"
 
 const { TasksQueue } = redisClient
 
@@ -39,13 +43,18 @@ async function customerUpdate(data) {
 
     const existing = await customerDAO.getAllCustomerInfoById(user[0]["id_user"])
 
-    if (existing[0].billing_provider === "google" && subscriptionInForce(existing[0])) {
+    if (
+        (existing[0].billing_provider === "google" || existing[0].billing_provider === "apple")
+        && subscriptionInForce(existing[0])
+    ) {
         await ApiGateway.paddle.cancelSubscriptionImmediately(data.data.id)
 
-        logger.warn(`Paddle subscription ${data.data.id} was canceled because user ${user[0]["id_user"]} already has a Google Play subscription`)
+        const providerName = existing[0].billing_provider === "apple" ? "App Store" : "Google Play"
+
+        logger.warn(`Paddle subscription ${data.data.id} was canceled because user ${user[0]["id_user"]} already has an ${providerName} subscription`)
 
         return {
-            message: "Google Play subscription is still in force. Paddle subscription was canceled.",
+            message: `${providerName} subscription is still in force. Paddle subscription was canceled.`,
             data: user
         }
     }
@@ -362,6 +371,190 @@ async function applyGooglePlayNotification(notification) {
     return { id_user }
 }
 
+async function publishAppleSubscription(id_user, record) {
+    await taskQueue.publish(
+        TasksQueue,
+        process.env.TASKS_STREAM_NAME,
+        {
+            processingFlowType: "upsertAppleSubscription",
+            data: JSON.stringify(record),
+            id_user: String(id_user)
+        }
+    ).catch(err => {
+        logger.error("[Redis taskQueue] Error during publishing App Store subscription")
+        throw err
+    })
+}
+
+async function saveApplePurchase(id_user, existing, transactionId, occurredAt, requireAccountToken) {
+    const loaded = await ApiGateway.appleStore.loadSubscription(transactionId)
+
+    if (loaded.sandboxBlocked) {
+        return { sandboxBlocked: true }
+    }
+
+    const record = normalizeAppleSubscription({
+        transaction: loaded.transaction,
+        renewal: loaded.renewal,
+        status: loaded.status,
+        entityUuid: existing.entity_uuid,
+        occurredAt,
+        requireAccountToken
+    })
+
+    const owner = await customerDAO.findCustomerByPurchaseToken(record.purchase_token)
+
+    if (owner.length && owner[0].id_user !== id_user) {
+        throw AppError.conflict("This purchase is linked to another account")
+    }
+
+    if (!canReplaceExistingSubscription(existing, record.purchase_token, null)) {
+        throw AppError.conflict("User already has a subscription")
+    }
+
+    if (!sameAppleSnapshot(existing, record)) {
+        await publishAppleSubscription(id_user, record)
+        logger.info(`App Store subscription for user ${id_user} was added to the queue`)
+    } else {
+        logger.warn("App Store subscription data is the same. No update")
+    }
+
+    return {
+        sandboxBlocked: false,
+        record
+    }
+}
+
+async function registerApplePurchase(id_user, transactionId) {
+    const customerInfo = await customerDAO.getAllCustomerInfoById(id_user)
+
+    if (!customerInfo.length) {
+        throw AppError.conflict("No user with such id")
+    }
+
+    const saved = await saveApplePurchase(
+        id_user,
+        customerInfo[0],
+        transactionId,
+        new Date().toISOString(),
+        true
+    )
+
+    if (saved.sandboxBlocked) {
+        throw AppError.bad_request("Sandbox mode only accepts App Store sandbox purchases")
+    }
+
+    return {
+        message: "App Store subscription recorded",
+        data: {
+            subscription_tier: saved.record.subscription_tier,
+            subscription_status: saved.record.subscription_status,
+            billing_provider: "apple",
+            expires_at: saved.record.expires_at,
+            product_id: saved.record.product_id,
+            interval: saved.record.interval
+        }
+    }
+}
+
+async function applyAppleNotification(signedPayload) {
+    const verified = await ApiGateway.appleStore.verifyNotification(signedPayload)
+
+    if (verified.sandboxBlocked) {
+        logger.warn("Ignored an App Store notification from the other environment")
+        return null
+    }
+
+    const notification = verified.notification
+
+    if (ApiGateway.appleStore.isTestNotification(notification)) {
+        logger.info("App Store test notification received")
+        return null
+    }
+
+    const signedTransactionInfo = notification.data && notification.data.signedTransactionInfo
+
+    if (!signedTransactionInfo) {
+        logger.info("App Store notification has no transaction")
+        return null
+    }
+
+    const environment = notification.data.environment === "Production" ? "Production" : "Sandbox"
+    let transaction
+
+    try {
+        transaction = await ApiGateway.appleStore.decodeTransaction(signedTransactionInfo, environment)
+    } catch (err) {
+        if (err.statusCode === 400) {
+            logger.warn("App Store notification transaction could not be verified")
+            return null
+        }
+
+        throw err
+    }
+
+    const transactionId = transaction.originalTransactionId || transaction.transactionId
+
+    if (!transactionId) {
+        logger.warn("App Store notification had no transaction id")
+        return null
+    }
+
+    const owner = await customerDAO.findCustomerByPurchaseToken(transaction.originalTransactionId || transactionId)
+    let id_user = owner.length ? owner[0].id_user : null
+
+    const accountToken = transaction.appAccountToken
+    const accountTokenIsUuid = typeof accountToken === "string"
+        && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(accountToken)
+
+    if (!id_user && accountTokenIsUuid) {
+        const found = await userDAO.findUserByUUID(accountToken)
+
+        if (found.length) {
+            id_user = found[0].id_user
+        }
+    }
+
+    if (!id_user) {
+        logger.warn("App Store notification could not be linked to a user")
+        return null
+    }
+
+    const existingRows = await customerDAO.getAllCustomerInfoById(id_user)
+
+    if (!existingRows.length) {
+        logger.warn("App Store notification user was not found")
+        return null
+    }
+
+    let saved
+
+    try {
+        saved = await saveApplePurchase(
+            id_user,
+            existingRows[0],
+            transactionId,
+            notification.signedDate
+                ? new Date(notification.signedDate).toISOString()
+                : new Date().toISOString(),
+            false
+        )
+    } catch (err) {
+        if (err.statusCode === 400 || err.statusCode === 409) {
+            logger.warn(err.message)
+            return null
+        }
+
+        throw err
+    }
+
+    if (saved.sandboxBlocked) {
+        return null
+    }
+
+    return { id_user }
+}
+
 async function upgradePlan(subscription_id, data) {
     const result = await ApiGateway.paddle.upgradePlan(subscription_id, data)
 
@@ -382,5 +575,7 @@ export default {
     getUpdatePaymentMethodTransaction: getUpdatePaymentMethodTransaction,
     upgradePlan: upgradePlan,
     registerGooglePurchase: registerGooglePurchase,
-    applyGooglePlayNotification: applyGooglePlayNotification
+    applyGooglePlayNotification: applyGooglePlayNotification,
+    registerApplePurchase: registerApplePurchase,
+    applyAppleNotification: applyAppleNotification
 }

@@ -38,3 +38,7 @@ data:
   GOOGLE_PLAY_PACKAGE_NAME: com.scripture.reader.stage
   GOOGLE_PLAY_PLANS: premium:monthly:Premium:month,premium:yearly:Premium:year
   GOOGLE_PUBSUB_PUSH_AUDIENCE: https://stage-api.app-bible.com/api/webhooks/google
+
+  # App Store Server API
+  APPLE_IAP_SANDBOX: "true"
+  APPLE_IAP_PLANS: premium_monthly:Premium:month,premium_yearly:Premium:year

@@ -19,9 +19,9 @@ async function handler(req, res, next) {
             logger.info(`Subscription ${eventData.data.id} was activated for user: ${result.data[0]["id_user"]}`)
                        
             clearCacheFields([
-                `paddle:${result.data[0]["id_user"]}:/api/customer/getLastYearTransactions`,
-                `paddle:${result.data[0]["id_user"]}:/api/customer/getCurrentPaymentMethod`,
-                `paddle:${result.data[0]["id_user"]}:/api/customer/getSubscription`,
+                `subscription:${result.data[0]["id_user"]}:/api/customer/getLastYearTransactions`,
+                `subscription:${result.data[0]["id_user"]}:/api/customer/getCurrentPaymentMethod`,
+                `subscription:${result.data[0]["id_user"]}:/api/customer/getSubscription`,
                 `dashboard:${result.data[0]["id_user"]}:/api/authMe`
             ])
 
@@ -34,9 +34,9 @@ async function handler(req, res, next) {
             logger.info(`Subscription ${eventData.data.id} is in trialing for user: ${result.data[0]["id_user"]}`)
             
             clearCacheFields([
-                `paddle:${result.data[0]["id_user"]}:/api/customer/getLastYearTransactions`,
-                `paddle:${result.data[0]["id_user"]}:/api/customer/getCurrentPaymentMethod`,
-                `paddle:${result.data[0]["id_user"]}:/api/customer/getSubscription`,
+                `subscription:${result.data[0]["id_user"]}:/api/customer/getLastYearTransactions`,
+                `subscription:${result.data[0]["id_user"]}:/api/customer/getCurrentPaymentMethod`,
+                `subscription:${result.data[0]["id_user"]}:/api/customer/getSubscription`,
                 `dashboard:${result.data[0]["id_user"]}:/api/authMe`
             ])
             
@@ -49,9 +49,9 @@ async function handler(req, res, next) {
             logger.info(`Subscription ${eventData.data.id} was updated for user: ${result.data[0]["id_user"]}`)
 
             clearCacheFields([
-                `paddle:${result.data[0]["id_user"]}:/api/customer/getLastYearTransactions`,
-                `paddle:${result.data[0]["id_user"]}:/api/customer/getCurrentPaymentMethod`,
-                `paddle:${result.data[0]["id_user"]}:/api/customer/getSubscription`,
+                `subscription:${result.data[0]["id_user"]}:/api/customer/getLastYearTransactions`,
+                `subscription:${result.data[0]["id_user"]}:/api/customer/getCurrentPaymentMethod`,
+                `subscription:${result.data[0]["id_user"]}:/api/customer/getSubscription`,
                 `dashboard:${result.data[0]["id_user"]}:/api/authMe`
             ])
 

@@ -30,9 +30,9 @@ async function handler(req, res, next) {
 
     if (result && result.id_user) {
         clearCacheFields([
-            `paddle:${result.id_user}:/api/customer/getLastYearTransactions`,
-            `paddle:${result.id_user}:/api/customer/getCurrentPaymentMethod`,
-            `paddle:${result.id_user}:/api/customer/getSubscription`,
+            `subscription:${result.id_user}:/api/customer/getLastYearTransactions`,
+            `subscription:${result.id_user}:/api/customer/getCurrentPaymentMethod`,
+            `subscription:${result.id_user}:/api/customer/getSubscription`,
             `dashboard:${result.id_user}:/api/authMe`
         ])
     }

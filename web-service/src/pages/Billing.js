@@ -401,19 +401,19 @@ function Billing() {
                             </div>
                             {isNoSubscription ? (
                                 <NoProducts />
-                            ) : subscriptionData.billing_provider === "google" ? (
+                            ) : (subscriptionData.billing_provider === "google" || subscriptionData.billing_provider === "apple") ? (
                                 <div className="billing-section billing-plan">
                                     <div className="plan-info">
                                         <div>
                                             <h1>{subscriptionData.items[0].product.name}</h1>
                                             <div>
                                                 <p>{subscriptionData.billing_cycle.interval === "year" ? "Yearly" : "Monthly"}</p>
-                                                <p>Google Play</p>
+                                                <p>{subscriptionData.billing_provider === "apple" ? "App Store" : "Google Play"}</p>
                                             </div>
                                         </div>
                                         <div className="billing-warning">
-                                            <p>This subscription is managed in Google Play. Change or cancel it in the Play Store.</p>
-                                            <p><a href={subscriptionData.manage_url} target="_blank" rel="noopener noreferrer">Open Google Play subscriptions</a></p>
+                                            <p>{subscriptionData.billing_provider === "apple" ? "This subscription is managed in the App Store. Change or cancel it in your Apple account." : "This subscription is managed in Google Play. Change or cancel it in the Play Store."}</p>
+                                            <p><a href={subscriptionData.manage_url} target="_blank" rel="noopener noreferrer">{subscriptionData.billing_provider === "apple" ? "Open App Store subscriptions" : "Open Google Play subscriptions"}</a></p>
                                             {subscriptionData.next_billed_at ? (
                                                 <p>Renews on <u>{datePrettify(subscriptionData.next_billed_at)}</u></p>
                                             ) : (

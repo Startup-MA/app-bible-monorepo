@@ -151,12 +151,18 @@ export function canReplaceExistingSubscription(existing, purchaseToken, linkedPu
         return true
     }
 
+    if (existing.billing_provider === "apple" && existing.purchase_token === purchaseToken) return true
+
     return false
 }
 
 export function assertPaddleSubscription(customer) {
     if (customer.billing_provider === "google") {
         throw AppError.conflict("This subscription is managed in Google Play.")
+    }
+
+    if (customer.billing_provider === "apple") {
+        throw AppError.conflict("This subscription is managed in the App Store.")
     }
 }
 

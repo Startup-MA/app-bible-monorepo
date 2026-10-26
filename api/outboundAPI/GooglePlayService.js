@@ -29,15 +29,37 @@ class GooglePlayService extends BaseApiClient {
         return packageName
     }
 
-    async authorizationHeader() {
-        if (!process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_FILE) {
-            logger.error("GOOGLE_PLAY_SERVICE_ACCOUNT_FILE is not set")
+    serviceAccountCredentials() {
+        const raw = process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON
+
+        if (!raw) {
+            logger.error("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON is not set")
             throw AppError.bad_gateway("API Service Error")
         }
 
+        let credentials
+
+        try {
+            credentials = JSON.parse(raw)
+        } catch (err) {
+            logger.error("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON is not valid JSON")
+            throw AppError.bad_gateway("API Service Error")
+        }
+
+        if (!credentials.client_email || !credentials.private_key) {
+            logger.error("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON is missing client_email or private_key")
+            throw AppError.bad_gateway("API Service Error")
+        }
+
+        credentials.private_key = credentials.private_key.replace(/\\n/g, "\n")
+
+        return credentials
+    }
+
+    async authorizationHeader() {
         if (!this.auth) {
             this.auth = new GoogleAuth({
-                keyFile: process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_FILE,
+                credentials: this.serviceAccountCredentials(),
                 scopes: ["https://www.googleapis.com/auth/androidpublisher"]
             })
         }

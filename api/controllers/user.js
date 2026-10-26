@@ -13,9 +13,9 @@ async function deleteAccount(req, res, next) {
     await clearUserSession(id)
 
     await clearCacheFields([
-        `paddle:${id}:/api/customer/getLastYearTransactions`,
-        `paddle:${id}:/api/customer/getCurrentPaymentMethod`,
-        `paddle:${id}:/api/customer/getSubscription`,
+        `subscription:${id}:/api/customer/getLastYearTransactions`,
+        `subscription:${id}:/api/customer/getCurrentPaymentMethod`,
+        `subscription:${id}:/api/customer/getSubscription`,
         `dashboard:${id}:/api/authMe`,
         `dashboard:${id}:/api/profile`,
         `user:${id}:/api/user/getUserTopics`,
@@ -26,9 +26,9 @@ async function deleteAccount(req, res, next) {
     await userService.deleteAccount(id)
 
     clearCacheFields([
-        `paddle:${id}:/api/customer/getLastYearTransactions`,
-        `paddle:${id}:/api/customer/getCurrentPaymentMethod`,
-        `paddle:${id}:/api/customer/getSubscription`,
+        `subscription:${id}:/api/customer/getLastYearTransactions`,
+        `subscription:${id}:/api/customer/getCurrentPaymentMethod`,
+        `subscription:${id}:/api/customer/getSubscription`,
         `dashboard:${id}:/api/authMe`,
         `dashboard:${id}:/api/profile`,
         `user:${id}:/api/user/getUserTopics`,

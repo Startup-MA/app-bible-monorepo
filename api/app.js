@@ -10,6 +10,7 @@ import userRouter from "./routes/userRouter.js"
 import sysRouter from "./routes/sysRouter.js"
 import paddleWebhooksRouter from "./routes/paddleWebhooksRouter.js"
 import googleWebhooksRouter from "./routes/googleWebhooksRouter.js"
+import appleWebhooksRouter from "./routes/appleWebhooksRouter.js"
 import customerRouter from "./routes/customerRouter.js"
 import livenessRouter from "./routes/livenessRouter.js"
 
@@ -41,6 +42,7 @@ app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 
 app.use("/api/webhooks/google", googleWebhooksRouter)
+app.use("/api/webhooks/apple", appleWebhooksRouter)
 
 app.use(session)
 

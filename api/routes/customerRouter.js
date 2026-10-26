@@ -11,7 +11,8 @@ import {
     publicCancelScheduledCancelRateLimiter,
     publicGetUpdatePaymentMethodTransactionRateLimiter,
     publicUpgradePlanRateLimiter,
-    publicGooglePurchaseRateLimiter
+    publicGooglePurchaseRateLimiter,
+    publicApplePurchaseRateLimiter
 } from "../middleware/publicIPRateLimiter.js"
 import {
     userGetSubscriptionRateLimiter, 
@@ -21,17 +22,19 @@ import {
     userCancelScheduledCancelRateLimiter,
     userGetUpdatePaymentMethodTransactionRateLimiter,
     userUpgradePlanRateLimiter,
-    userGooglePurchaseRateLimiter
+    userGooglePurchaseRateLimiter,
+    userApplePurchaseRateLimiter
 } from "../middleware/userSpecificRateLimiter.js"
 import { upgradePlanSchema } from "../validation/schemas/upgradePlan.schema.js"
 import { googlePurchaseSchema } from "../validation/schemas/googlePurchase.schema.js"
+import { applePurchaseSchema } from "../validation/schemas/applePurchase.schema.js"
 
 const customerRouter = express.Router()
 
 customerRouter.get("/getSubscription",
     publicGetSubscriptionRateLimiter,
     authenticate.session,
-    cache(600, (req) => `paddle:${req.session.user.id}:${req.originalUrl}`),
+    cache(600, (req) => `subscription:${req.session.user.id}:${req.originalUrl}`),
     userGetSubscriptionRateLimiter, 
     customerController.getSubscription
 )
@@ -39,7 +42,7 @@ customerRouter.get("/getSubscription",
 customerRouter.get("/getCurrentPaymentMethod",
     publicGetCurrentPaymentMethodRateLimiter,
     authenticate.session,
-    cache(600, (req) => `paddle:${req.session.user.id}:${req.originalUrl}`),
+    cache(600, (req) => `subscription:${req.session.user.id}:${req.originalUrl}`),
     userGetCurrentPaymentMethodRateLimiter,
     customerController.getCurrentPaymentMethod
 )
@@ -47,7 +50,7 @@ customerRouter.get("/getCurrentPaymentMethod",
 customerRouter.get("/getLastYearTransactions",
     publicGetLastYearTransactionsRateLimiter,
     authenticate.session,
-    cache(600, (req) => `paddle:${req.session.user.id}:${req.originalUrl}`),
+    cache(600, (req) => `subscription:${req.session.user.id}:${req.originalUrl}`),
     userGetLastYearTransactionsRateLimiter,
     customerController.getLastYearTransactions
 )
@@ -88,6 +91,15 @@ customerRouter.post("/google/purchase",
     validate(googlePurchaseSchema, "body"),
     userGooglePurchaseRateLimiter,
     customerController.registerGooglePurchase
+)
+
+customerRouter.post("/apple/purchase",
+    publicApplePurchaseRateLimiter,
+    authenticate.session,
+    authenticate.userMobile,
+    validate(applePurchaseSchema, "body"),
+    userApplePurchaseRateLimiter,
+    customerController.registerApplePurchase
 )
 
 export default customerRouter
