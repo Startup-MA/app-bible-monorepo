@@ -64,7 +64,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: bible-pg-cluster-app
-                  key: user
+                  key: username
           
           ports:
             - containerPort: 3000

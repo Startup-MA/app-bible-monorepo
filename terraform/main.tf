@@ -17,7 +17,7 @@ resource "digitalocean_project_resources" "cluster_attachment" {
 resource "digitalocean_vpc" "main" {
     name     = "${var.cluster_name}-vpc"
     region   = var.region
-    ip_range = "10.10.0.0/16"
+    ip_range = var.vpc_ip_range
 }
 
 resource "time_sleep" "wait_for_droplets_to_die" {
@@ -43,7 +43,7 @@ resource "digitalocean_kubernetes_cluster" "main" {
     # 4. Define the Node Pool
     node_pool {
         name       = "worker-pool"
-        size       = var.node_size # 2 vCPU, 4GB RAM
+        size       = var.node_size
         node_count = var.node_count
     }
 

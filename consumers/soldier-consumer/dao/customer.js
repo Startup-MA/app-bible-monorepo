@@ -1,8 +1,4 @@
 import pg from "../utils/pgQueryEngine.js"
-import dotenv from "dotenv"
-import { randomUUID, randomInt } from "crypto"
-import { logger } from "../utils/logger.js"
-
 
 async function addNewCustomer(data, id_user) {              
     if (data.data.status === "trialing") {              //Possible because trialing will

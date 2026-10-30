@@ -12,8 +12,8 @@ async function handler(req, res, next) {
 
     switch (eventData.eventType) {
         case EventName.SubscriptionActivated:
-            logger.warn(eventData.eventType);
-
+            logger.warn(eventData.eventType)
+            
             result = await customerService.customerUpdate(eventData)
             
             logger.info(`Subscription ${eventData.data.id} was activated for user: ${result.data[0]["id_user"]}`)
@@ -27,7 +27,7 @@ async function handler(req, res, next) {
 
             break
         case EventName.SubscriptionTrialing:
-            logger.warn(eventData.eventType);
+            logger.warn(eventData.eventType)
 
             result = await customerService.customerUpdate(eventData)
             
@@ -42,7 +42,7 @@ async function handler(req, res, next) {
             
             break
         case EventName.SubscriptionUpdated:
-            logger.warn(eventData.eventType);
+            logger.warn(eventData.eventType)
 
             result = await customerService.customerUpdate(eventData)
             
@@ -57,7 +57,7 @@ async function handler(req, res, next) {
 
             break
         default:
-            logger.warn(eventData.eventType);
+            logger.warn(eventData.eventType)
 
     }
 

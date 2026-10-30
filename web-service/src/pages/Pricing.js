@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Link  } from "react-router"
 import { useNavigate, useLocation } from "react-router-dom"
 
@@ -40,8 +40,8 @@ function Pricing() {
     const [isSubscriptionLoadingError, setIsSubscriptionLoadingError] = useState(false)
     const [error, setError] = useState({})
     const [isError, setIsError] = useState(false)
-    const [monthlyChecked, setMonthlyChecked] = useState(true)
-    const [billingCycle, setBillingCycle] = useState("month")
+    const [monthlyChecked, setMonthlyChecked] = useState(false)
+    const [billingCycle, setBillingCycle] = useState("year")
     // const [thematicalPriceLabel, setThematicalPriceLabel] = useState("")
     // const [advancedPriceLabel, setAdvancedPriceLabel] = useState("")
     const [premiumPriceLabel, setPremiumPriceLabel] = useState("")
@@ -50,6 +50,8 @@ function Pricing() {
 
     const [cachedMonthly, setCachedMonthly] = useState()
     const [cachedYearly, setCachedYearly] = useState()
+    const trialUsedRef = useRef(false)
+    trialUsedRef.current = Boolean(userData.is_free_trial_used)
     const [isSignUp, setIsSignUp] = useState(false)
     const [isLogin, setIsLogin] = useState(false)
     const [isReset, setIsReset] = useState(false)
@@ -69,19 +71,19 @@ function Pricing() {
     let premium = process.env.REACT_APP_PREMIUM_PRODUCT_ID
 
     let monthItems = [
-        userData.is_free_trial_used ? {
+        {
             quantity: 1,
             priceId: process.env.REACT_APP_MONTHLY_PRICE_ID
-        } : {
-            quantity: 1,
-            priceId: process.env.REACT_APP_FREE_TRIAL_MONTHLY_PRICE_ID
         }
     ]
 
     let yearItems = [
-        {
+        userData.is_free_trial_used ? {
             quantity: 1,
             priceId: process.env.REACT_APP_YEARLY_PRICE_ID
+        } : {
+            quantity: 1,
+            priceId: process.env.REACT_APP_FREE_TRIAL_YEARLY_PRICE_ID
         }
     ]
 
@@ -290,25 +292,29 @@ function Pricing() {
 
     const setPrices = (items) => items.forEach(item => {
         // if (item.product.id === thematical) {
-        //     setThematicalPriceLabel(item.formattedTotals.subtotal)
+        //     setThematicalPriceLabel(item.formattedTotals.total)
         // } else if (item.product.id === advanced) {
-        //     setAdvancedPriceLabel(item.formattedTotals.subtotal)
+        //     setAdvancedPriceLabel(item.formattedTotals.total)
         // } else 
         if (item.product.id === premium) {
-            setPremiumPriceLabel(item.formattedTotals.subtotal)
+            setPremiumPriceLabel(item.totals.tax > 0 ?
+                item.formattedTotals.total : 
+                item.formattedTotals.subtotal
+            )
         }
     })
 
-    const getPrices = async (billingCycle) => {
+    const getPrices = async (billingCycle, ignoreCache) => {
         const cycle = billingCycle ? billingCycle : (monthlyChecked ? "month" : "year")
-        if (cycle === "month" && cachedMonthly) {
+        if (!ignoreCache && cycle === "month" && cachedMonthly) {
             setPrices(cachedMonthly)
             return
-        } else if (cycle === "year" && cachedYearly) {
+        } else if (!ignoreCache && cycle === "year" && cachedYearly) {
             setPrices(cachedYearly)
             return
         }
         const itemsList = cycle === "month" ? monthItems : yearItems
+        const trialUsedAtRequest = Boolean(userData.is_free_trial_used)
         
         const request = {
             items: itemsList,
@@ -317,6 +323,8 @@ function Pricing() {
         paddle
         .PricePreview(request)
         .then(result => {
+            if (trialUsedAtRequest !== trialUsedRef.current) return
+
             let items = result.data.details.lineItems
 
             setPrices(items)
@@ -326,6 +334,11 @@ function Pricing() {
             console.error(error)
         })
     }
+
+    useEffect(() => {
+        if (!userData.uuid) return
+        getPrices(monthlyChecked ? "month" : "year", true)
+    }, [userData.is_free_trial_used, userData.uuid])
 
     const openCheckout = (event) => {
         if (
@@ -586,7 +599,7 @@ function Pricing() {
                             {isUserLoggedIn ? (
                                 isNoSubscription || subscriptionStatus === "canceled"  ? (
                                     <button  className="plan-buy" style={isSubscriptionLoadingError ? {visibility: "hidden"} : {}}  onClick={openCheckout} value="0">
-                                        {!userData.is_free_trial_used && monthlyChecked ? "Free trial" : "Buy now"}
+                                        {!userData.is_free_trial_used && !monthlyChecked ? "7 day free trial" : "Buy now"}
                                     </button>
                                 ) : (
                                     subscriptionData.items[0].product.name === "Premium" ? (
@@ -679,7 +692,7 @@ function Pricing() {
                                 </label>
                             </div>
                             <div className="answer">
-                                <p>We offer all new subscribers a 1-week trial period to experience The Bible services.</p>
+                                <p>We offer all new subscribers a 1-week free trial of the yearly Premium plan. When the trial ends, the yearly subscription starts.</p>
                             </div>
                         </div>
                         <div className="section">

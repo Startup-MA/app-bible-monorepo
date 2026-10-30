@@ -59,7 +59,7 @@ spec:
                 name: api-secrets
           env:
             - name: PGHOST
-              value: bible-pg-pooler-ro
+              value: bible-pg-pooler
             - name: PGDATABASE
               valueFrom:
                 secretKeyRef:
@@ -76,7 +76,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: bible-pg-cluster-app
-                  key: user
+                  key: username
 
           # Protecting the Droplet from Memory Leaks
           resources:
@@ -115,8 +115,8 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: api
-  minReplicas: 10 # Minimum pods on low load
-  maxReplicas: 20 # Maximum pods on high load
+  minReplicas: 2 # Minimum pods on low load
+  maxReplicas: 6 # Maximum pods on high load
   metrics:
     - type: Resource
       resource:

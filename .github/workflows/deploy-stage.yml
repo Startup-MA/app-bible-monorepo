@@ -45,6 +45,7 @@ jobs:
           TF_WORKSPACE: "stage-cluster"
           TF_VAR_do_token: ${{ secrets.DO_PAT }}
           TF_VAR_region: "nyc3"
+          TF_VAR_vpc_ip_range: "10.10.0.0/16"
           TF_VAR_cluster_name: "bible-stage"
           TF_VAR_node_size: "s-2vcpu-4gb"    # Small, cheap servers for testing
           TF_VAR_node_count: 3
@@ -83,7 +84,7 @@ jobs:
           REACT_APP_APPLE_SERVICE_ID: ${{ secrets.APPLE_SERVICE_ID }}
           REACT_APP_SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
           REACT_APP_PREMIUM_PRODUCT_ID: ${{ vars.PREMIUM_PRODUCT_ID }}
-          REACT_APP_FREE_TRIAL_MONTHLY_PRICE_ID: ${{ vars.FREE_TRIAL_MONTHLY_PRICE_ID }}
+          REACT_APP_FREE_TRIAL_YEARLY_PRICE_ID: ${{ vars.FREE_TRIAL_YEARLY_PRICE_ID }}
           REACT_APP_MONTHLY_PRICE_ID: ${{ vars.MONTHLY_PRICE_ID }}
           REACT_APP_YEARLY_PRICE_ID: ${{ vars.YEARLY_PRICE_ID }}
 
@@ -140,29 +141,70 @@ jobs:
           helm repo add grafana https://grafana.github.io/helm-charts
           helm repo update
 
+      - name: Prepare Spaces for logs and metrics
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          AWS_DEFAULT_REGION: nyc3
+        run: |
+          endpoint=https://nyc3.digitaloceanspaces.com
+
+          cat > /tmp/logs-lifecycle.json << 'EOF'
+          {
+            "Rules": [
+              {
+                "ID": "expire-logs",
+                "Status": "Enabled",
+                "Filter": { "Prefix": "" },
+                "Expiration": { "Days": 21 }
+              },
+              {
+                "ID": "abort-incomplete-uploads",
+                "Status": "Enabled",
+                "Filter": { "Prefix": "" },
+                "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 3 }
+              }
+            ]
+          }
+          EOF
+          aws s3api put-bucket-lifecycle-configuration \
+            --bucket bible-app-logs-stage \
+            --endpoint-url "$endpoint" \
+            --lifecycle-configuration file:///tmp/logs-lifecycle.json
+
+          kubectl create secret generic spaces-observability \
+            --namespace observability \
+            --from-literal=ACCESS_KEY_ID="$AWS_ACCESS_KEY_ID" \
+            --from-literal=ACCESS_SECRET_KEY="$AWS_SECRET_ACCESS_KEY" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+          cat > /tmp/objstore.yml << EOF
+          type: S3
+          config:
+            bucket: bible-app-metrics-stage
+            endpoint: nyc3.digitaloceanspaces.com
+            region: nyc3
+            access_key: "$AWS_ACCESS_KEY_ID"
+            secret_key: "$AWS_SECRET_ACCESS_KEY"
+            insecure: false
+            signature_version2: false
+            bucket_lookup_type: path
+          EOF
+          kubectl create secret generic thanos-objstore \
+            --namespace observability \
+            --from-file=objstore.yml=/tmp/objstore.yml \
+            --dry-run=client -o yaml | kubectl apply -f -
+
       - name: Deploy or Upgrade Loki Stack (PLG)
         run: |
           helm upgrade --install loki grafana/loki-stack \
             --namespace observability \
-            --set grafana.enabled=true \
-            --set promtail.enabled=true \
+            --values ./k8s/observability/values.yaml \
+            --values ./k8s/observability/stage.yaml \
             --set grafana.adminPassword="${{ secrets.GRAFANA_ADMIN_PASSWORD }}" \
-            --set loki.persistence.enabled=true \
-            --set loki.persistence.storageClassName="do-block-storage" \
-            --set loki.persistence.size=10Gi \
-            --set loki.resources.requests.cpu="100m" \
-            --set loki.resources.requests.memory="256Mi" \
-            --set loki.resources.limits.cpu="500m" \
-            --set loki.resources.limits.memory="512Mi" \
-            --set promtail.resources.requests.cpu="50m" \
-            --set promtail.resources.requests.memory="128Mi" \
-            --set promtail.resources.limits.cpu="100m" \
-            --set promtail.resources.limits.memory="256Mi" \
-            --set grafana.resources.requests.cpu="50m" \
-            --set grafana.resources.requests.memory="128Mi" \
-            --set grafana.resources.limits.cpu="100m" \
-            --set grafana.resources.limits.memory="256Mi" \
-            --wait --timeout 5m0s
+            --wait --timeout 10m0s
+
+          kubectl apply -f ./k8s/observability/thanos.yaml
 
       - name: Configure Kubernetes System Components
         run: kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml

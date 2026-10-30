@@ -1,0 +1,334 @@
+name: Deploy Prod Environment
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+    inputs:
+      deploy_frontend:
+        description: "Rebuild and deploy Frontend?"
+        required: true
+        type: boolean
+        default: false    # Unchecked by default when manually clicking
+jobs:
+  # ==========================================
+  # PHASE 1: Provision Infrastructure
+  # ==========================================
+  terraform:
+    name: Run Terraform (DigitalOcean)
+    runs-on: ubuntu-latest
+
+    environment: prod
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          cli_config_credentials_token: ${{ secrets.TF_API_TOKEN }}
+          
+      - name: Terraform Init
+        working-directory: ./terraform
+        run: terraform init
+        env:
+          TF_WORKSPACE: "prod-cluster"
+      
+      - name: Terraform Apply
+        working-directory: ./terraform
+        run: terraform apply -auto-approve
+        env:
+          TF_WORKSPACE: "prod-cluster"
+          TF_VAR_do_token: ${{ secrets.DO_PAT }}
+          TF_VAR_region: "lon1"
+          TF_VAR_vpc_ip_range: "10.20.0.0/16"
+          TF_VAR_cluster_name: "bible-prod"
+          TF_VAR_node_size: "s-4vcpu-8gb"
+          TF_VAR_node_count: 3
+          TF_VAR_enable_ha: false
+          TF_VAR_destroy_associated_resources: true
+
+  # ==========================================
+  # PHASE 2: Deploy Frontend to Backblaze B2
+  # ==========================================
+  deploy-frontend:
+    name: Sync Frontend to Backblaze B2
+    runs-on: ubuntu-latest
+
+    environment: prod
+    
+    needs: terraform # Waits for Phase 1 to finish
+    if: ${{ github.event_name == 'push' || inputs.deploy_frontend == true }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          
+      - name: Build Frontend
+        working-directory: ./web-service
+        env:
+          REACT_APP_BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          REACT_APP_PADDLE_INITIALIZE_TOKEN: ${{ secrets.PADDLE_INITIALIZE_TOKEN_SANDBOX }}
+          REACT_APP_NODE_ENV: ${{ vars.NODE_ENV }}
+          REACT_APP_PADDLE_ENVIRONMENT: ${{ secrets.PADDLE_ENVIRONMENT_SANDBOX}}
+          REACT_APP_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          REACT_APP_GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          REACT_APP_APPLE_SERVICE_ID: ${{ secrets.APPLE_SERVICE_ID }}
+          REACT_APP_SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          REACT_APP_PREMIUM_PRODUCT_ID: ${{ vars.PREMIUM_PRODUCT_ID }}
+          REACT_APP_FREE_TRIAL_YEARLY_PRICE_ID: ${{ vars.FREE_TRIAL_YEARLY_PRICE_ID }}
+          REACT_APP_MONTHLY_PRICE_ID: ${{ vars.MONTHLY_PRICE_ID }}
+          REACT_APP_YEARLY_PRICE_ID: ${{ vars.YEARLY_PRICE_ID }}
+
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup Backblaze B2 CLI
+        run: |
+          # 1. Download the official B2 Linux binary and make it executable
+          sudo curl -L -o /usr/local/bin/b2 https://github.com/Backblaze/B2_Command_Line_Tool/releases/latest/download/b2-linux
+          sudo chmod +x /usr/local/bin/b2
+          
+          # 2. Authorize the CLI with your account credentials
+          b2 account authorize "${{ secrets.B2_KEY_ID }}" "${{ secrets.B2_APP_KEY }}"
+          
+      - name: Sync Assets to B2 Bucket
+        # Syncs the built files and deletes old ones not in the build
+        run: b2 sync --delete ./web-service/build b2://${{ secrets.B2_BUCKET_NAME }}
+
+  # ==========================================
+  # PHASE 3: Deploy Backend to Kubernetes
+  # ==========================================
+  deploy-kubernetes:
+    name: Apply K8s Manifests & Cloudflare Tunnel
+    runs-on: ubuntu-latest
+
+    environment: prod
+
+    needs: terraform # Waits for Phase 1 to finish
+
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        
+      - name: Install doctl (DigitalOcean CLI)
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DO_PAT }}
+          
+      - name: Connect to DigitalOcean Cluster
+        run: doctl kubernetes cluster kubeconfig save bible-prod
+
+      - name: Create Observability Namespace securely
+        run: |
+          kubectl create namespace observability --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Add and Update Grafana Helm Chart
+        run: |
+          helm repo add grafana https://grafana.github.io/helm-charts
+          helm repo update
+
+      - name: Prepare Spaces for logs and metrics
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          AWS_DEFAULT_REGION: lon1
+        run: |
+          endpoint=https://lon1.digitaloceanspaces.com
+
+          cat > /tmp/logs-lifecycle.json << 'EOF'
+          {
+            "Rules": [
+              {
+                "ID": "expire-logs",
+                "Status": "Enabled",
+                "Filter": { "Prefix": "" },
+                "Expiration": { "Days": 21 }
+              },
+              {
+                "ID": "abort-incomplete-uploads",
+                "Status": "Enabled",
+                "Filter": { "Prefix": "" },
+                "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 3 }
+              }
+            ]
+          }
+          EOF
+          aws s3api put-bucket-lifecycle-configuration \
+            --bucket bible-app-logs-prod \
+            --endpoint-url "$endpoint" \
+            --lifecycle-configuration file:///tmp/logs-lifecycle.json
+
+          kubectl create secret generic spaces-observability \
+            --namespace observability \
+            --from-literal=ACCESS_KEY_ID="$AWS_ACCESS_KEY_ID" \
+            --from-literal=ACCESS_SECRET_KEY="$AWS_SECRET_ACCESS_KEY" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+          cat > /tmp/objstore.yml << EOF
+          type: S3
+          config:
+            bucket: bible-app-metrics-prod
+            endpoint: lon1.digitaloceanspaces.com
+            region: lon1
+            access_key: "$AWS_ACCESS_KEY_ID"
+            secret_key: "$AWS_SECRET_ACCESS_KEY"
+            insecure: false
+            signature_version2: false
+            bucket_lookup_type: path
+          EOF
+          kubectl create secret generic thanos-objstore \
+            --namespace observability \
+            --from-file=objstore.yml=/tmp/objstore.yml \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Deploy or Upgrade Loki Stack (PLG)
+        run: |
+          helm upgrade --install loki grafana/loki-stack \
+            --namespace observability \
+            --values ./k8s/observability/values.yaml \
+            --values ./k8s/observability/prod.yaml \
+            --set grafana.adminPassword="${{ secrets.GRAFANA_ADMIN_PASSWORD }}" \
+            --wait --timeout 10m0s
+
+          kubectl apply -f ./k8s/observability/thanos.yaml
+
+      - name: Configure Kubernetes System Components
+        run: kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+        
+      - name: Inject Cloudflare Tunnel Secret
+        # Creates the token secret securely so the cloudflared pod can boot
+        run: |
+
+          kubectl apply -f ./k8s/prod/namespace.yml
+
+          kubectl create secret generic tunnel-token \
+            --from-literal=token="${{ secrets.CF_TUNNEL_TOKEN }}" \
+            --namespace=app-bible-backend --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl apply -f ./k8s/prod/cloudflare-tunnel/cloudflare-tunnel.yml
+
+      - name: 1. Create Dynamic Secrets
+        # The --dry-run... part ensures it updates existing secrets safely without throwing an error.
+        env:
+          ADMIN_PASSWORDS_HASHES: ${{ secrets.ADMIN_PASSWORDS_HASHES }}
+          ACCESS_SECRET_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PROD }}
+        run: |
+          # Spaces Secrets for Database Backups
+          kubectl create secret generic do-spaces-creds \
+            --namespace=app-bible-backend \
+            --from-literal=ACCESS_KEY_ID="${{ secrets.SPACES_ACCESS_KEY_ID }}" \
+            --from-literal=ACCESS_SECRET_KEY=$ACCESS_SECRET_KEY \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+          kubectl create secret generic api-secrets \
+            --namespace=app-bible-backend \
+            --from-literal=NODE_ENV="${{ vars.NODE_ENV }}" \
+            --from-literal=ADMIN_EMAILS="${{ secrets.ADMIN_EMAILS }}" \
+            --from-literal=ADMIN_PASSWORDS_HASHES=$ADMIN_PASSWORDS_HASHES \
+            --from-literal=REDIS_SESSION_SECRET="${{ secrets.REDIS_SESSION_SECRET }}" \
+            --from-literal=PADDLE_ALLOW_LIST="${{ secrets.PADDLE_SANDBOX_ALLOW_LIST }}" \
+            --from-literal=PADDLE_API_KEY="${{ secrets.PADDLE_API_KEY_SANDBOX }}" \
+            --from-literal=PADDLE_WEBHOOK_SECRET_KEY="${{ secrets.PADDLE_WEBHOOK_SECRET_KEY_SANDBOX }}" \
+            --from-literal=PADDLE_API_URL="${{ secrets.PADDLE_API_URL_SANDBOX }}" \
+            --from-literal=OPENAI_API_KEY="${{ secrets.OPENAI_API_KEY }}" \
+            --from-literal=GOOGLE_CLIENT_ID="${{ secrets.GOOGLE_CLIENT_ID }}" \
+            --from-literal=GOOGLE_CLIENT_SECRET="${{ secrets.GOOGLE_CLIENT_SECRET }}" \
+            --from-literal=APPLE_TEAM_ID="${{ secrets.APPLE_TEAM_ID }}" \
+            --from-literal=APPLE_KEY_ID="${{ secrets.APPLE_KEY_ID }}" \
+            --from-literal=APPLE_SERVICE_ID="${{ secrets.APPLE_SERVICE_ID }}" \
+            --from-literal=APPLE_PRIVATE_KEY="${{ secrets.APPLE_PRIVATE_KEY }}" \
+            --from-literal=APPLE_APP_ID="${{ secrets.APPLE_APP_ID }}" \
+            --from-literal=GOOGLE_PLAY_SERVICE_ACCOUNT_JSON="$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" \
+            --from-literal=GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL="${{ secrets.GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_PROD }}" \
+            --from-literal=APPLE_IAP_BUNDLE_ID="${{ secrets.APPLE_APP_ID }}" \
+            --from-literal=APPLE_IAP_ISSUER_ID="${{ secrets.APPLE_IAP_ISSUER_ID }}" \
+            --from-literal=APPLE_IAP_KEY_ID="${{ secrets.APPLE_IAP_KEY_ID }}" \
+            --from-literal=APPLE_IAP_PRIVATE_KEY="${{ secrets.APPLE_IAP_PRIVATE_KEY }}" \
+            --from-literal=APPLE_IAP_APP_APPLE_ID="${{ secrets.APPLE_IAP_APP_APPLE_ID }}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+          kubectl create secret generic mailers-secrets \
+            --namespace=app-bible-backend \
+            --from-literal=RESEND_API_KEY="${{ secrets.RESEND_API_KEY }}" \
+            --from-literal=RESEND_FROM_ADDRESS="${{ secrets.RESEND_FROM_ADDRESS }}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: 2. Install CloudNativePG Operator
+        run: |
+          kubectl apply --server-side -f https://raw.githubusercontent.com/cloudnative-pg/cloudnative-pg/release-1.22/releases/cnpg-1.22.0.yaml
+          
+          kubectl rollout status deployment/cnpg-controller-manager -n cnpg-system --timeout=120s
+      
+      - name: 3. Deploy Infrastructure & ConfigMaps
+        run: |
+          # Apply your configs and databases first
+          kubectl apply -f ./k8s/prod/configmaps/
+          kubectl apply -f ./k8s/prod/database/
+          kubectl apply -f ./k8s/prod/task-broker/
+          kubectl apply -f ./k8s/prod/email-broker/
+          kubectl apply -f ./k8s/prod/cache/
+          
+          # CRITICAL: Pause the pipeline until the databases are fully running
+          kubectl wait --for=condition=Ready cluster/bible-pg-cluster -n app-bible-backend --timeout=300s
+          kubectl rollout status deployment/task-broker -n app-bible-backend --timeout=120s
+          kubectl rollout status deployment/redis-emails -n app-bible-backend --timeout=120s
+          kubectl rollout status deployment/redis-cache -n app-bible-backend --timeout=120s
+
+      - name: 4. Run Database Migrations & Seeding Job & Redis-Broker Setup
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Get the correct image hash
+          DEV_SHA=$(gh pr list --base stage --state merged --limit 1 --json headRefOid --jq '.[0].headRefOid')
+          if [ -z "$DEV_SHA" ]; then
+            DEV_SHA=${{ github.sha }}
+          fi
+
+          SHORT_SHA=${DEV_SHA:0:7}
+
+          sed -i "s/COMMIT_HASH_PLACEHOLDER/$SHORT_SHA/g" ./k8s/prod/api/migration-job.yml
+
+          # Jobs in Kubernetes cannot be re-applied if they already finished in a previous run.
+          # We must delete the old job first, ignoring errors if it doesn't exist.
+          kubectl delete job api-migration-setup-job -n app-bible-backend --ignore-not-found
+          
+          # Apply the fresh job
+          kubectl apply -f ./k8s/prod/api/migration-job.yml
+          
+          # CRITICAL: Pause the pipeline until the Job completes successfully
+          kubectl wait --for=condition=complete job/api-migration-setup-job -n app-bible-backend --timeout=300s
+
+      - name: 5. Deploy API Layer and Consumers
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Get the correct image hash
+          DEV_SHA=$(gh pr list --base stage --state merged --limit 1 --json headRefOid --jq '.[0].headRefOid')
+          if [ -z "$DEV_SHA" ]; then
+            DEV_SHA=${{ github.sha }}
+          fi
+          
+          SHORT_SHA=${DEV_SHA:0:7}
+
+          # Inject the hash into the application manifests
+          sed -i "s/COMMIT_HASH_PLACEHOLDER/$SHORT_SHA/g" ./k8s/prod/api/api-deployment.yml ./k8s/prod/api/migration-job.yml ./k8s/prod/consumers/mailers-statefulset.yml ./k8s/prod/consumers/soldiers-statefulset.yml
+          
+          # Finally, apply the actual applications!
+          kubectl apply -f ./k8s/prod/api/api-deployment.yml
+          kubectl apply -f ./k8s/prod/consumers/
+          
+          # Optional: Wait for the API to be ready before marking the pipeline as "Success"
+          kubectl rollout status deployment/api -n app-bible-backend --timeout=120s

@@ -9,6 +9,11 @@ variable "region" {
     description = "DigitalOcean Region slug"
 }
 
+variable "vpc_ip_range" {
+    type        = string
+    description = "Private CIDR for this cluster's VPC. Unique per region so two clusters can exist together."
+}
+
 variable "cluster_name" {
     type        = string
     description = "Name of the Kubernetes cluster"

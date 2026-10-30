@@ -76,7 +76,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: bible-pg-cluster-app
-                  key: user
+                  key: username
 
           # Protecting the Droplet from Memory Leaks
           resources:

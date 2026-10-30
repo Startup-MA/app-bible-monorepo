@@ -21,7 +21,6 @@ class GenAIService extends BaseApiClient {
     }
 
     async generateVerseAndPrayer(userTopics, userLanguage) {
-        // const cacheKey = `ai:response:${Buffer.from(prompt).toString('base64')}`
         const randomBook = bibleBooksNames[Math.floor(Math.random() * bibleBooksNames.length)]
         const randomSetOfTopics = [...new Set(Array.from({ length: 3 }, () => Math.floor(Math.random() * userTopics.split(", ").length)))].map(element => userTopics.split(", ")[element]).join(", ")
 
@@ -30,7 +29,7 @@ class GenAIService extends BaseApiClient {
                 method: "POST",
                 url: "/chat/completions",
                 data: {
-                    model: "gpt-4.1-nano",
+                    model: "gpt-6-luna",
                     messages: [
                         {
                             role: "system",
@@ -41,6 +40,7 @@ class GenAIService extends BaseApiClient {
                             content: `Topics: ${randomSetOfTopics}. IMPORTANT CONSTRAINT: You MUST select a verse from the book of ${randomBook}. Do not use any other book. Write the prayer using this language ${userLanguage}. JSON schema in english.`
                         }
                     ],
+                    reasoning_effort: "none",
                     temperature: 0.7,
                     response_format: { type: "json_object" },
                 }

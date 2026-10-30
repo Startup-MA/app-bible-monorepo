@@ -14,11 +14,11 @@ export default session({
     resave: false,
     name: "sessionId",
     cookie: {
-        sameSite: process.env.NODE_ENV === "production" ? "none" : false,
+        sameSite: process.env.NODE_ENV !== "development" ? "none" : false,
         // sameSite: "none",
-        secure: process.env.NODE_ENV === "production" ? true : false,
+        secure: process.env.NODE_ENV !== "development" ? true : false,
         // secure: true,
-        httpOnly: process.env.NODE_ENV === "production" ? true : false,
-        maxAge: 1000 * 60 * 120 // ms
+        httpOnly: process.env.NODE_ENV !== "development" ? true : false,
+        maxAge: process.env.NODE_ENV !== "development" ? 1000 * 60 * 60 * 24 * 30 : 1000 * 60 * 120 // ms
     }
 })

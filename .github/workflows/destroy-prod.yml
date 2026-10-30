@@ -1,0 +1,62 @@
+name: Destroy Prod Environment
+
+on:
+  workflow_dispatch: # <--- This creates the "Turn Off" button
+
+jobs:
+  destroy:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Install doctl (DigitalOcean CLI)
+      uses: digitalocean/action-doctl@v2
+      with:
+        token: ${{ secrets.DO_PAT }}
+        
+    - name: Connect to DigitalOcean Cluster
+      run: doctl kubernetes cluster kubeconfig save bible-prod || true
+
+    - name: Gracefully delete Kubernetes resources
+      run: |
+        echo "Attempting to delete the namespace to clear PVCs..."
+        kubectl delete namespace app-bible-backend --timeout=300s --ignore-not-found || true
+        kubectl delete namespace observability --timeout=300s --ignore-not-found || true
+        echo "Kubernetes cleanup finished or bypassed. Moving to Terraform."
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v3
+      with:
+        cli_config_credentials_token: ${{ secrets.TF_API_TOKEN }}
+
+    - name: Terraform Init
+      working-directory: ./terraform
+      run: terraform init
+      env:
+        TF_WORKSPACE: "prod-cluster"
+
+      - name: Wipe Prod Backups
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+        run: |
+          endpoint=https://lon1.digitaloceanspaces.com
+          echo "Clearing the prod database, log, and metrics backups..."
+          for bucket in bible-app-db-backups-prod bible-app-logs-prod bible-app-metrics-prod; do
+            aws s3 rm "s3://$bucket" --recursive --endpoint-url "$endpoint" || true
+          done
+
+      - name: Terraform Destroy
+        working-directory: ./terraform
+        run: terraform destroy -auto-approve
+        env:
+          TF_WORKSPACE: "prod-cluster"
+          TF_VAR_do_token: ${{ secrets.DO_PAT }}
+          TF_VAR_region: "lon1"
+          TF_VAR_vpc_ip_range: "10.20.0.0/16"
+          TF_VAR_cluster_name: "bible-prod"
+          TF_VAR_node_size: "s-4vcpu-8gb"
+          TF_VAR_node_count: 3
+          TF_VAR_enable_ha: false
+          TF_VAR_destroy_associated_resources: true

@@ -5,7 +5,7 @@ metadata:
   namespace: app-bible-backend
 spec:
   serviceName: soldiers
-  replicas: 10
+  replicas: 3
   selector:
     matchLabels:
       app: soldier
@@ -64,7 +64,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: bible-pg-cluster-app
-                  key: user
+                  key: username
           
           ports:
             - containerPort: 3000
