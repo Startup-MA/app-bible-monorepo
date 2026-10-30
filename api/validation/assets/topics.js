@@ -28,5 +28,6 @@ export const topics = [
     "Health",
     "Death",
     "Saint",
-    "Spirit"
+    "Spirit",
+    "Home"
 ]
