@@ -201,6 +201,13 @@ async function getUserDailyVersePrayer(id_user) {
 
     const userVersePrayer = await versePrayerDAO.getDailyVersePrayer(id_user)
 
+    if (!userVersePrayer.length) {
+        return {
+            message: "User verse and prayer",
+            data: {}
+        }
+    }
+
     return {
         message: "User verse and prayer",
         data: {

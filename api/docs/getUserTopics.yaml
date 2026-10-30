@@ -25,7 +25,7 @@ paths:
                       properties:
                         topics:
                           type: string
-                          example: "Anxiety, Peace, Trust, Patience, Courage, Gratitude, Wisdom, Forgiveness, Rest, Love, Hope, Purpose, Faith, Joy, Humility, Kindness, Obedience, Mercy, Truth, Protection, Providence"
+                          example: "Anxiety, Peace, Trust, Patience, Courage, Gratitude, Wisdom, Forgiveness, Rest, Love, Hope, Purpose, Faith, Joy, Humility, Kindness, Obedience, Mercy, Truth, Protection, Providence, God, Woman, Man, Family, Child, Health"
         401:
           description: Authentication error (Session has expired or there is no such session).
           content:

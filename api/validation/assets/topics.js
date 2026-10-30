@@ -19,5 +19,11 @@ export const topics = [
     "Mercy",
     "Truth",
 	"Protection",
-	"Providence"
+	"Providence",
+    "God",
+    "Woman",
+    "Man",
+    "Family",
+    "Child",
+    "Health"
 ]
