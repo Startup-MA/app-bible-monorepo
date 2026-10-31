@@ -27,7 +27,7 @@ export const topics = [
     "Child",
     "Health",
     "Death",
-    "Saint",
+    "World",
     "Spirit",
     "Home"
 ]
