@@ -7,34 +7,34 @@ jobs:
   destroy:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout Code
-      uses: actions/checkout@v4
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-    - name: Install doctl (DigitalOcean CLI)
-      uses: digitalocean/action-doctl@v2
-      with:
-        token: ${{ secrets.DO_PAT }}
-        
-    - name: Connect to DigitalOcean Cluster
-      run: doctl kubernetes cluster kubeconfig save bible-prod || true
+      - name: Install doctl (DigitalOcean CLI)
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DO_PAT }}
+          
+      - name: Connect to DigitalOcean Cluster
+        run: doctl kubernetes cluster kubeconfig save bible-prod || true
 
-    - name: Gracefully delete Kubernetes resources
-      run: |
-        echo "Attempting to delete the namespace to clear PVCs..."
-        kubectl delete namespace app-bible-backend --timeout=300s --ignore-not-found || true
-        kubectl delete namespace observability --timeout=300s --ignore-not-found || true
-        echo "Kubernetes cleanup finished or bypassed. Moving to Terraform."
+      - name: Gracefully delete Kubernetes resources
+        run: |
+          echo "Attempting to delete the namespace to clear PVCs..."
+          kubectl delete namespace app-bible-backend --timeout=300s --ignore-not-found || true
+          kubectl delete namespace observability --timeout=300s --ignore-not-found || true
+          echo "Kubernetes cleanup finished or bypassed. Moving to Terraform."
 
-    - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v3
-      with:
-        cli_config_credentials_token: ${{ secrets.TF_API_TOKEN }}
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          cli_config_credentials_token: ${{ secrets.TF_API_TOKEN }}
 
-    - name: Terraform Init
-      working-directory: ./terraform
-      run: terraform init
-      env:
-        TF_WORKSPACE: "prod-cluster"
+      - name: Terraform Init
+        working-directory: ./terraform
+        run: terraform init
+        env:
+          TF_WORKSPACE: "prod-cluster"
 
       - name: Wipe Prod Backups
         env:

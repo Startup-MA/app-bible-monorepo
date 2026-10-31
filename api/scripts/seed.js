@@ -15,7 +15,6 @@ const LANGUAGES = [
     { name: "Estonian", code: "ET" },
     { name: "Finnish", code: "FI" },
     { name: "French", code: "FR" },
-    { name: "Georgian", code: "KA" },
     { name: "German", code: "DE" },
     { name: "Greek", code: "EL" },
     { name: "Hindi", code: "HI" },
@@ -27,7 +26,6 @@ const LANGUAGES = [
     { name: "Lithuanian", code: "LT" },
     { name: "Malagasy", code: "MG" },
     { name: "Montenegrin", code: "CNR" },
-    { name: "Macedonian", code: "MK" },
     { name: "Norwegian", code: "NO" },
     { name: "Polish", code: "PL" },
     { name: "Portuguese", code: "PT" },
@@ -163,6 +161,25 @@ async function seedLanguages() {
             ]
         )
     }
+
+    await pg.query(
+        "rw",
+        `
+            UPDATE daily_prayers
+            SET id_lang = NULL
+            WHERE id_lang IN (
+                SELECT id_lang FROM languages WHERE lang_code IN ('KA', 'MK')
+            )
+        `
+    )
+
+    await pg.query(
+        "rw",
+        `
+            DELETE FROM languages
+            WHERE lang_code IN ('KA', 'MK')
+        `
+    )
 
     logger.info(`All languages seeded successfully.`)
 }
