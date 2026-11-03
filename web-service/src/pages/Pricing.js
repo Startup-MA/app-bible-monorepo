@@ -18,7 +18,7 @@ import Planet from "../assets/Planet.svg"
 import Free from "../assets/Free.svg"
 import Noads from "../assets/No ads.svg"
 import PaidColors from "../assets/PaidColors.svg"
-import CustomContent from "../assets/CustomContent.svg"
+import PersonalContent from "../assets/PersonalContent.svg"
 import SectionArrow from "../assets/SectionArrow.svg"
 
 import "../styles/Pricing.css"
@@ -581,7 +581,7 @@ function Pricing() {
                                     <h1>+</h1>
                                 </div>
                                 <div>
-                                    <img src={CustomContent} alt="Custom"/>
+                                    <img src={PersonalContent} alt="Custom"/>
                                 </div>   
                             </div>
                         </div> */}
@@ -599,7 +599,7 @@ function Pricing() {
                             {isUserLoggedIn ? (
                                 isNoSubscription || subscriptionStatus === "canceled"  ? (
                                     <button  className="plan-buy" style={isSubscriptionLoadingError ? {visibility: "hidden"} : {}}  onClick={openCheckout} value="0">
-                                        {!userData.is_free_trial_used && !monthlyChecked ? "7 day free trial" : "Buy now"}
+                                        {!userData.is_free_trial_used && !monthlyChecked ? "7-day free trial" : "Buy now"}
                                     </button>
                                 ) : (
                                     subscriptionData.items[0].product.name === "Premium" ? (
@@ -653,7 +653,7 @@ function Pricing() {
                                     <p>+ 7 Themes</p>
                                 </div>
                                 <div>
-                                    <img src={CustomContent} alt="Custom content"/>
+                                    <img src={PersonalContent} alt="Custom content"/>
                                 </div>
                                 <div>
                                     <h1>Frescoes</h1>
