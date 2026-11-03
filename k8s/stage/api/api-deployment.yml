@@ -59,7 +59,7 @@ spec:
                 name: api-secrets
           env:
             - name: PGHOST
-              value: bible-pg-pooler-ro
+              value: bible-pg-pooler
             - name: PGDATABASE
               valueFrom:
                 secretKeyRef:
@@ -76,7 +76,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: bible-pg-cluster-app
-                  key: user
+                  key: username
 
           # Protecting the Droplet from Memory Leaks
           resources:

@@ -1,9 +1,17 @@
+import updateEmail from "../messageProcessingFlow/updateEmail.js"
+import setGoogleSub from "../messageProcessingFlow/setGoogleSub.js"
+import setAppleSub from "../messageProcessingFlow/setAppleSub.js"
+import sendHiddenEmailVerificationCode from "../messageProcessingFlow/sendHiddenEmailVerificationCode.js"
 import skipPersonalInfo from "../messageProcessingFlow/skipPersonalInfo.js"
 import updateProfile from "../messageProcessingFlow/updateProfile.js"
+import createOrUpdateUserTopics from "../messageProcessingFlow/createOrUpdateUserTopics.js"
+import createOrUpdateUserVersePrayer from "../messageProcessingFlow/createOrUpdateUserVersePrayer.js"
 import sendResetPasswordLink from "../messageProcessingFlow/sendResetPasswordLink.js"
 import createNewPassword from "../messageProcessingFlow/createNewPassword.js"
 import addNewCustomer from "../messageProcessingFlow/addNewCustomer.js"
 import updateCustomer from "../messageProcessingFlow/updateCustomer.js"
+import upsertGoogleSubscription from "../messageProcessingFlow/upsertGoogleSubscription.js"
+import upsertAppleSubscription from "../messageProcessingFlow/upsertAppleSubscription.js"
 import registerNewUser from "../messageProcessingFlow/registerNewUser.js"
 import sendNewVerificationCode from "../messageProcessingFlow/sendNewVerificationCode.js"
 import deleteUserVerificationCode from "../messageProcessingFlow/deleteUserVerificationCode.js"
@@ -13,7 +21,8 @@ import syncBookmarks from "../messageProcessingFlow/syncBookmarks.js"
 import syncNotes from "../messageProcessingFlow/syncNotes.js"
 import syncUserReadingHistory from "../messageProcessingFlow/syncUserReadingHistory.js"
 import syncHighlights from "../messageProcessingFlow/syncHighlights.js"
-import syncPraylist from "../messageProcessingFlow/syncPraylist.js"
+import syncPrayers from "../messageProcessingFlow/syncPrayers.js"
+import updateAppVersion from "../messageProcessingFlow/updateAppVersion.js"
 
 import redisClient from "../connections/redis.js"
 import dotenv from "dotenv"
@@ -28,17 +37,35 @@ const streamName = process.env.TASKS_STREAM_NAME
 const groupName = process.env.GROUP_NAME
 
 async function messageHandler(message) {
-    logger.info("------------------------------")
-    logger.info("Message is being processed..........")
-
-    logger.info(JSON.stringify(message))
+    const start = Date.now()
 
     switch(message["message"]["processingFlowType"]) {
+        case "updateAppVersion":
+            await updateAppVersion(message)
+            break
+        case "updateEmail":
+            await updateEmail(message)
+            break
+        case "setAppleSub":
+            await setAppleSub(message)
+            break
+        case "sendHiddenEmailVerificationCode":
+            await sendHiddenEmailVerificationCode(message)
+            break
+        case "setGoogleSub":
+            await setGoogleSub(message)
+            break
         case "skipPersonalInfo":
             await skipPersonalInfo(message)
             break
         case "updateProfile":
             await updateProfile(message)
+            break
+        case "createOrUpdateUserTopics":
+            await createOrUpdateUserTopics(message)
+            break
+        case "createOrUpdateUserVersePrayer":
+            await createOrUpdateUserVersePrayer(message)
             break
         case "registerNewUser":
             await registerNewUser(message)
@@ -61,6 +88,12 @@ async function messageHandler(message) {
         case "updateCustomer":
             await updateCustomer(message)
             break
+        case "upsertGoogleSubscription":
+            await upsertGoogleSubscription(message)
+            break
+        case "upsertAppleSubscription":
+            await upsertAppleSubscription(message)
+            break
         case "createTicket":
             await createTicket(message)
             break
@@ -79,8 +112,8 @@ async function messageHandler(message) {
         case "syncHighlights":
             await syncHighlights(message)
             break
-        case "syncPraylist":
-            await syncPraylist(message)
+        case "syncPrayers":
+            await syncPrayers(message)
             break
         default:
             logger.warn("No such flow!")
@@ -93,9 +126,15 @@ async function messageHandler(message) {
         "KEEPREF"
     )
 
-    logger.info("Message processed successfuly!")
+    const end = Date.now()
 
-    logger.info("------------------------------")
+    logger.info(
+        `
+            ----------------------------------------------------------------------------------
+                Success | id: ${message.id} | flow type: ${message.message.processingFlowType} | time: ${end - start}ms
+            ----------------------------------------------------------------------------------
+        `
+    )
 }
 
 export default messageHandler

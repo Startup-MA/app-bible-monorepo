@@ -3,7 +3,7 @@ paths:
     get:
       tags:
         - System
-      summary: Retrieve a list of all available system languages.
+      summary: Retrieves a list of all available system languages.
       responses:
         200:
           description: A list of all available system languages.
@@ -23,14 +23,14 @@ paths:
                         id:
                           type: integer
                           example: 1
-                        name:
+                        lang_name:
                           type: string
                           enum:
                             - English
                             - French
                             - Russian
                           example: English
-                        country_code:
+                        lang_code:
                           type: string
                           example: EN
         500:

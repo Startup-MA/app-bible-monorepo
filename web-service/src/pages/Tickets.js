@@ -80,7 +80,7 @@ function Tickets() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -114,7 +114,7 @@ function Tickets() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -196,7 +196,7 @@ function Tickets() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -227,7 +227,7 @@ function Tickets() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -259,7 +259,7 @@ function Tickets() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -294,7 +294,7 @@ function Tickets() {
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
             <Login isOpen={isLogin} setIsLogin={setIsLogin} setIsSignUp={setIsSignUp} setIsReset={setIsReset} onClose={() => setIsLogin(false)}/>
-            <PopUp isOpen={isPopUp} onClose={() => setIsPopUp(false)} actionHandler={handlePopUpAction} title={"Deletion"} content={"All tickets from this page will be deleted. This changes are irreversible. Are you sure?"}/>
+            <PopUp isOpen={isPopUp} onClose={() => setIsPopUp(false)} actionHandler={handlePopUpAction} title={"Deletion"} content={"All tickets from this page will be deleted. This changes are irreversible. \n\n Are you sure you want to proceed?"}/>
             <Header isAdmin={isAdmin} isUserLoggedIn={isUserLoggedIn} currentPage={"tickets"} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin}/>
             { isError ? (
                 <Error message={error} cancelMessage={setIsError}/>

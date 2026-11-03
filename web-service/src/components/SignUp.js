@@ -7,9 +7,10 @@ import Loader from "../components/Loader.js"
 import "../styles/SignUp.css"
 
 import FormClose from "../assets/FormClose.svg"
-import Google from "../assets/Google.svg"
 import OpenedEye from "../assets/OpenedEye.svg"
 import ClosedEye from "../assets/ClosedEye.svg"
+import GoogleButton from "./GoogleButton.js"
+import AppleButton from "./AppleButton.js"
 
 import axios from "axios"
 
@@ -124,7 +125,7 @@ function SignUp({isOpen, setIsSignUp, setIsLogin, onClose}) {
 
                 if (error.response) {
                     if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                        setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                        setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                         setIsError(true)
                     }
 
@@ -216,10 +217,10 @@ function SignUp({isOpen, setIsSignUp, setIsLogin, onClose}) {
                                     <button onClick={signUpHandler}>
                                         Sign Up
                                     </button>
-                                    <button>
-                                        <img src={Google} />
-                                        Continue with Google
-                                    </button>
+                                        <div>
+                                            <AppleButton></AppleButton>
+                                            <GoogleButton></GoogleButton>
+                                        </div>
                                     <p>Have an account? <span onClick={goToLogin}><u>Log in</u></span></p>
                                 </div>
                             </>

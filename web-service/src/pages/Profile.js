@@ -8,6 +8,7 @@ import Error from "../components/Error.js"
 import Loader from "../components/Loader.js"
 import SignUp from "../components/SignUp.js"
 import Login from "../components/Login.js"
+import PopUp from "../components/PopUp.js"
 import Reset from "../components/Reset.js"
 import PersonalInfo from "../components/PersonalInfo.js"
 
@@ -38,6 +39,7 @@ function Profile() {
     const [sexInvalid, setSexInvalid] = useState(false)
     const [countryInvalid, setCountryInvalid] = useState(false)
     const [updateRequired, setUpdateRequired] = useState(true)
+    const [isPopUp, setIsPopUp] = useState(false)
 
     const [name, setName] = useState("")
     const [surname, setSurname] = useState("")
@@ -134,6 +136,19 @@ function Profile() {
         setIsLogin(true)
     }
 
+    const askPopUp = () => {
+        setIsPopUp(true)
+    }
+
+    const handlePopUpAction = (event) => {
+        if (event.target.innerText === "Cancel") {
+            setIsPopUp(false)
+        } else {
+            setIsPopUp(false)
+            deleteUserAccount()
+        }
+    }
+
     const navigate = useNavigate();
 
     const updateProfile = () => {
@@ -178,7 +193,7 @@ function Profile() {
 
                 if (error.response) {
                     if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                        setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                        setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                         setIsError(true)
                     }
                    
@@ -236,7 +251,39 @@ function Profile() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                    setIsError(true)
+                }
+            } else if (error.request) {
+                setError("Network error: no response from server")
+                setIsError(true)
+            } else {
+                if (process.env.REACT_APP_NODE_ENV === "development") {
+                    setError(`Request error: ${error.message}`)
+                    setIsError(true)
+                }
+            }
+        })
+    }
+
+    const deleteUserAccount = () => {
+        setIsLoaded(false)
+
+        axios.delete(`${process.env.REACT_APP_BACKEND_URL}/api/user/deleteAccount`, 
+            {
+                withCredentials: true
+            }
+        ).then(data => {
+            setIsLoaded(true)
+            return navigate("/")
+        }).catch(error => {
+            setIsLoaded(true)
+
+            if (axios.isCancel?.(error) || error.name === "CanceledError") return
+
+            if (error.response) {
+                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -268,7 +315,7 @@ function Profile() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -307,7 +354,7 @@ function Profile() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -335,10 +382,11 @@ function Profile() {
 
     return (
         <>
-            <PersonalInfo isOpen={isPersonalInfo} onClose={() => setIsPersonalInfo(false)} />
+            <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
             <Login isOpen={isLogin} setIsLogin={setIsLogin} setIsSignUp={setIsSignUp} setIsReset={setIsReset} onClose={() => setIsLogin(false)}/>
+            <PopUp isOpen={isPopUp} onClose={() => setIsPopUp(false)} actionHandler={handlePopUpAction} title={"Delete Account"} content={userData && userData.billing_provider === "google" ? `Deleting your account permanently erases your data. Your Google Play subscription will keep renewing until you cancel it in the Play Store. This action cannot be undone. \n\n Are you sure you want to proceed?` : userData && userData.billing_provider === "apple" ? `Deleting your account permanently erases your data. Your App Store subscription will keep renewing until you cancel it in your Apple account. This action cannot be undone. \n\n Are you sure you want to proceed?` : `Deleting your account will cancel all active subscriptions and permanently erase your data. This action cannot be undone. \n\n Are you sure you want to proceed?`}/>
             <Header isAdmin={isAdmin} isUserLoggedIn={isUserLoggedIn} hideElement={"signin"} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin}/>
             {isError ? (
                 <Error message={error} cancelMessage={setIsError}/>
@@ -411,8 +459,9 @@ function Profile() {
                                     </div>
                                 </div>
                             </div>
-                            <div className="logout">
-                                <button onClick={handleLogout}>Logout</button>
+                            <div className="profile-controlls">
+                                <button className="logout" onClick={handleLogout}>Logout</button>
+                                <button className="delete" onClick={askPopUp}>Delete</button>
                             </div>
                         </div>
                     </div>

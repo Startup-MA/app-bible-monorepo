@@ -4,7 +4,6 @@ metadata:
   name: api-config
   namespace: app-bible-backend
 data:
-  
   # Redis
   REDIS_TASKSQUEUE_URL: redis://task-broker.app-bible-backend.svc.cluster.local:6379
   REDIS_MAILER_URL: redis://redis-emails.app-bible-backend.svc.cluster.local:6379
@@ -23,10 +22,23 @@ data:
   CONNECTION_TIMEOUT_MILLIS: "5000"
   IDLE_TIMEOUT_MILLIS: "5000"
 
-  FRONT_URL: https://stage.app-bible.com
+  FRONT_URL: https://app-bible.com
 
   # HASHING
   SALT_ROUNDS: "12"
 
   # PADDLE API URL
   PADDLE_API_URL: sandbox-api.paddle.com
+  
+  BACKEND_URL: https://api.app-bible.com
+  ANDROID_PACKAGE_NAME: com.scripture.reader
+
+  # Google Play Billing
+  GOOGLE_PLAY_SANDBOX: "true"
+  GOOGLE_PLAY_PACKAGE_NAME: com.scripture.reader
+  GOOGLE_PLAY_PLANS: premium:monthly:Premium:month,premium:yearly:Premium:year
+  GOOGLE_PUBSUB_PUSH_AUDIENCE: https://api.app-bible.com/api/webhooks/google
+
+  # App Store Server API
+  APPLE_IAP_SANDBOX: "true"
+  APPLE_IAP_PLANS: premium_monthly:Premium:month,premium_yearly:Premium:year

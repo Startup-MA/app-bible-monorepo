@@ -18,6 +18,9 @@ jobs:
   terraform:
     name: Run Terraform (DigitalOcean)
     runs-on: ubuntu-latest
+
+    environment: stage
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -42,6 +45,7 @@ jobs:
           TF_WORKSPACE: "stage-cluster"
           TF_VAR_do_token: ${{ secrets.DO_PAT }}
           TF_VAR_region: "nyc3"
+          TF_VAR_vpc_ip_range: "10.10.0.0/16"
           TF_VAR_cluster_name: "bible-stage"
           TF_VAR_node_size: "s-2vcpu-4gb"    # Small, cheap servers for testing
           TF_VAR_node_count: 3
@@ -54,6 +58,9 @@ jobs:
   deploy-frontend:
     name: Sync Frontend to Backblaze B2
     runs-on: ubuntu-latest
+
+    environment: stage
+    
     needs: terraform # Waits for Phase 1 to finish
     if: ${{ github.event_name == 'push' || inputs.deploy_frontend == true }}
     steps:
@@ -68,10 +75,19 @@ jobs:
       - name: Build Frontend
         working-directory: ./web-service
         env:
-          REACT_APP_BACKEND_URL: ${{ secrets.BACKEND_URL_STAGE }}
+          REACT_APP_BACKEND_URL: ${{ secrets.BACKEND_URL }}
           REACT_APP_PADDLE_INITIALIZE_TOKEN: ${{ secrets.PADDLE_INITIALIZE_TOKEN_SANDBOX }}
-          REACT_APP_NODE_ENV: ${{ secrets.NODE_ENV_STAGE }}
-          REACT_APP_PADDLE_ENVIRONMENT: ${{ secrets.PADDLE_ENVIRONMENT_STAGE}}
+          REACT_APP_NODE_ENV: ${{ vars.NODE_ENV }}
+          REACT_APP_PADDLE_ENVIRONMENT: ${{ secrets.PADDLE_ENVIRONMENT_SANDBOX}}
+          REACT_APP_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          REACT_APP_GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          REACT_APP_APPLE_SERVICE_ID: ${{ secrets.APPLE_SERVICE_ID }}
+          REACT_APP_SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          REACT_APP_PREMIUM_PRODUCT_ID: ${{ vars.PREMIUM_PRODUCT_ID }}
+          REACT_APP_FREE_TRIAL_YEARLY_PRICE_ID: ${{ vars.FREE_TRIAL_YEARLY_PRICE_ID }}
+          REACT_APP_MONTHLY_PRICE_ID: ${{ vars.MONTHLY_PRICE_ID }}
+          REACT_APP_YEARLY_PRICE_ID: ${{ vars.YEARLY_PRICE_ID }}
+
         run: |
           npm ci
           npm run build
@@ -83,11 +99,11 @@ jobs:
           sudo chmod +x /usr/local/bin/b2
           
           # 2. Authorize the CLI with your account credentials
-          b2 account authorize "${{ secrets.B2_KEY_ID_STAGE }}" "${{ secrets.B2_APP_KEY_STAGE }}"
+          b2 account authorize "${{ secrets.B2_KEY_ID }}" "${{ secrets.B2_APP_KEY }}"
           
       - name: Sync Assets to B2 Bucket
         # Syncs the built files and deletes old ones not in the build
-        run: b2 sync --delete ./web-service/build b2://${{ secrets.B2_BUCKET_NAME_STAGE }}
+        run: b2 sync --delete ./web-service/build b2://${{ secrets.B2_BUCKET_NAME }}
 
   # ==========================================
   # PHASE 3: Deploy Backend to Kubernetes
@@ -95,6 +111,9 @@ jobs:
   deploy-kubernetes:
     name: Apply K8s Manifests & Cloudflare Tunnel
     runs-on: ubuntu-latest
+
+    environment: stage
+
     needs: terraform # Waits for Phase 1 to finish
 
     permissions:
@@ -122,29 +141,70 @@ jobs:
           helm repo add grafana https://grafana.github.io/helm-charts
           helm repo update
 
+      - name: Prepare Spaces for logs and metrics
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          AWS_DEFAULT_REGION: nyc3
+        run: |
+          endpoint=https://nyc3.digitaloceanspaces.com
+
+          cat > /tmp/logs-lifecycle.json << 'EOF'
+          {
+            "Rules": [
+              {
+                "ID": "expire-logs",
+                "Status": "Enabled",
+                "Filter": { "Prefix": "" },
+                "Expiration": { "Days": 21 }
+              },
+              {
+                "ID": "abort-incomplete-uploads",
+                "Status": "Enabled",
+                "Filter": { "Prefix": "" },
+                "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 3 }
+              }
+            ]
+          }
+          EOF
+          aws s3api put-bucket-lifecycle-configuration \
+            --bucket bible-app-logs-stage \
+            --endpoint-url "$endpoint" \
+            --lifecycle-configuration file:///tmp/logs-lifecycle.json
+
+          kubectl create secret generic spaces-observability \
+            --namespace observability \
+            --from-literal=ACCESS_KEY_ID="$AWS_ACCESS_KEY_ID" \
+            --from-literal=ACCESS_SECRET_KEY="$AWS_SECRET_ACCESS_KEY" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+          cat > /tmp/objstore.yml << EOF
+          type: S3
+          config:
+            bucket: bible-app-metrics-stage
+            endpoint: nyc3.digitaloceanspaces.com
+            region: nyc3
+            access_key: "$AWS_ACCESS_KEY_ID"
+            secret_key: "$AWS_SECRET_ACCESS_KEY"
+            insecure: false
+            signature_version2: false
+            bucket_lookup_type: path
+          EOF
+          kubectl create secret generic thanos-objstore \
+            --namespace observability \
+            --from-file=objstore.yml=/tmp/objstore.yml \
+            --dry-run=client -o yaml | kubectl apply -f -
+
       - name: Deploy or Upgrade Loki Stack (PLG)
         run: |
           helm upgrade --install loki grafana/loki-stack \
             --namespace observability \
-            --set grafana.enabled=true \
-            --set promtail.enabled=true \
-            --set grafana.adminPassword="${{ secrets.GRAFANA_ADMIN_PASSWORD_STAGE }}" \
-            --set loki.persistence.enabled=true \
-            --set loki.persistence.storageClassName="do-block-storage" \
-            --set loki.persistence.size=10Gi \
-            --set loki.resources.requests.cpu="100m" \
-            --set loki.resources.requests.memory="256Mi" \
-            --set loki.resources.limits.cpu="500m" \
-            --set loki.resources.limits.memory="512Mi" \
-            --set promtail.resources.requests.cpu="50m" \
-            --set promtail.resources.requests.memory="128Mi" \
-            --set promtail.resources.limits.cpu="100m" \
-            --set promtail.resources.limits.memory="128Mi" \
-            --set grafana.resources.requests.cpu="50m" \
-            --set grafana.resources.requests.memory="128Mi" \
-            --set grafana.resources.limits.cpu="100m" \
-            --set grafana.resources.limits.memory="128Mi" \
-            --wait --timeout 5m0s
+            --values ./k8s/observability/values.yaml \
+            --values ./k8s/observability/stage.yaml \
+            --set grafana.adminPassword="${{ secrets.GRAFANA_ADMIN_PASSWORD }}" \
+            --wait --timeout 10m0s
+
+          kubectl apply -f ./k8s/observability/thanos.yaml
 
       - name: Configure Kubernetes System Components
         run: kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
@@ -156,7 +216,7 @@ jobs:
           kubectl apply -f ./k8s/stage/namespace.yml
 
           kubectl create secret generic tunnel-token \
-            --from-literal=token="${{ secrets.CF_TUNNEL_TOKEN_STAGE }}" \
+            --from-literal=token="${{ secrets.CF_TUNNEL_TOKEN }}" \
             --namespace=app-bible-backend --dry-run=client -o yaml | kubectl apply -f -
           
           kubectl apply -f ./k8s/stage/cloudflare-tunnel/cloudflare-tunnel.yml
@@ -165,31 +225,47 @@ jobs:
         # The --dry-run... part ensures it updates existing secrets safely without throwing an error.
         env:
           ADMIN_PASSWORDS_HASHES: ${{ secrets.ADMIN_PASSWORDS_HASHES }}
-          ACCESS_SECRET_KEY: ${{ secrets.SPACES_SECRET_KEY_STAGE }}
+          ACCESS_SECRET_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_STAGE }}
         run: |
           # Spaces Secrets for Database Backups
           kubectl create secret generic do-spaces-creds \
             --namespace=app-bible-backend \
-            --from-literal=ACCESS_KEY_ID="${{ secrets.SPACES_ACCESS_KEY_ID_STAGE }}" \
+            --from-literal=ACCESS_KEY_ID="${{ secrets.SPACES_ACCESS_KEY_ID }}" \
             --from-literal=ACCESS_SECRET_KEY=$ACCESS_SECRET_KEY \
             --dry-run=client -o yaml | kubectl apply -f -
 
           kubectl create secret generic api-secrets \
             --namespace=app-bible-backend \
-            --from-literal=NODE_ENV_STAGE="${{ secrets.NODE_ENV_STAGE }}" \
+            --from-literal=NODE_ENV="${{ vars.NODE_ENV }}" \
             --from-literal=ADMIN_EMAILS="${{ secrets.ADMIN_EMAILS }}" \
             --from-literal=ADMIN_PASSWORDS_HASHES=$ADMIN_PASSWORDS_HASHES \
             --from-literal=REDIS_SESSION_SECRET="${{ secrets.REDIS_SESSION_SECRET }}" \
             --from-literal=PADDLE_ALLOW_LIST="${{ secrets.PADDLE_SANDBOX_ALLOW_LIST }}" \
             --from-literal=PADDLE_API_KEY="${{ secrets.PADDLE_API_KEY_SANDBOX }}" \
-            --from-literal=PADDLE_WEBHOOK_SECRET_KEY="${{ secrets.PADDLE_WEBHOOK_SECRET_KEY_SANDBOX_STAGE }}" \
+            --from-literal=PADDLE_WEBHOOK_SECRET_KEY="${{ secrets.PADDLE_WEBHOOK_SECRET_KEY_SANDBOX }}" \
             --from-literal=PADDLE_API_URL="${{ secrets.PADDLE_API_URL_SANDBOX }}" \
+            --from-literal=OPENAI_API_KEY="${{ secrets.OPENAI_API_KEY }}" \
+            --from-literal=GOOGLE_CLIENT_ID="${{ secrets.GOOGLE_CLIENT_ID }}" \
+            --from-literal=GOOGLE_CLIENT_SECRET="${{ secrets.GOOGLE_CLIENT_SECRET }}" \
+            --from-literal=APPLE_TEAM_ID="${{ secrets.APPLE_TEAM_ID }}" \
+            --from-literal=APPLE_KEY_ID="${{ secrets.APPLE_KEY_ID }}" \
+            --from-literal=APPLE_SERVICE_ID="${{ secrets.APPLE_SERVICE_ID }}" \
+            --from-literal=APPLE_PRIVATE_KEY="${{ secrets.APPLE_PRIVATE_KEY }}" \
+            --from-literal=APPLE_APP_ID="${{ secrets.APPLE_APP_ID }}" \
+            --from-literal=GOOGLE_PLAY_SERVICE_ACCOUNT_JSON="$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" \
+            --from-literal=GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL="${{ secrets.GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_STAGE }}" \
+            --from-literal=APPLE_IAP_BUNDLE_ID="${{ secrets.APPLE_APP_ID }}" \
+            --from-literal=APPLE_IAP_ISSUER_ID="${{ secrets.APPLE_IAP_ISSUER_ID }}" \
+            --from-literal=APPLE_IAP_KEY_ID="${{ secrets.APPLE_IAP_KEY_ID }}" \
+            --from-literal=APPLE_IAP_PRIVATE_KEY="${{ secrets.APPLE_IAP_PRIVATE_KEY }}" \
+            --from-literal=APPLE_IAP_APP_APPLE_ID="${{ secrets.APPLE_IAP_APP_APPLE_ID }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
           kubectl create secret generic mailers-secrets \
             --namespace=app-bible-backend \
             --from-literal=RESEND_API_KEY="${{ secrets.RESEND_API_KEY }}" \
-            --from-literal=RESEND_FROM_ADDRESS="${{ secrets.RESEND_FROM_ADDRESS_STAGE }}" \
+            --from-literal=RESEND_FROM_ADDRESS="${{ secrets.RESEND_FROM_ADDRESS }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: 2. Install CloudNativePG Operator

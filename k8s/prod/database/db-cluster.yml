@@ -22,11 +22,8 @@ spec:
     
     # Configure Barman (the backup engine) to use S3/Spaces
     barmanObjectStore:
-      # TODO: Replace 'your-space-name' with your actual bucket name
-      destinationPath: "s3://your-space-name/database-backups/"
-      
-      # TODO: Replace 'fra1' with your DO Spaces region (e.g., nyc3, ams3)
-      endpointURL: "https://fra1.digitaloceanspaces.com"
+      destinationPath: "s3://bible-app-db-backups-prod/database-backups/"
+      endpointURL: "https://lon1.digitaloceanspaces.com"
       
       # The credentials we discussed at the very beginning of our conversation!
       s3Credentials:
@@ -45,11 +42,11 @@ spec:
 
   resources:
     requests:
+      memory: "1Gi"
+      cpu: "500m"
+    limits:
       memory: "2Gi"
       cpu: "1"
-    limits:
-      memory: "4Gi"
-      cpu: "2"
 ---
 # ---------------------------------------------------------
 # DAILY FULL BACKUP CRON JOB

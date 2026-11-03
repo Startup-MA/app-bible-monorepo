@@ -29,3 +29,16 @@ data:
 
   # PADDLE API URL
   PADDLE_API_URL: sandbox-api.paddle.com
+
+  BACKEND_URL: https://stage-api.app-bible.com
+  ANDROID_PACKAGE_NAME: com.scripture.reader.stage
+
+  # Google Play Billing
+  GOOGLE_PLAY_SANDBOX: "true"
+  GOOGLE_PLAY_PACKAGE_NAME: com.scripture.reader.stage
+  GOOGLE_PLAY_PLANS: premium:monthly:Premium:month,premium:yearly:Premium:year
+  GOOGLE_PUBSUB_PUSH_AUDIENCE: https://stage-api.app-bible.com/api/webhooks/google
+
+  # App Store Server API
+  APPLE_IAP_SANDBOX: "true"
+  APPLE_IAP_PLANS: premium_monthly:Premium:month,premium_yearly:Premium:year

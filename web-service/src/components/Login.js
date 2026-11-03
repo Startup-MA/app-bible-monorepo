@@ -7,6 +7,8 @@ import Error from "../components/Error.js"
 
 import Loader from "../components/Loader.js"
 import Verification  from "../components/Verification.js"
+import GoogleButton from "./GoogleButton.js"
+import AppleButton from "./AppleButton.js"
 
 import FormClose from "../assets/FormClose.svg"
 import Close from "../assets/Close.svg"
@@ -120,7 +122,7 @@ function Login({isOpen, setIsLogin, setIsSignUp, setIsReset, onClose}) {
 
                 if (error.response) {
                     if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                        setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                        setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                         setIsError(true)
                     }
 
@@ -211,12 +213,12 @@ function Login({isOpen, setIsLogin, setIsSignUp, setIsReset, onClose}) {
                                         Login
                                     </button>
                                     <button onClick={goToSignUp}>
-                                        Sing up
+                                        Sign up
                                     </button>
-                                    <button>
-                                        <img src={Google} />
-                                        Continue with Google
-                                    </button>
+                                    <div>
+                                        <AppleButton></AppleButton>
+                                        <GoogleButton></GoogleButton>
+                                    </div>
                                     <p>Forgot your password? <span onClick={goToReset}>Reset</span></p>
                                 </div>
                             </>

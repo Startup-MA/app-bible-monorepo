@@ -4,8 +4,7 @@ metadata:
   name: soldiers-config
   namespace: app-bible-backend
 data:
-  # NODE_ENV: production
-  NODE_ENV: development
+  NODE_ENV: stage
   
   # Redis
   REDIS_TASKSQUEUE_URL: redis://task-broker.app-bible-backend.svc.cluster.local:6379
@@ -23,11 +22,10 @@ data:
   APP_PORT: "3000"
 
   # CNPG
-  PGHOST: bible-pg-pooler-rw
   MAX: "10"
   CONNECTION_TIMEOUT_MILLIS: "5000"
   IDLE_TIMEOUT_MILLIS: "5000"
 
   FRONT_URL: https://stage.app-bible.com
 
-
+  SUPPORT_EMAIL: support@app-bible.com
