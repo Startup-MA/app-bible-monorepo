@@ -5,7 +5,7 @@ paths:
         - User (Requires "Mobile" authentication)
       summary: Accepts list of topics choosen by the user (Requires authentication - "Cookie" headers field to be filled with active mobile session).
       requestBody:
-        description: Body object of choosen topics. Available topics -> Anxiety, Peace, Trust, Patience, Courage, Gratitude, Wisdom, Forgiveness, Rest, Love, Hope, Purpose, Faith, Joy, Humility, Kindness, Obedience, Mercy, Truth, Protection, Providence, God, Woman, Man, Family, Child, Health, Death, World, Spirit, Home
+        description: Body object of choosen topics. Available topics -> Love, Peace, Hope, Faith, Joy, God, Anxiety, Rest, Courage, Forgiveness, Health, Family, Child, Home, Spirit, Protection, Trust, Gratitude, Wisdom, Purpose, Patience, Kindness, Mercy, Woman, Man, Death, Truth, Humility, Providence, Obedience, World
         required: true
         content:
           application/json:
