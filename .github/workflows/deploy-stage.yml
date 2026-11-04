@@ -24,6 +24,14 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+
+      - name: Install doctl (DigitalOcean CLI)
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DO_PAT }}
+
+      - name: Keep a spare default VPC
+        run: bash ./terraform/ensure-region-default-vpc.sh lon1
       
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
