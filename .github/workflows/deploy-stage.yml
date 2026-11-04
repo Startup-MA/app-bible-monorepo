@@ -45,7 +45,7 @@ jobs:
           TF_WORKSPACE: "stage-cluster"
           TF_VAR_do_token: ${{ secrets.DO_PAT }}
           TF_VAR_region: "nyc1"
-          TF_VAR_vpc_ip_range: "10.10.0.0/16"
+          TF_VAR_vpc_ip_range: "10.11.0.0/16"
           TF_VAR_cluster_name: "bible-stage"
           TF_VAR_node_size: "s-2vcpu-4gb"    # Small, cheap servers for testing
           TF_VAR_node_count: 3
