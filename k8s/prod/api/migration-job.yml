@@ -4,16 +4,16 @@ metadata:
   name: api-migration-setup-job
   namespace: app-bible-backend
 spec:
-  backoffLimit: 2 
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 600
   template:
-    ttlSecondsAfterFinished: 600
     spec:
       restartPolicy: Never 
       containers:
       - name: migrator
         image: bibleapp/api:COMMIT_HASH_PLACEHOLDER
         
-        command: ["/bin/sh", "-c", "npm run migrate:up && npm run seed && npm run redis:setup"]
+        command: ["/bin/sh", "-c", "npm run migrate:up && PGHOST=bible-pg-pooler npm run seed && npm run redis:setup"]
         
         resources:
           requests:
