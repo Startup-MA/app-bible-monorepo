@@ -1,3 +1,10 @@
+prometheus:
+  server:
+    global:
+      external_labels:
+        cluster: bible-stage
+        replica: a
+
 loki:
   config:
     storage_config:
