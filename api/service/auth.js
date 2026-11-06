@@ -381,12 +381,28 @@ async function resetCode(email, password) {
     }
 }
 
-async function verifyUserByCode(code) {
+async function verifyUserByCode(email, password, code) {
     let userData = []
 
-    userData = await userDAO.findUserByCode(code)
+    userData = await userDAO.findUserByEmail(email)
 
     if (!userData.length) {
+        throw AppError.conflict("No user with such email")
+    }
+
+    if (userData[0].auth_provider !== "email_password") {
+        throw AppError.forbidden("Forbidden. Use your authentication provider.")
+    }
+
+    const match = await encryptor.verify(password, userData[0]["password"])
+
+    if (!match) {
+        throw AppError.conflict("Invalid password")
+    }
+
+    const codeOwner = await userDAO.findUserByEmailAndVerificationCode(email, code)
+
+    if (!codeOwner.length) {
         throw AppError.conflict("Verification code has expired or it's invalid")
     }
 

@@ -45,6 +45,8 @@ function Verification({email, password, onClose, setAllowVerification, setError,
             setRequestWent(true)
 
             axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/auth/verifyCode`, {
+                email: email,
+                password: password,
                 code: code.join(""),
                 device: "browser"
             }, {

@@ -167,7 +167,7 @@ async function findUserByToken(table_name, uuid) {
     return result["rows"]
 }
 
-async function findUserByCode(code) {
+async function findUserByEmailAndVerificationCode(email, code) {
     const result = await pg.query(
         "r",
         `
@@ -175,12 +175,14 @@ async function findUserByCode(code) {
             users.id_user,
             users.is_admin
             FROM users
-            LEFT JOIN verification_codes
+            INNER JOIN verification_codes
             ON users.id_user = verification_codes.id_user
-            WHERE code = $1
-            AND expires_at > CURRENT_TIMESTAMP
+            WHERE users.email = $1
+            AND verification_codes.code = $2
+            AND verification_codes.expires_at > CURRENT_TIMESTAMP
         `,
         [
+            email,
             code
         ]
     )
@@ -295,7 +297,7 @@ export default {
     findUserById: findUserById,
     findUserByUUID: findUserByUUID,
     findUserByToken: findUserByToken,
-    findUserByCode: findUserByCode,
+    findUserByEmailAndVerificationCode: findUserByEmailAndVerificationCode,
     findUserByGoogleSub: findUserByGoogleSub,
     findUserByAppleSub: findUserByAppleSub,
     findUserByEmailAndCode: findUserByEmailAndCode,

@@ -86,6 +86,22 @@ export const userHiddenEmailCodeResetRateLimiter = rateLimit({
     keyGenerator: (req, res) => req.body.email
 })
 
+export const userVerifyCodeRateLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 3,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        status: "error",
+        message: "The maximum number of attempts was reached"
+    },
+    store: new RedisStore({
+        sendCommand: (...args) => Cache.sendCommand(args),
+        prefix: "rl:verifyCode:"
+    }),
+    keyGenerator: (req, res) => req.body.email
+})
+
 export const userResetCodeRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 5,

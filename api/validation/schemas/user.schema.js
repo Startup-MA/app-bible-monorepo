@@ -86,9 +86,11 @@ export const verifyUserUUIDSchema = Joi.object({
 })
 
 export const verifyUserCodeSchema = Joi.object({
+    email: emailSchema,
+    password: passwordSchema,
     code: code,
     device: device
-}).and("code", "device")
+})
 
 export const userHiddenEmailVerifySchema = Joi.object({
     email: emailSchema

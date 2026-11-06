@@ -3,26 +3,34 @@ paths:
     post:
       tags:
         - Auth
-      summary: Verifies a user by code and logs in giving a newly created session.
+      summary: Verifies a user by email, password, and code, then logs in with a newly created session.
       requestBody:
-        description: Code verification details and parametrs of the desired session to be oppened. 
+        description: Account credentials, the verification code, and the device for the new session.
         required: true
         content:
           application/json:
             schema:
               type: object
               properties:
+                email:
+                  type: string
+                  example: some.test.email@example.com
+                password:
+                  type: string
+                  example: SoMe1ntense@ssword
                 code:
                   type: string
                   example: "123654"
                 device:
                   type: string
-                  description: Device for which a new session will be openned (Mobile session has more access to the different features than browser).
+                  description: Device for which a new session will be opened (Mobile session has more access to the different features than browser).
                   enum:
                     - mobile
                     - browser
                   example: mobile
               required:
+                - email
+                - password
                 - code
                 - device
       responses:
@@ -64,8 +72,8 @@ paths:
                         message:
                           type: string
                           example: device must contain mobile or browser
-        409:
-          description: Client tries to login by the means of a broken or expired code.
+        403:
+          description: This account signs in with Google or Apple, so an email code cannot open a session.
           content:
             application/json:
               schema:
@@ -76,7 +84,37 @@ paths:
                     example: error
                   message:
                     type: string
-                    example: Verification code has expired or it's broken
+                    example: Forbidden. Use your authentication provider.
+        409:
+          description: Client tries to login with an unknown email, a wrong password, or a broken or expired code.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    enum:
+                      - No user with such email
+                      - Invalid password
+                      - Verification code has expired or it's invalid
+                    example: Verification code has expired or it's invalid
+        429:
+          description: This email has made 3 verification attempts in the last minute.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: The maximum number of attempts was reached
         500:
           description: If internal server error occurs.
           content:

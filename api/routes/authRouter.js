@@ -21,6 +21,7 @@ import {
     userHiddenEmailVerifyRateLimiter,
     userHiddenEmailCodeVerifyRateLimiter,
     userHiddenEmailCodeResetRateLimiter,
+    userVerifyCodeRateLimiter,
     userResetCodeRateLimiter,
     userLogoutRateLimiter
 } from "../middleware/userSpecificRateLimiter.js"
@@ -83,6 +84,7 @@ authRouter.post("/hiddenEmailCodeReset/:uuid",
 authRouter.post("/verifyCode",
     publicVerifyCodeRateLimiter,
     validate(verifyUserCodeSchema, "body"),
+    userVerifyCodeRateLimiter,
     authController.verifyCode
 )
 

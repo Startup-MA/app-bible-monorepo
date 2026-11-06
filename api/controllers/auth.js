@@ -672,11 +672,11 @@ async function resetCode(req, res, next) {
 }
 
 async function verifyCode(req, res, next) {
-    const { device, code } = req.body
+    const { device, code, email, password } = req.body
 
     logger.info(`Verifying a user code for device: ${device}`)
 
-    const result = await authService.verifyUserByCode(code)
+    const result = await authService.verifyUserByCode(email, password, code)
     
     const trackerKey = `active_session:user_${result.data[0]["id_user"]}`
     
