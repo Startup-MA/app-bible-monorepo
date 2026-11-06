@@ -124,12 +124,49 @@ jobs:
 
     permissions:
       contents: read
-      pull-requests: read
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
-        
+        with:
+          fetch-depth: 0
+
+      - name: Resolve the dev image tag in this release
+        id: image
+        run: |
+          set -euo pipefail
+
+          release_subject=$(git log -1 --format=%s "$GITHUB_SHA")
+          case "$release_subject" in
+            "Merge pull request #"*" from Startup-MA/stage") ;;
+            *)
+              echo "Commit ${GITHUB_SHA} is not a merge of stage: ${release_subject}"
+              echo "Prod images are built only for a dev commit. The tag cannot be guessed from the master SHA."
+              exit 1
+              ;;
+          esac
+
+          stage_sha=$(git rev-parse "${GITHUB_SHA}^2")
+          stage_subject=$(git log -1 --format=%s "$stage_sha")
+          case "$stage_subject" in
+            "Merge pull request #"*" from Startup-MA/dev") ;;
+            *)
+              echo "Stage commit ${stage_sha} is not a merge of dev: ${stage_subject}"
+              echo "No image was built for this commit."
+              exit 1
+              ;;
+          esac
+
+          dev_sha=$(git rev-parse "${stage_sha}^2")
+          short_sha=${dev_sha:0:7}
+          if [ ${#short_sha} -ne 7 ]; then
+            echo "Could not derive an image tag from dev commit ${dev_sha}."
+            exit 1
+          fi
+
+          echo "short_sha=${short_sha}" >> "$GITHUB_OUTPUT"
+          echo "Image tag ${short_sha} from dev ${dev_sha}, included through stage ${stage_sha}."
+
       - name: Install doctl (DigitalOcean CLI)
         uses: digitalocean/action-doctl@v2
         with:
@@ -296,18 +333,8 @@ jobs:
           kubectl rollout status deployment/redis-cache -n app-bible-backend --timeout=120s
 
       - name: 4. Run Database Migrations & Seeding Job & Redis-Broker Setup
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Get the correct image hash
-          DEV_SHA=$(gh pr list --base stage --state merged --limit 1 --json headRefOid --jq '.[0].headRefOid')
-          if [ -z "$DEV_SHA" ]; then
-            DEV_SHA=${{ github.sha }}
-          fi
-
-          SHORT_SHA=${DEV_SHA:0:7}
-
-          sed -i "s/COMMIT_HASH_PLACEHOLDER/$SHORT_SHA/g" ./k8s/prod/api/migration-job.yml
+          sed -i "s/COMMIT_HASH_PLACEHOLDER/${{ steps.image.outputs.short_sha }}/g" ./k8s/prod/api/migration-job.yml
 
           # Jobs in Kubernetes cannot be re-applied if they already finished in a previous run.
           # We must delete the old job first, ignoring errors if it doesn't exist.
@@ -320,19 +347,9 @@ jobs:
           kubectl wait --for=condition=complete job/api-migration-setup-job -n app-bible-backend --timeout=300s
 
       - name: 5. Deploy API Layer and Consumers
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Get the correct image hash
-          DEV_SHA=$(gh pr list --base stage --state merged --limit 1 --json headRefOid --jq '.[0].headRefOid')
-          if [ -z "$DEV_SHA" ]; then
-            DEV_SHA=${{ github.sha }}
-          fi
-          
-          SHORT_SHA=${DEV_SHA:0:7}
-
           # Inject the hash into the application manifests
-          sed -i "s/COMMIT_HASH_PLACEHOLDER/$SHORT_SHA/g" ./k8s/prod/api/api-deployment.yml ./k8s/prod/api/migration-job.yml ./k8s/prod/consumers/mailers-statefulset.yml ./k8s/prod/consumers/soldiers-statefulset.yml
+          sed -i "s/COMMIT_HASH_PLACEHOLDER/${{ steps.image.outputs.short_sha }}/g" ./k8s/prod/api/api-deployment.yml ./k8s/prod/api/migration-job.yml ./k8s/prod/consumers/mailers-statefulset.yml ./k8s/prod/consumers/soldiers-statefulset.yml
           
           # Finally, apply the actual applications!
           kubectl apply -f ./k8s/prod/api/api-deployment.yml
