@@ -36,13 +36,13 @@ paths:
                   data:
                     type: object
                     properties:
-                      bookmarks:
+                      notes:
                         type: array
                         items:
                           type: object
                           properties:
                             id:
-                              type: string
+                              type: integer
                               example: 1
                             book:
                               type: string
@@ -130,4 +130,4 @@ paths:
                     example: error
                   message: 
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!

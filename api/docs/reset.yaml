@@ -14,7 +14,7 @@ paths:
           required: true
           description: UUID code for authority verification
       requestBody:
-        description: Existing user email. 
+        description: New password. 
         required: true
         content:
           application/json:
@@ -25,7 +25,7 @@ paths:
                   type: string
                   example: SoMe1ntense@ssword
               required:
-                - email
+                - new_password
       responses:
         200:
           description: Verification was successful and password was reset.
@@ -90,4 +90,4 @@ paths:
                     example: error
                   message: 
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!

@@ -64,7 +64,7 @@ paths:
                         path:
                           type: string
                           description: Body field that did not passed the validation process.
-                          example: topics
+                          example: version
                         message:
                           type: string
                           example: App version must correspond to a proper format e.g. (1.0.0)
@@ -96,4 +96,4 @@ paths:
                     example: error
                   message: 
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!

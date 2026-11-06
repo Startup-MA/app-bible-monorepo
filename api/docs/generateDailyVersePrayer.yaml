@@ -21,6 +21,9 @@ paths:
                   format: date-time
                   example: "2026-04-24T00:30:00+01:00"
                   description: Time when update or creation has occurred
+              required:
+                - language
+                - updated_at
       responses:
         200:
           description: User verse and prayer was successfully generated and sent to sync.
@@ -45,10 +48,12 @@ paths:
                             type: string
                             example: Acts
                           chapter:
-                            type: string
+                            type: integer
+                            minimum: 1
                             example: 20
                           verse:
-                            type: string
+                            type: integer
+                            minimum: 1
                             example: 35
                       prayer:
                         type: object
@@ -98,7 +103,7 @@ paths:
                     type: string
                     example: Access forbidden
         409:
-          description: Subscription level doesn't allow to access this content.
+          description: Subscription level doesn't allow to access this content, or the user has no active topics ("Generation is impossible. No active user topics.").
           content:
             application/json:
               schema:
@@ -109,7 +114,10 @@ paths:
                     example: error
                   message:
                     type: string
-                    example: Not allowed to access. User doesn't have enough rights or an active susbscription.
+                    enum:
+                      - Not allowed to access. User doesn't have enough rights or an active subscription.
+                      - Generation is impossible. No active user topics.
+                    example: Generation is impossible. No active user topics.
         500:
           description: If internal server error occurs.
           content:
@@ -122,7 +130,7 @@ paths:
                     example: error
                   message: 
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!
         502:
           description: If Third-Party API service returns an error or is unavailable or provides invalid response.
           content:

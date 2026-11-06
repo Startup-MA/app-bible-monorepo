@@ -3,9 +3,9 @@ paths:
     post:
       tags:
         - User (Requires "Mobile" authentication)
-      summary: Accepts user highlights object for sync ONLY ONE PER USER (Requires authentication - "Cookie" headers field to be filled with active mobile session).
+      summary: Accepts user highlights object for sync (Requires authentication - "Cookie" headers field to be filled with active mobile session).
       requestBody:
-        description: Body object for sync. Available HSLA color codes 69,69,132,1 | 137,38,59,1 | 92,81,113,1 | 26,77,89,1 | 161,134,26,1 | 106,102,163,0.78 | 72,48,117,0.78 | 223,41,53,0.78 | 243,66,19,0.78 | 255,164,0,0.78 
+        description: Body object for sync. Available HSLA color codes 69,69,132,1 | 137,38,59,1 | 92,81,113,1 | 26,77,89,1 | 161,134,26,1 | 106,102,163,0.78 | 72,48,117,0.78 | 223,41,53,0.78 | 243,66,19,0.78 | 255,164,0,0.78
         required: true
         content:
           application/json:
@@ -14,7 +14,6 @@ paths:
               properties:
                 created:
                   type: array
-                  minItems: 1
                   items:
                     type: object
                     properties:
@@ -23,41 +22,63 @@ paths:
                         description: One of the available book names Genesis, Exodus, Mark ...
                         example: Genesis
                       chapter:
-                        type: number
+                        type: integer
+                        minimum: 1
+                        maximum: 200
                         example: 1
                       highlights:
                         type: object
-                        properties:
-                          "69,69,132,1": 
-                            type: array
-                            items:
-                              type: string
-                              example: 2
+                        minProperties: 1
+                        description: Keys are HSLA color codes, values are arrays of verse numbers.
+                        additionalProperties:
+                          type: array
+                          minItems: 1
+                          maxItems: 200
+                          items:
+                            type: integer
+                            minimum: 1
+                            maximum: 200
+                        example:
+                          "69,69,132,1":
+                            - 2
+                            - 13
                       uuid:
                         type: string
                         format: uuid
                         description: UUID of a highlights_json object
                         example: 89392837-edf0-4683-ab2b-87861220a366
-                      bible_id: 
+                      bible_id:
                         type: integer
                         minimum: 1
+                        maximum: 2147483647
                         example: 1
-                  required:
-                    - highlights
-                    - uuid
+                    required:
+                      - book
+                      - chapter
+                      - highlights
+                      - uuid
+                      - bible_id
                 updated:
                   type: array
                   items:
                     type: object
-                    properties: 
+                    properties:
                       new_highlights:
                         type: object
-                        properties:
-                          "69,69,132,1": 
-                            type: array
-                            items:
-                              type: number
-                              example: 13
+                        minProperties: 1
+                        description: Keys are HSLA color codes, values are arrays of verse numbers.
+                        additionalProperties:
+                          type: array
+                          minItems: 1
+                          maxItems: 200
+                          items:
+                            type: integer
+                            minimum: 1
+                            maximum: 200
+                        example:
+                          "69,69,132,1":
+                            - 2
+                            - 13
                       uuid:
                         type: string
                         format: uuid
@@ -73,7 +94,6 @@ paths:
                       - updated_at
                 deleted:
                   type: array
-                  minItems: 1
                   items:
                     type: string
                     format: uuid
@@ -140,6 +160,6 @@ paths:
                   status:
                     type: string
                     example: error
-                  message: 
+                  message:
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!

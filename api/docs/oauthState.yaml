@@ -1,0 +1,51 @@
+paths:
+  /api/auth/oauthState:
+    get:
+      tags:
+        - Auth
+      summary: Creates a one-time nonce for the browser Google/Apple login state and stores it in the session (the session cookie is set in "Set-Cookie").
+      description: The web app calls this with credentials before redirecting to Google or Apple and puts the nonce into the OAuth state, e.g. {"device":"browser","nonce":"..."}. For device "browser" the API accepts the OAuth callback only when state.nonce matches the session nonce. Mobile flows do not use it.
+      responses:
+        200:
+          description: Nonce was created and saved in the session.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      nonce:
+                        type: string
+                        description: 32 random bytes, hex encoded.
+                        example: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+        429:
+          description: Too many requests from this IP.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Too many requests
+        500:
+          description: If the session could not be saved.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Something went wrong

@@ -15,14 +15,51 @@ paths:
                 topics:
                   type: array
                   minItems: 1
+                  maxItems: 31
+                  uniqueItems: true
                   items:
                     type: string
+                    enum:
+                      - Love
+                      - Peace
+                      - Hope
+                      - Faith
+                      - Joy
+                      - God
+                      - Anxiety
+                      - Rest
+                      - Courage
+                      - Forgiveness
+                      - Health
+                      - Family
+                      - Child
+                      - Home
+                      - Spirit
+                      - Protection
+                      - Trust
+                      - Gratitude
+                      - Wisdom
+                      - Purpose
+                      - Patience
+                      - Kindness
+                      - Mercy
+                      - Woman
+                      - Man
+                      - Death
+                      - Truth
+                      - Humility
+                      - Providence
+                      - Obedience
+                      - World
                     example: "Anxiety"
                 updated_at:
                   type: string
                   format: date-time
                   example: "2026-04-24T00:30:00+01:00"
                   description: Time when update or creation has occurred
+              required:
+                - topics
+                - updated_at
       responses:
         200:
           description: User topics were successfully proccessed and passed for sync.
@@ -87,7 +124,7 @@ paths:
                     example: error
                   message:
                     type: string
-                    example: Not allowed to access. User doesn't have enough rights or an active susbscription.
+                    example: Not allowed to access. User doesn't have enough rights or an active subscription.
         500:
           description: If internal server error occurs.
           content:
@@ -100,4 +137,4 @@ paths:
                     example: error
                   message: 
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!

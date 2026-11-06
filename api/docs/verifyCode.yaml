@@ -22,6 +22,11 @@ paths:
                     - mobile
                     - browser
                   example: mobile
+                email:
+                  type: string
+                  format: email
+                  description: Optional. Email the code was sent to. When present, the user is looked up by email and code together (the web app always sends it). Requests without email are limited by a global cap on failed attempts.
+                  example: example@gmail.com
               required:
                 - code
                 - device
@@ -77,6 +82,19 @@ paths:
                   message:
                     type: string
                     example: Verification code has expired or it's broken
+        429:
+          description: Too many attempts (per IP, per email when email is sent, or the global cap on failed attempts for requests without email).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: The maximum number of attempts was reached
         500:
           description: If internal server error occurs.
           content:
@@ -89,4 +107,4 @@ paths:
                     example: error
                   message: 
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!

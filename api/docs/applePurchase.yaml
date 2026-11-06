@@ -162,7 +162,7 @@ paths:
                     example: error
                   message:
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!
         502:
           description: Apple could not be reached or the server App Store credentials are not configured.
           content:

@@ -105,7 +105,7 @@ paths:
                     example: error
                   message: 
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!
         502:
           description: If Third-Party API service returns an error or is unavailable or provides invalid response.
           content:

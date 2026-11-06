@@ -20,6 +20,7 @@ paths:
                     example: User verse and prayer
                   data:
                     type: object
+                    description: Empty object ({}) when the user has no generated content yet.
                     properties:
                       verse:
                         type: object
@@ -28,10 +29,12 @@ paths:
                             type: string
                             example: Acts
                           chapter:
-                            type: string
+                            type: integer
+                            minimum: 1
                             example: 20
                           verse:
-                            type: string
+                            type: integer
+                            minimum: 1
                             example: 35
                       prayer:
                         type: object
@@ -70,7 +73,7 @@ paths:
                     example: error
                   message:
                     type: string
-                    example: Not allowed to access. User doesn't have enough rights or an active susbscription.
+                    example: Not allowed to access. User doesn't have enough rights or an active subscription.
         500:
           description: If internal server error occurs.
           content:
@@ -83,4 +86,4 @@ paths:
                     example: error
                   message: 
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!

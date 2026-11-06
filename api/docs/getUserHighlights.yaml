@@ -40,7 +40,7 @@ paths:
                           type: object
                           properties:
                             id:
-                              type: string
+                              type: integer
                               example: 1
                             book:
                               type: string
@@ -50,12 +50,17 @@ paths:
                               example: 1
                             highlights_json:
                               type: object
-                              properties:
-                                "69,69,132,1": 
-                                  type: array
-                                  items:
-                                    type: string
-                                    example: 2
+                              description: Keys are highlight colors, values are arrays of verse numbers.
+                              additionalProperties:
+                                type: array
+                                items:
+                                  type: integer
+                                  minimum: 1
+                                  maximum: 200
+                              example:
+                                "69,69,132,1":
+                                  - 2
+                                  - 5
                             uuid:
                               type: string
                               format: uuid
@@ -122,4 +127,4 @@ paths:
                     example: error
                   message: 
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!

@@ -5,7 +5,7 @@ paths:
         - User (Requires "Mobile" authentication)
       summary: Accepts prayers data objects for sync (Requires authentication - "Cookie" headers field to be filled with active mobile session).
       requestBody:
-        description: Body object for sync. 
+        description: Body object for sync.
         required: true
         content:
           application/json:
@@ -26,7 +26,7 @@ paths:
                         type: string
                         maxLength: 1000
                         example: some content
-                      uuid: 
+                      uuid:
                         type: string
                         format: uuid
                         example: 89392837-edf0-4683-ab2b-87861220a366
@@ -48,7 +48,7 @@ paths:
                         type: string
                         maxLength: 1000
                         example: Some New Content
-                      uuid: 
+                      uuid:
                         type: string
                         format: uuid
                         example: 89392837-edf0-4683-ab2b-87861220a366
@@ -131,6 +131,6 @@ paths:
                   status:
                     type: string
                     example: error
-                  message: 
+                  message:
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!

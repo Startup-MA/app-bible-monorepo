@@ -94,7 +94,7 @@ paths:
                     example: error
                   message: 
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!
         502:
           description: If something happens during a talk to Apple API service.
           content:

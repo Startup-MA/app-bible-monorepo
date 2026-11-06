@@ -160,7 +160,7 @@ paths:
                     example: error
                   message:
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!
         502:
           description: Google Play could not be reached or the server Play credentials are not configured.
           content:

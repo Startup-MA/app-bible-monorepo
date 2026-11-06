@@ -11,6 +11,9 @@ paths:
           application/json:
             schema:
               type: object
+              description: Must contain exactly one of "created" or "updated".
+              minProperties: 1
+              maxProperties: 1
               properties:
                 created:
                   type: object
@@ -28,7 +31,7 @@ paths:
                               description: Chpater
                               properties:
                                 "1":
-                                  type: string
+                                  type: integer
                                   description: Verse
                                   example: 1
                         NIV:
@@ -40,7 +43,7 @@ paths:
                               description: Chapter
                               properties:
                                 "1":
-                                  type: string
+                                  type: integer
                                   description: Verse
                                   example: 1
                     uuid:
@@ -67,7 +70,7 @@ paths:
                               description: Chapter
                               properties:
                                 "12":
-                                  type: string
+                                  type: integer
                                   description: Verse
                                   example: 30
                         NIV:
@@ -79,7 +82,7 @@ paths:
                               description: Chapter
                               properties:
                                 "14":
-                                  type: string
+                                  type: integer
                                   description: Verse
                                   example: 12
                     uuid:
@@ -170,4 +173,4 @@ paths:
                     example: error
                   message: 
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!

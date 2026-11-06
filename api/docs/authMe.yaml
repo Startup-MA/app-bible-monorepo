@@ -19,47 +19,50 @@ paths:
                     type: string
                     example: Customer info
                   data:
-                    type: object
-                    properties:
-                      email:
-                        type: string
-                        example: example@gmail.com
-                      subscription_tier:
-                        type: string
-                        enum:
-                        - null
-                        - Premium
-                        example: Premium
-                      subscription_status:
-                        type: string
-                        enum:
-                        - active
-                        - trialing
-                        - paused
-                        - past_due
-                        - canceled
-                        - null
-                        exmample: trialing
-                      is_free_trial_used:
-                        type: boolean
-                        enum:
-                        - true
-                        - false
-                        example: true
-                      billing_provider:
-                        type: string
-                        enum:
-                        - null
-                        - paddle
-                        - google
-                        - apple
-                        example: google
-                        description: Where the current subscription is billed. null when the user has no subscription row.
-                      uuid:
-                        type: string
-                        format: uuid
-                        example: 89392837-edf0-4683-ab2b-87861220a366
-                        description: This user's entity_uuid. The mobile app must send this exact value as the Google Play obfuscated account id and as the StoreKit appAccountToken before a purchase. The purchase endpoints reject a store purchase linked to any other value.
+                    type: array
+                    description: Always contains exactly one object.
+                    items:
+                      type: object
+                      properties:
+                        email:
+                          type: string
+                          example: example@gmail.com
+                        subscription_tier:
+                          type: string
+                          enum:
+                          - null
+                          - Premium
+                          example: Premium
+                        subscription_status:
+                          type: string
+                          enum:
+                          - active
+                          - trialing
+                          - paused
+                          - past_due
+                          - canceled
+                          - null
+                          example: trialing
+                        is_free_trial_used:
+                          type: boolean
+                          enum:
+                          - true
+                          - false
+                          example: true
+                        billing_provider:
+                          type: string
+                          enum:
+                          - null
+                          - paddle
+                          - google
+                          - apple
+                          example: google
+                          description: Where the current subscription is billed. null when the user has no subscription row.
+                        uuid:
+                          type: string
+                          format: uuid
+                          example: 89392837-edf0-4683-ab2b-87861220a366
+                          description: This user's entity_uuid. The mobile app must send this exact value as the Google Play obfuscated account id and as the StoreKit appAccountToken before a purchase. The purchase endpoints reject a store purchase linked to any other value.
         401:
           description: Authentication error (Session has expired or there is no such session).
           content:
@@ -98,4 +101,4 @@ paths:
                     example: error
                   message: 
                     type: string
-                    example: Internal Server Error
+                    example: Something went wrong!
