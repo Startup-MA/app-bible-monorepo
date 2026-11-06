@@ -8,6 +8,9 @@ async function registerNewUser(email, auth_provider, client_id, refresh_token = 
                 INSERT INTO
                 users(email, auth_provider, entity_uuid)
                 VALUES($1, $2, $3)
+                ON CONFLICT (email)
+                DO UPDATE SET
+                email = EXCLUDED.email
                 RETURNING id_user, is_admin
             `,
             [
@@ -23,6 +26,10 @@ async function registerNewUser(email, auth_provider, client_id, refresh_token = 
                     INSERT INTO
                     users_google_auth_info(google_sub, id_user)
                     VALUES($1, $2)
+                    ON CONFLICT (id_user)
+                    DO UPDATE SET
+                    google_sub = EXCLUDED.google_sub,
+                    updated_at = NOW()
                 `,
                 [
                     client_id,
@@ -35,6 +42,12 @@ async function registerNewUser(email, auth_provider, client_id, refresh_token = 
                     INSERT INTO
                     users_apple_auth_info(apple_sub, refresh_token, login_platform, id_user)
                     VALUES($1, $2, $3, $4)
+                    ON CONFLICT (id_user)
+                    DO UPDATE SET
+                    apple_sub = EXCLUDED.apple_sub,
+                    refresh_token = EXCLUDED.refresh_token,
+                    login_platform = EXCLUDED.login_platform,
+                    updated_at = NOW()
                 `,
                 [
                     client_id,

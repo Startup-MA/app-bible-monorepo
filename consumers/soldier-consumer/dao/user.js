@@ -22,6 +22,10 @@ async function setGoogleSub(google_sub, id_user) {
             INSERT INTO 
             users_google_auth_info(google_sub, id_user)
             VALUES ($1, $2)
+            ON CONFLICT (id_user)
+            DO UPDATE SET
+            google_sub = EXCLUDED.google_sub,
+            updated_at = NOW()
         `,
         [
             google_sub,
@@ -36,7 +40,13 @@ async function setAppleSub(apple_sub, refresh_token, id_user, platform, delete_v
             `
                 INSERT INTO 
                 users_apple_auth_info(apple_sub, refresh_token, login_platform, id_user)
-                VALUES ($1, $2, $3)
+                VALUES ($1, $2, $3, $4)
+                ON CONFLICT (id_user)
+                DO UPDATE SET
+                apple_sub = EXCLUDED.apple_sub,
+                refresh_token = EXCLUDED.refresh_token,
+                login_platform = EXCLUDED.login_platform,
+                updated_at = NOW()
             `,
             [
                 apple_sub,
@@ -192,6 +202,9 @@ async function registerNewUser(email, password, auth_provider, entity_uuid) {
                 INSERT INTO
                 users(email, password, auth_provider, entity_uuid)
                 VALUES($1, $2, $3, $4)
+                ON CONFLICT (email)
+                DO UPDATE SET
+                email = EXCLUDED.email
                 RETURNING id_user
             `,
             [
@@ -207,6 +220,9 @@ async function registerNewUser(email, password, auth_provider, entity_uuid) {
                 INSERT INTO
                 verification_codes(code, id_user)
                 VALUES($1, $2)
+                ON CONFLICT (id_user)
+                DO UPDATE SET
+                code = verification_codes.code
                 RETURNING code
             `,
             [
@@ -225,54 +241,21 @@ async function registerNewUser(email, password, auth_provider, entity_uuid) {
 }
 
 async function sendNewVerificationCode(id_user) {
-    const result = await pg.queryTransaction(async (client) => {
-        let code = ""
-
-        const user_code = await client.query(
-            `
-                SELECT 
-                id_user
-                FROM verification_codes
-                WHERE id_user = $1
-            `,
-            [
-                id_user
-            ]
-        )
-
-        if (user_code["rows"].length) {
-            code = await client.query(
-                `
-                    UPDATE
-                    verification_codes
-                    SET code = $1
-                    WHERE id_user = $2
-                    RETURNING code
-                `,
-                [   
-                    randomInt(100000, 999999),
-                    id_user
-                ]
-            )
-
-            return code
-        }
-        
-        code = await client.query(
-            `    
-                INSERT INTO
-                verification_codes(code, id_user)
-                VALUES($1, $2)
-                RETURNING code
-            `,
-            [
-                randomInt(100000, 999999),
-                id_user
-            ]
-        )
-
-        return code
-    })
+    const result = await pg.query(
+        `    
+            INSERT INTO
+            verification_codes(code, id_user)
+            VALUES($1, $2)
+            ON CONFLICT (id_user)
+            DO UPDATE SET
+            code = EXCLUDED.code
+            RETURNING code
+        `,
+        [
+            randomInt(100000, 999999),
+            id_user
+        ]
+    )
 
     return result["rows"]
 }
@@ -316,6 +299,9 @@ async function sendHiddenEmailVerificationCode(email) {
                 INSERT INTO
                 hidden_email_verification_codes(code, email)
                 VALUES($1, $2)
+                ON CONFLICT (email)
+                DO UPDATE SET
+                code = EXCLUDED.code
                 RETURNING code
             `,
             [
