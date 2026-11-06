@@ -311,8 +311,6 @@ export const down = (pgm) => {
         DROP FUNCTION IF EXISTS update_timestamp_column();
         DROP FUNCTION IF EXISTS refresh_timestamps();
 
-        DROP TABLE users_prayers;
-        DROP TABLE users_verses;
         DROP TABLE users_topics;
         DROP TABLE personal_infos;
         DROP TABLE customers;
