@@ -95,6 +95,6 @@ authRouter.post("/resetCode",
     authController.resetCode
 )
 
-authRouter.get("/logout", publicLogoutRateLimiter, authenticate.session, userLogoutRateLimiter, authController.logout)
+authRouter.post("/logout", publicLogoutRateLimiter, authenticate.session, userLogoutRateLimiter, authController.logout)
 
 export default authRouter
