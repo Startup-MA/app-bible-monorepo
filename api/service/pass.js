@@ -9,6 +9,8 @@ const { TasksQueue } = redisClient
 async function forgot(email) {
     const userData = await userDAO.findUserByEmail(email)
     
+    const message = `Reset link will be sent to ${email}. And will be active for 30 minutes!`
+
     if (!userData.length) {
         throw AppError.conflict(`There is no user with such email ${email}`)
     }
@@ -30,30 +32,17 @@ async function forgot(email) {
     })
 
     return {
-        message: `Reset link will be sent to ${email}. And will be active for 30 minutes!`,
+        message: message,
     }
 
 }
 
 async function reset(uuid, new_password) {
-    const userData = await userDAO.findUserByToken("reset_passwords", uuid)
+    const userData = await userDAO.consumeResetPasswordToken(uuid, new_password)
 
     if (!userData.length) {
         throw AppError.conflict("Reset link has expired or it's invalid.")
     }
-
-    await taskQueue.publish(
-        TasksQueue,
-        process.env.TASKS_STREAM_NAME,
-        {
-            processingFlowType: "createNewPassword",
-            uuid: uuid,
-            new_password: new_password
-        }
-    ).catch(err => {
-        logger.error("[Redis taskQueue] Error during publishing task to the queue")
-        throw err
-    })
 
     return {
         message: "New password setted successfully",

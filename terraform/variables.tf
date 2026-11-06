@@ -40,3 +40,9 @@ variable "destroy_associated_resources" {
   type        = bool
   default     = true 
 }
+
+variable "kubernetes_version_prefix" {
+  description = "Kubernetes minor version to run, as a DigitalOcean version prefix. The latest patch of it is used."
+  type        = string
+  default     = "1.37."
+}

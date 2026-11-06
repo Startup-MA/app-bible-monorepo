@@ -10,8 +10,6 @@ async function deleteAccount(req, res, next) {
 
     logger.info(`Deleting account for user: ${id}`)
 
-    await clearUserSession(id)
-
     await clearCacheFields([
         `subscription:${id}:/api/customer/getLastYearTransactions`,
         `subscription:${id}:/api/customer/getCurrentPaymentMethod`,

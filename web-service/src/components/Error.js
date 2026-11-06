@@ -1,12 +1,17 @@
+import { useEffect } from "react"
+
 import "../styles/Error.css"
 
 import ErrorClose from "../assets/ErrorClose.svg"
 
 function Error({message, cancelMessage}) {
-    const errorTimeoutId = setTimeout(() => cancelMessage(false), 30000)
-    
+    useEffect(() => {
+        const errorTimeoutId = setTimeout(() => cancelMessage(false), 30000)
+
+        return () => clearTimeout(errorTimeoutId)
+    }, [message])
+
     const handleCancelMessage = () => {
-        clearTimeout(errorTimeoutId)
         cancelMessage(false)
     }
 

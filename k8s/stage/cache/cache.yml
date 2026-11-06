@@ -31,12 +31,12 @@ spec:
               topologyKey: "kubernetes.io/hostname"
       containers:
       - name: redis
-        image: redis:7-alpine
+        image: redis:8.10.3
         
         # Configure Redis specifically for caching:
         # 1. --maxmemory: Keep this slightly BELOW the Kubernetes limit (e.g. 400mb vs 512Mi)
         # 2. --maxmemory-policy: 'allkeys-lru' automatically deletes the least-used keys when full
-        args: ["--maxmemory", "100mb", "--maxmemory-policy", "allkeys-lru"]
+        args: ["--maxmemory", "100mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
         
         ports:
         - containerPort: 6379

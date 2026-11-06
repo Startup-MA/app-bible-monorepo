@@ -14,4 +14,7 @@ export const paddle = await initializePaddle({
             setTimeout(updater.updateData, 5000)
         }
     }
+}).catch((error) => {
+    console.error(error)
+    return undefined
 })

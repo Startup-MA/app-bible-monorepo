@@ -82,12 +82,14 @@ async function syncHighlights(highlights, id_user) {
                     FROM UNNEST($1::jsonb[], $2::uuid[], $3::timestamp[])
                     AS temp(new_highlight, uuid, updated_at)
                     WHERE h.entity_uuid = temp.uuid
+                    AND h.id_user = $4::int
                     AND h.updated_at < temp.updated_at
                 `,
                 [
                     updated.new_highlights,
                     updated.uuids,
-                    updated.updated_ats
+                    updated.updated_ats,
+                    id_user
                 ]
             )
         }
@@ -97,9 +99,11 @@ async function syncHighlights(highlights, id_user) {
                 `
                     DELETE FROM highlights
                     WHERE entity_uuid = ANY($1::uuid[])
+                    AND id_user = $2::int
                 `,
                 [
-                    highlights["deleted"]
+                    highlights["deleted"],
+                    id_user
                 ]
             )
         }

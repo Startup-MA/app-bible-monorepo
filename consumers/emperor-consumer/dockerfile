@@ -1,5 +1,5 @@
-FROM node:alpine
+FROM node:24-alpine
 WORKDIR /app
 COPY . ./
-RUN npm i
+RUN npm ci --omit=dev
 CMD ["npm", "start"]

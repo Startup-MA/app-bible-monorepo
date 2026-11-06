@@ -1,5 +1,7 @@
-# 1. Get the latest recommended Kubernetes version from DigitalOcean
-data "digitalocean_kubernetes_versions" "latest" {}
+# 1. Get the latest patch of the pinned Kubernetes minor version from DigitalOcean
+data "digitalocean_kubernetes_versions" "latest" {
+    version_prefix = var.kubernetes_version_prefix
+}
 
 data "digitalocean_project" "main_project" {
     name = "Bible"

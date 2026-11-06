@@ -146,6 +146,8 @@ spec:
             - --data-dir=/data
             - --objstore.config-file=/etc/thanos/objstore.yml
             - --retention.resolution-raw=14d
+            - --retention.resolution-5m=90d
+            - --retention.resolution-1h=365d
             - --wait
           volumeMounts:
             - name: data

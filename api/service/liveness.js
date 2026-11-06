@@ -1,10 +1,9 @@
 import livenessDAO from "../dao/liveness.js"
 import redisClient from "../connections/redis.js"
-import { logger } from "../utils/logger.js"
 
 const { TasksQueue, Mailer, Cache } = redisClient
 
-async function health() {
+async function ready() {
     const allPingsPromise = Promise.all([
         livenessDAO.health_r(),
         livenessDAO.health_rw(),
@@ -13,13 +12,18 @@ async function health() {
         Cache.ping()
     ])
 
-    const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("Postgres/Redis Ping Timeout Exceeded")), 5000)
-    )
+    let timer
+    const timeoutPromise = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Postgres/Redis Ping Timeout Exceeded")), 5000)
+    })
 
-    await Promise.race([allPingsPromise, timeoutPromise])
+    try {
+        await Promise.race([allPingsPromise, timeoutPromise])
+    } finally {
+        clearTimeout(timer)
+    }
 }
 
 export default {
-    health: health
+    ready: ready
 }

@@ -24,6 +24,9 @@ spec:
     barmanObjectStore:
       destinationPath: "s3://bible-app-db-backups-prod/database-backups/"
       endpointURL: "https://lon1.digitaloceanspaces.com"
+
+      # Archive folder of this cluster generation. A re-created cluster needs a new one, see k8s/RESTORE.md
+      serverName: bible-pg-cluster
       
       # The credentials we discussed at the very beginning of our conversation!
       s3Credentials:

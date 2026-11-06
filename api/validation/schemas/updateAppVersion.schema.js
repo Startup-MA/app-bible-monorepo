@@ -22,6 +22,6 @@ const iosVersionSchema = Joi.object({
 })
 
 export const updateAppVersionSchema = Joi.object({
-    android: androidVersionSchema,
-    ios: iosVersionSchema
-}).and("android", "ios")
+    android: androidVersionSchema.required(),
+    ios: iosVersionSchema.required()
+})

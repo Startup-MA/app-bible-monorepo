@@ -14,8 +14,13 @@ import ApiGateway from "../outboundAPI/ApiGateway.js"
 import { logger } from "../utils/logger.js"
 import { clearUserSession } from "../utils/clearUserSession.js"
 import { hasPremiumAccess } from "../utils/hasPremiumAccess.js"
+import { forgetAppleEmail } from "../utils/forgetAppleEmail.js"
+import { subscriptionInForce } from "../utils/googleSubscription.js"
 
 const { TasksQueue } = redisClient
+
+const GEN_AI_DEADLINE_MS = 40000
+const GEN_AI_MIN_REQUEST_MS = 3000
 
 async function deleteAccount(id_user) {
     const userAppleInfo = await userDAO.verifyUserAppleSub(id_user)
@@ -57,9 +62,31 @@ async function deleteAccount(id_user) {
         }
     }
 
-    await clearUserSession(id_user)
+    if (
+        customerInfo[0].billing_provider === "google"
+        && customerInfo[0].purchase_token
+        && customerInfo[0].product_id
+        && subscriptionInForce(customerInfo[0])
+    ) {
+        try {
+            await ApiGateway.googlePlay.cancelSubscription(
+                customerInfo[0].product_id,
+                customerInfo[0].purchase_token
+            )
+        } catch (err) {
+            if (err.statusCode !== 400) throw err
+
+            logger.warn(`Google Play subscription for user ${id_user} could not be canceled: ${err.message}`)
+        }
+    }
 
     await userDAO.deleteAllUserData(id_user, customerInfo[0].email)
+
+    await clearUserSession(id_user)
+
+    if (userAppleInfo.length && userAppleInfo[0].apple_sub) {
+        await forgetAppleEmail(userAppleInfo[0].apple_sub).catch(() => {})
+    }
 
     return {
         message: "User account successfully deleted"
@@ -157,9 +184,14 @@ async function generateDailyVersePrayer(id_user, userLanguage) {
 
     let unsuccessCounter = 0
 
+    const deadline = Date.now() + GEN_AI_DEADLINE_MS
 
     while (response.noSuccess) {
-        response = await ApiGateway.genAI.generateVerseAndPrayer(userTopics[0]["topics"], userLanguage["language"])
+        if (deadline - Date.now() < GEN_AI_MIN_REQUEST_MS) {
+            throw AppError.bad_gateway("Service failed generating user daily content.")
+        }
+
+        response = await ApiGateway.genAI.generateVerseAndPrayer(userTopics[0]["topics"], userLanguage["language"], deadline)
     
         if (response.noSuccess) {
             unsuccessCounter++
@@ -248,7 +280,13 @@ async function getUserDailyPrayerTranslation(id_user, language) {
 
     let unsuccessCounter = 0
 
+    const deadline = Date.now() + GEN_AI_DEADLINE_MS
+
     while (response.noSuccess) {
+        if (deadline - Date.now() < GEN_AI_MIN_REQUEST_MS) {
+            throw AppError.bad_gateway("Service failed translating user prayer.")
+        }
+
         response = await ApiGateway.genAI.translateUserPrayer(
             {
                 prayer: {
@@ -256,7 +294,8 @@ async function getUserDailyPrayerTranslation(id_user, language) {
                     prayer: userVersePrayer[0]["prayer_content"],
                 }
             },
-            language
+            language,
+            deadline
         )
 
         if (response.noSuccess) {

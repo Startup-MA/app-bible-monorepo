@@ -47,7 +47,9 @@ async function customerUpdate(data) {
         (existing[0].billing_provider === "google" || existing[0].billing_provider === "apple")
         && subscriptionInForce(existing[0])
     ) {
-        await ApiGateway.paddle.cancelSubscriptionImmediately(data.data.id)
+        if (data.data.status !== "canceled") {
+            await ApiGateway.paddle.cancelSubscriptionImmediately(data.data.id)
+        }
 
         const providerName = existing[0].billing_provider === "apple" ? "App Store" : "Google Play"
 
@@ -231,15 +233,20 @@ async function saveGooglePurchase(id_user, existing, purchaseToken, occurredAt, 
         throw AppError.conflict("User already has a subscription")
     }
 
+    if (record.acknowledge) {
+        try {
+            await ApiGateway.googlePlay.acknowledge(record.product_id, purchaseToken)
+        } catch (err) {
+            err.acknowledgeFailed = true
+            throw err
+        }
+    }
+
     if (!sameGoogleSnapshot(existing, record)) {
         await publishGoogleSubscription(id_user, record)
         logger.info(`Google Play subscription for user ${id_user} was added to the queue`)
     } else {
         logger.warn("Google Play subscription data is the same. No update")
-    }
-
-    if (record.acknowledge) {
-        await ApiGateway.googlePlay.acknowledge(record.product_id, purchaseToken)
     }
 
     return {
@@ -301,6 +308,24 @@ async function applyGooglePlayNotification(notification) {
         ? new Date(Number(notification.eventTimeMillis)).toISOString()
         : new Date().toISOString()
 
+    try {
+        return await applyGooglePlayPurchase(purchaseToken, notificationType, occurredAt)
+    } catch (err) {
+        if (err.acknowledgeFailed) {
+            logger.error(`Google Play purchase acknowledgement failed: ${err.message}`)
+            throw AppError.bad_gateway("API Service Error")
+        }
+
+        if (err.statusCode === 400 || err.statusCode === 409) {
+            logger.warn(err.message)
+            return null
+        }
+
+        throw err
+    }
+}
+
+async function applyGooglePlayPurchase(purchaseToken, notificationType, occurredAt) {
     const purchase = await ApiGateway.googlePlay.getSubscription(purchaseToken)
 
     if (sandboxBlocks(purchase)) {
@@ -344,25 +369,14 @@ async function applyGooglePlayNotification(notification) {
         return null
     }
 
-    let saved
-
-    try {
-        saved = await saveGooglePurchase(
-            id_user,
-            existingRows[0],
-            purchaseToken,
-            occurredAt,
-            notificationType,
-            purchase
-        )
-    } catch (err) {
-        if (err.statusCode === 400 || err.statusCode === 409) {
-            logger.warn(err.message)
-            return null
-        }
-
-        throw err
-    }
+    const saved = await saveGooglePurchase(
+        id_user,
+        existingRows[0],
+        purchaseToken,
+        occurredAt,
+        notificationType,
+        purchase
+    )
 
     if (saved.sandboxBlocked) {
         return null
@@ -555,8 +569,29 @@ async function applyAppleNotification(signedPayload) {
     return { id_user }
 }
 
+function allowedPremiumPriceIds() {
+    return (process.env.PADDLE_PREMIUM_PRICE_IDS || "")
+        .split(",")
+        .map((value) => value.trim())
+        .filter(Boolean)
+}
+
 async function upgradePlan(subscription_id, data) {
-    const result = await ApiGateway.paddle.upgradePlan(subscription_id, data)
+    const priceId = data.items[0].price_id
+    const allowed = allowedPremiumPriceIds()
+
+    if (allowed.length && !allowed.includes(priceId)) {
+        throw AppError.bad_request("This price is not available")
+    }
+
+    const result = await ApiGateway.paddle.upgradePlan(subscription_id, {
+        proration_billing_mode: "prorated_immediately",
+        items: [{
+            price_id: priceId,
+            quantity: 1
+        }],
+        on_payment_failure: "prevent_change"
+    })
 
     return {
         message: "Subscription plan was upgraded successfully",

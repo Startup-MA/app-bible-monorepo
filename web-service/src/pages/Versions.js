@@ -9,7 +9,6 @@ import Error from "../components/Error.js"
 import SignUp from "../components/SignUp.js"
 import Login from "../components/Login.js"
 import Reset from "../components/Reset.js"
-import PopUp from "../components/PopUp.js"
 
 
 import { handleInputChange } from "../utils/handleInputChange.js"
@@ -36,7 +35,6 @@ function Version() {
     const [isReset, setIsReset] = useState(false)
     const [isLoaded, setIsLoaded] = useState(false)
     const [isAdmin, setIsAdmin] = useState(false)
-    const [isPopUp, setIsPopUp] = useState(false)
 
     const [currentAppVersion, setCurrentAppVersion] = useState(defaultCurrentAppVersion)
     const [edited, setEdited] = useState(false)
@@ -55,15 +53,6 @@ function Version() {
     const handleEnter = (event) => {
         if (event.keyCode === 13) {
             handleSave()
-        }
-    }
-
-    const handlePopUpAction = (event) => {
-        if (event.target.innerText === "Cancel") {
-            setIsPopUp(false)
-        } else {
-            setIsPopUp(false)
-            resolveAll()
         }
     }
 
@@ -168,7 +157,7 @@ function Version() {
                     },
                     ios: {
                         mrv: imrv.trim(),
-                        mxav: amxav.trim()
+                        mxav: imxav.trim()
                     }
                 })
                 setAmrv(amrv.trim())
@@ -287,7 +276,6 @@ function Version() {
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
             <Login isOpen={isLogin} setIsLogin={setIsLogin} setIsSignUp={setIsSignUp} setIsReset={setIsReset} onClose={() => setIsLogin(false)}/>
-            <PopUp isOpen={isPopUp} onClose={() => setIsPopUp(false)} actionHandler={handlePopUpAction} title={"Deletion"} content={"All tickets from this page will be deleted. This changes are irreversible. \n\n Are you sure you want to proceed?"}/>
             <Header isAdmin={isAdmin} isUserLoggedIn={isUserLoggedIn} currentPage={"version"} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin}/>
             { isError ? (
                 <Error message={error} cancelMessage={setIsError}/>

@@ -4,10 +4,12 @@ import { bibleBooksNames } from "../assets/bibleBooksNames.js"
 export const id = Joi.number()
     .integer()
     .positive()
+    .max(2147483647)
     .required()
     .messages({
         "number.base": "start_id must be a number",
         "number.empty": "start_id connot be empty",
+        "number.max": "start_id must be maximum 2147483647",
         "any.required": "start_id is required"
     })
 
@@ -56,7 +58,7 @@ export const verse = Joi.string()
             "any.required": "verse is required"
     })
 
-export const verses_combination = Joi.array().items(verse).min(1).required()
+export const verses_combination = Joi.array().items(verse).min(1).max(200).unique().required()
 
 export const date = Joi.date()
     .iso()
@@ -79,10 +81,12 @@ export const uuid = Joi.string()
 export const bible_id = Joi.number()
     .integer()
     .positive()
+    .max(2147483647)
     .required()
     .messages({
         "number.base": "bible_id must be a number",
         "number.empty": "bible_id connot be empty",
+        "number.max": "bible_id must be maximum 2147483647",
         "any.required": "bible_id is required"
     })
 

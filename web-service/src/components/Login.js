@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
 
-import { Link } from "react-router"
+import { Link } from "react-router-dom"
 
 import Error from "../components/Error.js"
 
@@ -216,8 +216,8 @@ function Login({isOpen, setIsLogin, setIsSignUp, setIsReset, onClose}) {
                                         Sign up
                                     </button>
                                     <div>
-                                        <AppleButton></AppleButton>
-                                        <GoogleButton></GoogleButton>
+                                        <AppleButton setError={setError} setIsError={setIsError}></AppleButton>
+                                        <GoogleButton setError={setError} setIsError={setIsError}></GoogleButton>
                                     </div>
                                     <p>Forgot your password? <span onClick={goToReset}>Reset</span></p>
                                 </div>

@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { Link  } from "react-router"
-import { useNavigate, useLocation } from "react-router-dom"
+import { Link, useNavigate, useLocation } from "react-router-dom"
 
 import Header from "../components/Header.js"
 import Footer from "../components/Footer.js"
@@ -50,8 +49,10 @@ function Pricing() {
 
     const [cachedMonthly, setCachedMonthly] = useState()
     const [cachedYearly, setCachedYearly] = useState()
-    const trialUsedRef = useRef(false)
-    trialUsedRef.current = Boolean(userData.is_free_trial_used)
+    const [isSubscriptionRequestDone, setIsSubscriptionRequestDone] = useState(false)
+    const isTrialEligible = !userData.is_free_trial_used && isNoSubscription
+    const trialEligibleRef = useRef(false)
+    trialEligibleRef.current = isTrialEligible
     const [isSignUp, setIsSignUp] = useState(false)
     const [isLogin, setIsLogin] = useState(false)
     const [isReset, setIsReset] = useState(false)
@@ -77,13 +78,20 @@ function Pricing() {
         }
     ]
 
-    let yearItems = [
-        userData.is_free_trial_used ? {
+    let regularYearItems = [
+        {
             quantity: 1,
             priceId: process.env.REACT_APP_YEARLY_PRICE_ID
-        } : {
+        }
+    ]
+
+    let yearItems = [
+        isTrialEligible ? {
             quantity: 1,
             priceId: process.env.REACT_APP_FREE_TRIAL_YEARLY_PRICE_ID
+        } : {
+            quantity: 1,
+            priceId: process.env.REACT_APP_YEARLY_PRICE_ID
         }
     ]
 
@@ -101,8 +109,8 @@ function Pricing() {
         }
     }
 
-    const getProfile = async (controller = {}) => {
-        axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/profile`, {
+    const getProfile = (controller = {}) => {
+        return axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/profile`, {
                 signal: controller.signal,
                 withCredentials: true
             }
@@ -110,10 +118,7 @@ function Pricing() {
             setIsUserLoggedIn(true)
             setIsPersonalInfo(!data.data.data[0].personal_info)
             setIsAdmin(data.data.data[0].is_admin)
-            setIsLoaded(true)
         }).catch(error => {
-            setIsLoaded(true)
-
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
@@ -133,20 +138,15 @@ function Pricing() {
         })
     }
 
-    const authMe = async (controller = {}) => {
-        setIsLoaded(false)
-
-        axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/authMe`, {
+    const authMe = (controller = {}) => {
+        return axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/authMe`, {
                 signal: controller.signal,
                 withCredentials: true
             }
         ).then(data => {
             setIsUserLoggedIn(true)
             setUserData(data.data.data[0])
-            setIsLoaded(true)
         }).catch(error => {
-            setIsLoaded(true)
-
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
@@ -166,10 +166,10 @@ function Pricing() {
         })
     }
 
-    const getSubscription = async (controller = {}) => {
-        setIsLoaded(false)
+    const getSubscription = (controller = {}) => {
+        setIsSubscriptionRequestDone(false)
 
-        axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/customer/getSubscription`, {
+        return axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/customer/getSubscription`, {
                 withCredentials: true,
                 signal: controller.signal
             }
@@ -187,11 +187,7 @@ function Pricing() {
                     setIsScheduledChange(false)
                 }
             }
-
-            setIsLoaded(true)
         }).catch(error => {
-            setIsLoaded(true)
-
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
@@ -210,6 +206,8 @@ function Pricing() {
             }
 
             setIsSubscriptionLoadingError(true)
+        }).finally(() => {
+            if (!controller.signal?.aborted) setIsSubscriptionRequestDone(true)
         })
     }
 
@@ -226,7 +224,7 @@ function Pricing() {
                     price_id: monthItems[index].priceId
                 } : {
                     quantity: 1,
-                    price_id: yearItems[index].priceId
+                    price_id: regularYearItems[index].priceId
                 }],
                 on_payment_failure: "prevent_change"
             },
@@ -236,7 +234,6 @@ function Pricing() {
         ).then(data => {
             setTimeout(() => {
                 updater.updateData()
-                setIsLoaded(true)
             }, 5000)
         }).catch(error => {
             setIsLoaded(true)
@@ -244,10 +241,8 @@ function Pricing() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
-                    setIsError(true)
-                }
+                setError(error.response.data?.message || `Error response: ${error.response.status} ${error.response.statusText}`)
+                setIsError(true)
             } else if (error.request) {
                 setError("Network error: no response from server")
                 setIsError(true)
@@ -261,10 +256,17 @@ function Pricing() {
     }
 
     updater.updateData = (controller = {}) => {
-        authMe(controller)
-        getProfile(controller)
-        getSubscription(controller)
+        setIsLoaded(false)
         getPrices()
+
+        return Promise.allSettled([
+            authMe(controller),
+            getProfile(controller),
+            getSubscription(controller)
+        ]).then(() => {
+            if (controller.signal?.aborted) return
+            setIsLoaded(true)
+        })
     }
 
     useEffect(() => {
@@ -314,16 +316,18 @@ function Pricing() {
             return
         }
         const itemsList = cycle === "month" ? monthItems : yearItems
-        const trialUsedAtRequest = Boolean(userData.is_free_trial_used)
+        const trialEligibleAtRequest = isTrialEligible
         
         const request = {
             items: itemsList,
         }
 
+        if (!paddle) return
+
         paddle
         .PricePreview(request)
         .then(result => {
-            if (trialUsedAtRequest !== trialUsedRef.current) return
+            if (trialEligibleAtRequest !== trialEligibleRef.current) return
 
             let items = result.data.details.lineItems
 
@@ -338,7 +342,7 @@ function Pricing() {
     useEffect(() => {
         if (!userData.uuid) return
         getPrices(monthlyChecked ? "month" : "year", true)
-    }, [userData.is_free_trial_used, userData.uuid])
+    }, [isTrialEligible, userData.uuid])
 
     const openCheckout = (event) => {
         if (
@@ -347,6 +351,8 @@ function Pricing() {
         ) {
             return
         }
+
+        if (!paddle || !customerInfo.uuid || !isSubscriptionRequestDone) return
 
         const index = +event.target.value
         
@@ -598,8 +604,8 @@ function Pricing() {
                             </div>
                             {isUserLoggedIn ? (
                                 isNoSubscription || subscriptionStatus === "canceled"  ? (
-                                    <button  className="plan-buy" style={isSubscriptionLoadingError ? {visibility: "hidden"} : {}}  onClick={openCheckout} value="0">
-                                        {!userData.is_free_trial_used && !monthlyChecked ? "7-day free trial" : "Buy now"}
+                                    <button  className="plan-buy" style={isSubscriptionLoadingError ? {visibility: "hidden"} : {}}  onClick={openCheckout} value="0" disabled={!userData.uuid || !isSubscriptionRequestDone || !paddle}>
+                                        {isTrialEligible && !monthlyChecked ? "7-day free trial" : "Buy now"}
                                     </button>
                                 ) : (
                                     subscriptionData.items[0].product.name === "Premium" ? (

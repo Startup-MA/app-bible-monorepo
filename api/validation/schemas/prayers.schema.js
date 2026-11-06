@@ -7,7 +7,7 @@ import {
 const title = Joi.string()
     .trim()
     .required()
-    .max(100, "utf8")
+    .max(100)
     .messages({
         "string.base": "title must be a string",
         "string.empty": "title connot be empty",
@@ -18,7 +18,7 @@ const title = Joi.string()
 const content = Joi.string()
     .trim()
     .required()
-    .max(1000, "utf8")
+    .max(1000)
     .messages({
         "string.base": "content must be a string",
         "string.empty": "content connot be empty",

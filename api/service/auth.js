@@ -96,11 +96,22 @@ function extractUserInfoFromGoogleToken(idToken) {
     }
 }
 
+async function isEmailFree(email, id_user) {
+    const owner = await userDAO.findUserByEmail(email)
+
+    if (owner.length && String(owner[0].id_user) !== String(id_user)) {
+        logger.warn(`Skipping email update for user ${id_user}: the new email belongs to another account`)
+        return false
+    }
+
+    return true
+}
+
 async function verifyUserByGoogleSubOrEmail(googleSub, email) {
     let userData = await userDAO.findUserByGoogleSub(googleSub)
 
     if (userData.length) {
-        if (userData[0].email !== email) {
+        if (userData[0].email !== email && await isEmailFree(email, userData[0].id_user)) {
             await taskQueue.publish(
                 TasksQueue,
                 process.env.TASKS_STREAM_NAME,
@@ -159,7 +170,7 @@ async function extractUserInfoFromAppleToken(id_token, client_id) {
     }
 }
 
-async function verifyUserByAppleSubOrEmail(decodedToken, code, platform) {
+async function verifyUserByAppleSubOrEmail(decodedToken, code, platform, device) {
     let userData = await userDAO.findUserByAppleSub(decodedToken.data.sub)
 
     if (!decodedToken.data.email) {
@@ -172,7 +183,7 @@ async function verifyUserByAppleSubOrEmail(decodedToken, code, platform) {
     }
 
     if (userData.length) {
-        if (decodedToken.data.email && !decodedToken.data.email.endsWith("@privaterelay.appleid.com") && userData[0].email !== decodedToken.data.email) {
+        if (decodedToken.data.email && !decodedToken.data.email.endsWith("@privaterelay.appleid.com") && userData[0].email !== decodedToken.data.email && await isEmailFree(decodedToken.data.email, userData[0].id_user)) {
             await taskQueue.publish(
                 TasksQueue,
                 process.env.TASKS_STREAM_NAME,
@@ -202,7 +213,7 @@ async function verifyUserByAppleSubOrEmail(decodedToken, code, platform) {
         }
     }
 
-    const result = await ApiGateway.appleAuth.exchangeAppleCode(code, platform)
+    const result = await ApiGateway.appleAuth.exchangeAppleCode(code, platform, device)
     const refresh_token = result.refresh_token
 
     userData = await userDAO.findUserByEmail(decodedToken.data.email)
@@ -276,7 +287,7 @@ async function verifyUserByAppleSub(decodedToken, email) {
 
 }
 
-async function verifyUserByEmailAndCode(email, verCode, decodedToken, code, platform) {
+async function verifyUserByEmailAndCode(email, verCode, decodedToken, code, platform, device) {
     let userData = []
 
     userData = await userDAO.findUserByEmailAndCode(email, verCode)
@@ -285,7 +296,7 @@ async function verifyUserByEmailAndCode(email, verCode, decodedToken, code, plat
         throw AppError.conflict("Verification code has expired or it's invalid.")
     }
 
-    const result = await ApiGateway.appleAuth.exchangeAppleCode(code, platform)
+    const result = await ApiGateway.appleAuth.exchangeAppleCode(code, platform, device)
     const refresh_token = result.refresh_token
 
     userData = await userDAO.findUserByEmail(email)
@@ -327,6 +338,12 @@ async function verifyUserByEmailAndCode(email, verCode, decodedToken, code, plat
 }
 
 async function resetCodeForHiddenEmail(email) {
+    const user = await userDAO.findUserByEmail(email)
+
+    if (user.length) {
+        throw AppError.conflict("User with such email already exists")
+    }
+
     await taskQueue.publish(
         TasksQueue,
         process.env.TASKS_STREAM_NAME,
@@ -381,27 +398,12 @@ async function resetCode(email, password) {
     }
 }
 
-async function verifyUserByCode(code) {
-    let userData = []
-
-    userData = await userDAO.findUserByCode(code)
+async function verifyUserByCode(code, email) {
+    const userData = await userDAO.consumeVerificationCode(code, email || null)
 
     if (!userData.length) {
         throw AppError.conflict("Verification code has expired or it's invalid")
     }
-
-    await taskQueue.publish(
-        TasksQueue,
-        process.env.TASKS_STREAM_NAME,
-        {
-            processingFlowType: "deleteUserVerificationCode",
-            id_user: String(userData[0]["id_user"]),
-            code: String(code),
-        }  
-    ).catch(err => {
-        logger.error("[Redis taskQueue] Error during publishing task to the queue")
-        throw err
-    })
 
     return {
         message: "Logged in successfully",

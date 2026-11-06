@@ -71,13 +71,15 @@ async function syncPrayers(prayers, id_user) {
                     FROM UNNEST($1::varchar[], $2::varchar[], $3::uuid[], $4::timestamp[])
                     AS temp(new_title, new_content, uuid, updated_at)
                     WHERE pl.entity_uuid = temp.uuid
+                    AND pl.id_user = $5::int
                     AND pl.updated_at < temp.updated_at
                 `,
                 [
                     updated.new_titles,
                     updated.new_contents,
                     updated.uuids,
-                    updated.updated_ats
+                    updated.updated_ats,
+                    id_user
                 ]
             )
         }
@@ -87,9 +89,11 @@ async function syncPrayers(prayers, id_user) {
                 `
                     DELETE FROM prayers
                     WHERE entity_uuid = ANY($1::uuid[])
+                    AND id_user = $2::int
                 `,
                 [
-                    prayers["deleted"]
+                    prayers["deleted"],
+                    id_user
                 ]
             )
         }

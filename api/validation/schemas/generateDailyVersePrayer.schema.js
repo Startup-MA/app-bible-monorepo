@@ -1,10 +1,9 @@
 import Joi from "joi"
 import { languages } from "../assets/languages.js"
 
-const updated_at = Joi.string()
-    .isoDate()
+const updated_at = Joi.date()
+    .iso()
     .required()
-    .prefs({ convert: false })
     .messages({
         "date.format": "updated_at must be in a proper iso format",
         "any.required": "updated_at is required"

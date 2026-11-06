@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react"
-import { Link } from "react-router"
 import { HashLink } from "react-router-hash-link"
 
 import axios from "axios"
@@ -271,8 +270,8 @@ function Contact() {
                                     Follow us
                                 </p>
                                 <div className="socials">
-                                    <Link ><img src={X} alt="X"/></Link>
-                                    <Link ><img src={Telegram} alt="Telegram"/></Link>
+                                    <span><img src={X} alt="X"/></span>
+                                    <span><img src={Telegram} alt="Telegram"/></span>
                                 </div>
                             </div>
                         </div>

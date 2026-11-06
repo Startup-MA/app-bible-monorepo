@@ -53,10 +53,6 @@ export function sandboxBlocks(purchase) {
 export function subscriptionInForce(customer) {
     if (!customer || !customer.subscription_id) return false
 
-    if (customer.expires_at && new Date(customer.expires_at).getTime() > Date.now()) {
-        if (customer.subscription_status === "canceled") return true
-    }
-
     return BLOCKING_STATES.has(customer.subscription_status)
 }
 

@@ -5,6 +5,13 @@ on:
     branches:
       - dev
 
+permissions:
+  contents: read
+
+concurrency:
+  group: environment-dev
+  cancel-in-progress: false
+
 jobs:
   # PHASE 1: Build and Push Images to Docker Hub
   build-and-push:
@@ -13,6 +20,62 @@ jobs:
     environment: dev
 
     steps:
+      - name: Check required secrets and variables
+        env:
+          REQUIRED_DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          REQUIRED_DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          REQUIRED_DROPLET_IP: ${{ secrets.DROPLET_IP }}
+          REQUIRED_DO_SSH_KEY: ${{ secrets.DO_SSH_KEY }}
+          REQUIRED_FRONTEND_PORT: ${{ secrets.FRONTEND_PORT }}
+          REQUIRED_FRONTEND_URL: ${{ secrets.FRONTEND_URL }}
+          REQUIRED_BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          REQUIRED_API_PORT: ${{ secrets.API_PORT }}
+          REQUIRED_PGDATABASE: ${{ secrets.PGDATABASE }}
+          REQUIRED_PGHOST: ${{ secrets.PGHOST }}
+          REQUIRED_PGPASSWORD: ${{ secrets.PGPASSWORD }}
+          REQUIRED_PGPORT: ${{ secrets.PGPORT }}
+          REQUIRED_PGUSER: ${{ secrets.PGUSER }}
+          REQUIRED_SALT_ROUNDS: ${{ secrets.SALT_ROUNDS }}
+          REQUIRED_ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          REQUIRED_ADMIN_PASSWORDS_HASHES: ${{ secrets.ADMIN_PASSWORDS_HASHES }}
+          REQUIRED_REDIS_SESSION_SECRET: ${{ secrets.REDIS_SESSION_SECRET }}
+          REQUIRED_PADDLE_SANDBOX_ALLOW_LIST: ${{ secrets.PADDLE_SANDBOX_ALLOW_LIST }}
+          REQUIRED_PADDLE_API_KEY_SANDBOX: ${{ secrets.PADDLE_API_KEY_SANDBOX }}
+          REQUIRED_PADDLE_WEBHOOK_SECRET_KEY_SANDBOX: ${{ secrets.PADDLE_WEBHOOK_SECRET_KEY_SANDBOX }}
+          REQUIRED_PADDLE_API_URL_SANDBOX: ${{ secrets.PADDLE_API_URL_SANDBOX }}
+          REQUIRED_PADDLE_INITIALIZE_TOKEN_SANDBOX: ${{ secrets.PADDLE_INITIALIZE_TOKEN_SANDBOX }}
+          REQUIRED_PADDLE_ENVIRONMENT_SANDBOX: ${{ secrets.PADDLE_ENVIRONMENT_SANDBOX }}
+          REQUIRED_OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          REQUIRED_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          REQUIRED_GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          REQUIRED_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          REQUIRED_APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          REQUIRED_APPLE_SERVICE_ID: ${{ secrets.APPLE_SERVICE_ID }}
+          REQUIRED_APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
+          REQUIRED_APPLE_APP_ID: ${{ secrets.APPLE_APP_ID }}
+          REQUIRED_ANDROID_PACKAGE_NAME: ${{ secrets.ANDROID_PACKAGE_NAME }}
+          REQUIRED_GOOGLE_PLAY_SANDBOX: ${{ secrets.GOOGLE_PLAY_SANDBOX }}
+          REQUIRED_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_DEV: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_DEV }}
+          REQUIRED_GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_DEV: ${{ secrets.GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_DEV }}
+          REQUIRED_APPLE_IAP_ISSUER_ID: ${{ secrets.APPLE_IAP_ISSUER_ID }}
+          REQUIRED_APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          REQUIRED_APPLE_IAP_PRIVATE_KEY: ${{ secrets.APPLE_IAP_PRIVATE_KEY }}
+          REQUIRED_APPLE_IAP_APP_APPLE_ID: ${{ secrets.APPLE_IAP_APP_APPLE_ID }}
+          REQUIRED_RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REQUIRED_RESEND_FROM_ADDRESS: ${{ secrets.RESEND_FROM_ADDRESS }}
+          REQUIRED_NODE_ENV: ${{ vars.NODE_ENV }}
+          REQUIRED_SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          REQUIRED_PREMIUM_PRODUCT_ID: ${{ vars.PREMIUM_PRODUCT_ID }}
+          REQUIRED_MONTHLY_PRICE_ID: ${{ vars.MONTHLY_PRICE_ID }}
+          REQUIRED_YEARLY_PRICE_ID: ${{ vars.YEARLY_PRICE_ID }}
+          REQUIRED_FREE_TRIAL_YEARLY_PRICE_ID: ${{ vars.FREE_TRIAL_YEARLY_PRICE_ID }}
+        run: |
+          for var in $(compgen -e | grep '^REQUIRED_'); do
+            if [ -z "${!var}" ]; then
+              echo "::warning::Secret or variable ${var#REQUIRED_} is empty in the dev environment"
+            fi
+          done
+
       - name: Checkout code
         uses: actions/checkout@v4
 
@@ -67,7 +130,6 @@ jobs:
             REACT_APP_NODE_ENV=${{ vars.NODE_ENV }}
             REACT_APP_PADDLE_ENVIRONMENT=${{ secrets.PADDLE_ENVIRONMENT_SANDBOX }}
             REACT_APP_GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
-            REACT_APP_GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
             REACT_APP_APPLE_SERVICE_ID=${{ secrets.APPLE_SERVICE_ID }}
             REACT_APP_SUPPORT_EMAIL=${{ vars.SUPPORT_EMAIL }}
             REACT_APP_PREMIUM_PRODUCT_ID=${{ vars.PREMIUM_PRODUCT_ID }}
@@ -175,6 +237,7 @@ jobs:
             APPLE_IAP_PRIVATE_KEY="${{ secrets.APPLE_IAP_PRIVATE_KEY }}"
             APPLE_IAP_APP_APPLE_ID=${{ secrets.APPLE_IAP_APP_APPLE_ID }}
             APPLE_IAP_PLANS=premium_monthly:Premium:month,premium_yearly:Premium:year
+            PADDLE_PREMIUM_PRICE_IDS=${{ vars.MONTHLY_PRICE_ID }},${{ vars.YEARLY_PRICE_ID }},${{ vars.FREE_TRIAL_YEARLY_PRICE_ID }}
             EOF
             
             # MAILER envs
@@ -188,12 +251,15 @@ jobs:
             GROUP_NAME=${{ vars.MAILERS_GROUP_NAME }}
             DELIVERIES_COUNTER_LIMIT=${{ vars.DELIVERIES_COUNTER_LIMIT }}
             COUNT=${{ vars.COUNT }}
-            BLOCK=${{ vars.BLOCK }}
+            BLOCK=5000
             CLAIM=${{ vars.CLAIM }}
             SLEEP=${{ vars.SLEEP }}
             APP_PORT=${{ secrets.API_PORT }}
             RESEND_API_KEY=${{ secrets.RESEND_API_KEY }}
             RESEND_FROM_ADDRESS=${{ secrets.RESEND_FROM_ADDRESS }}
+            RESEND_RATE_LIMIT_PER_SEC=2
+            SHUTDOWN_TIMEOUT=25000
+            SUPPORT_EMAIL=${{ vars.SUPPORT_EMAIL }}
             EOF
             
             # SOLDIER-CONSUMER envs
@@ -208,7 +274,7 @@ jobs:
             GROUP_NAME=${{ vars.TASKS_GROUP_NAME }}
             DELIVERIES_COUNTER_LIMIT=${{ vars.DELIVERIES_COUNTER_LIMIT }}
             COUNT=${{ vars.COUNT }}
-            BLOCK=${{ vars.BLOCK }}
+            BLOCK=5000
             CLAIM=${{ vars.CLAIM }}
             SLEEP=${{ vars.SLEEP }}
             APP_PORT=${{ secrets.API_PORT }}

@@ -20,6 +20,7 @@ services:
       - 3003:3000
     env_file:
       - .env.soldier-consumer
+    stop_grace_period: 30s
     depends_on:
       - api
   mailer:
@@ -30,6 +31,7 @@ services:
       - 3002:3000
     env_file:
       - .env.mailer
+    stop_grace_period: 30s
     depends_on:
       - api
   web-service:
@@ -41,30 +43,42 @@ services:
     depends_on:
       - api
   task-queue:
-    image: redis
+    image: redis:8.10.3
     container_name: task-queue
     restart: always
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - task-queue-data:/data
   email-queue:
-    image: redis
+    image: redis:8.10.3
     container_name: email-queue
     restart: always
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - email-queue-data:/data
   cache:
-    image: redis
+    image: redis:8.10.3
     container_name: cache
     restart: always
+    command: ["redis-server", "--save", "", "--maxmemory", "100mb", "--maxmemory-policy", "allkeys-lru"]
   rcli:
-    image: "redis"
+    image: redis:8.10.3
     container_name: rcli
     depends_on:
       - task-queue
       - email-queue
   pg-db:
-    image: postgres
+    image: postgres:16
     container_name: pg-db
     restart: always
+    volumes:
+      - pg-data:/var/lib/postgresql/data
     environment:
       POSTGRES_USER: ${PGUSER}
       POSTGRES_PASSWORD: ${PGPASSWORD}
       POSTGRES_DB: ${PGDATABASE}
 
-
+volumes:
+  pg-data:
+  task-queue-data:
+  email-queue-data:

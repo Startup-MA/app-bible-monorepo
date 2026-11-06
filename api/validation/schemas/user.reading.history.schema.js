@@ -42,7 +42,13 @@ const book = Joi.object()
             chapter,
             verse
         ).length(1)
+        .messages({
+            "object.length": "each book must contain exactly 1 chapter"
+        })
     ).length(1)
+    .messages({
+        "object.length": "each reading history entry must contain exactly 1 book"
+    })
 
 const userReadingHistoryJson = Joi.object()
     .pattern(
@@ -79,6 +85,8 @@ export const syncUserReadingHistorySchema = Joi.object({
     updated: updateUserReadingHistorySchema
 }).or("created", "updated")
 .length(1)
-.messages({
-    "object.length": "sync user reading history object must contain only 1 key"
+.rule({
+    message: {
+        "object.length": "sync user reading history object must contain only 1 key"
+    }
 })

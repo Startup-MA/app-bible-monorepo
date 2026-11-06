@@ -11,13 +11,14 @@ export const publicRegisterRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:register:"
+        prefix: "rl:ip:register:"
     })
 })
 
@@ -26,13 +27,14 @@ export const publicLoginRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:login:"
+        prefix: "rl:ip:login:"
     })
 })
 
@@ -41,13 +43,14 @@ export const publicGoogleAuthRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:googleAuth:"
+        prefix: "rl:ip:googleAuth:"
     })
 })
 
@@ -56,13 +59,14 @@ export const publicAppleAuthRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:appleAuth:"
+        prefix: "rl:ip:appleAuth:"
     })
 })
 
@@ -71,13 +75,14 @@ export const publicHiddenEmailVerifyRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:hiddenEmailVerify:"
+        prefix: "rl:ip:hiddenEmailVerify:"
     })
 })
 
@@ -86,13 +91,14 @@ export const publicHiddenEmailCodeVerifyRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:hiddenEmailCodeVerify:"
+        prefix: "rl:ip:hiddenEmailCodeVerify:"
     })
 })
 
@@ -101,13 +107,14 @@ export const publicHiddenEmailCodeResetRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:hiddenEmailCodeReset:"
+        prefix: "rl:ip:hiddenEmailCodeReset:"
     })
 })
 
@@ -116,13 +123,14 @@ export const publicVerifyCodeRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:verifyCode:"
+        prefix: "rl:ip:verifyCode:"
     })
 })
 
@@ -131,13 +139,14 @@ export const publicResetCodeRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:resetCode:"
+        prefix: "rl:ip:resetCode:"
     })
 })
 
@@ -146,13 +155,14 @@ export const publicLogoutRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:logout:"
+        prefix: "rl:ip:logout:"
     })
 })
 
@@ -163,13 +173,14 @@ export const publicPaddleWebhooksRateLimiter = rateLimit({
     limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:paddleWebhook:"
+        prefix: "rl:ip:paddleWebhook:"
     })
 })
 
@@ -180,13 +191,14 @@ export const publicHealthRateLimiter = rateLimit({
     limit: 200,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:health:"
+        prefix: "rl:ip:health:"
     })
 })
 
@@ -195,13 +207,14 @@ export const publicReadyRateLimiter = rateLimit({
     limit: 200,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:ready:"
+        prefix: "rl:ip:ready:"
     })
 })
 
@@ -212,13 +225,14 @@ export const publicForgotRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:forgot:"
+        prefix: "rl:ip:forgot:"
     })
 })
 
@@ -227,13 +241,14 @@ export const publicResetRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:reset:"
+        prefix: "rl:ip:reset:"
     })
 })
 
@@ -244,13 +259,14 @@ export const publicAuthMeRateLimiter = rateLimit({
     limit: 2000,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:authMe:"
+        prefix: "rl:ip:authMe:"
     })
 })
 
@@ -259,13 +275,14 @@ export const publicProfileRateLimiter = rateLimit({
     limit: 2000,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:profile:"
+        prefix: "rl:ip:profile:"
     })
 })
 
@@ -276,13 +293,14 @@ export const publicNeedToUpdateRateLimiter = rateLimit({
     limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:needToUpdate:"
+        prefix: "rl:ip:needToUpdate:"
     })
 })
 
@@ -291,13 +309,14 @@ export const publicUpdateAppVersionRateLimiter = rateLimit({
     limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:updateAppVersion:"
+        prefix: "rl:ip:updateAppVersion:"
     })
 })
 
@@ -306,13 +325,14 @@ export const publicGetCurrentAppVersionRateLimiter = rateLimit({
     limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getCurrentAppVersion:"
+        prefix: "rl:ip:getCurrentAppVersion:"
     })
 })
 
@@ -321,13 +341,14 @@ export const publicGetAllBibleTextVersionsRateLimiter = rateLimit({
     limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getAllBibleTextVersions:"
+        prefix: "rl:ip:getAllBibleTextVersions:"
     })
 })
 
@@ -336,13 +357,14 @@ export const publicGetBibleTextVersionsRateLimiter = rateLimit({
     limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getBibleTextVersions:"
+        prefix: "rl:ip:getBibleTextVersions:"
     })
 })
 
@@ -351,28 +373,30 @@ export const publicGetAllLangsRateLimiter = rateLimit({
     limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getAllLangs:"
+        prefix: "rl:ip:getAllLangs:"
     })
 })
 
 export const publicCreateTicketRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 500,
+    limit: 5,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:createTicket:"
+        prefix: "rl:ip:createTicket:"
     })
 })
 
@@ -381,13 +405,14 @@ export const publicDeleteTicketsRateLimiter = rateLimit({
     limit: 200,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:deleteTickets:"
+        prefix: "rl:ip:deleteTickets:"
     })
 })
 
@@ -396,13 +421,14 @@ export const publicGetTicketsPerPageRateLimiter = rateLimit({
     limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getTicketsPerPage:"
+        prefix: "rl:ip:getTicketsPerPage:"
     })
 })
 
@@ -411,13 +437,14 @@ export const publicGetTicketsCountRateLimiter = rateLimit({
     limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getTicketsCount:"
+        prefix: "rl:ip:getTicketsCount:"
     })
 })
 
@@ -428,13 +455,14 @@ export const publicSkipPersonalInfoRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:skipPersonalInfo:"
+        prefix: "rl:ip:skipPersonalInfo:"
     })
 })
 
@@ -443,13 +471,14 @@ export const publicUpdateProfileRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:updateProfile:"
+        prefix: "rl:ip:updateProfile:"
     })
 })
 
@@ -458,13 +487,14 @@ export const publicDeleteAccountRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:deleteAccount:"
+        prefix: "rl:ip:deleteAccount:"
     })
 })
 
@@ -475,13 +505,14 @@ export const publicCreateOrUpdateUserTopicsRateLimiter = rateLimit({
     limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:createOrUpdateUserTopics:"
+        prefix: "rl:ip:createOrUpdateUserTopics:"
     })
 })
 
@@ -490,43 +521,46 @@ export const publicGetUserTopicsRateLimiter = rateLimit({
     limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserTopics:"
+        prefix: "rl:ip:getUserTopics:"
     })
 })
 
 export const publicGenerateDailyVersePrayerRateLimiter = rateLimit({
-    windowMs: 24 * 60 * 60 * 1000,
-    limit: 100,
+    windowMs: 60 * 1000,
+    limit: 20,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:generateDailyVersePrayer:"
+        prefix: "rl:ip:generateDailyVersePrayer:"
     })
 })
 
 export const publicGetUserDailyPrayerTranslationRateLimiter = rateLimit({
-    windowMs: 24 * 60 * 60 * 1000,
-    limit: 200,
+    windowMs: 60 * 1000,
+    limit: 20,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserDailyPrayerTranslation:"
+        prefix: "rl:ip:getUserDailyPrayerTranslation:"
     })
 })
 
@@ -535,13 +569,14 @@ export const publicGetUserDailyVersePrayerRateLimiter = rateLimit({
     limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserDailyVersePrayer:"
+        prefix: "rl:ip:getUserDailyVersePrayer:"
     })
 })
 
@@ -552,13 +587,14 @@ export const publicSyncBookmarksRateLimiter = rateLimit({
     limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:syncBookmarks:"
+        prefix: "rl:ip:syncBookmarks:"
     })
 })
 
@@ -567,13 +603,14 @@ export const publicGetUserBookmarksRateLimiter = rateLimit({
     limit: 200,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserBookmarks:"
+        prefix: "rl:ip:getUserBookmarks:"
     })
 })
 
@@ -582,13 +619,14 @@ export const publicSyncNotesRateLimiter = rateLimit({
     limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:syncNotes:"
+        prefix: "rl:ip:syncNotes:"
     })
 })
 
@@ -597,13 +635,14 @@ export const publicGetUserNotesRateLimiter = rateLimit({
     limit: 200,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserNotes:"
+        prefix: "rl:ip:getUserNotes:"
     })
 })
 
@@ -612,13 +651,14 @@ export const publicSyncUserReadingHistoryRateLimiter = rateLimit({
     limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:syncUserReadingHistory:"
+        prefix: "rl:ip:syncUserReadingHistory:"
     })
 })
 
@@ -627,13 +667,14 @@ export const publicGetUserReadingHistoryRateLimiter = rateLimit({
     limit: 200,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserReadingHistory:"
+        prefix: "rl:ip:getUserReadingHistory:"
     })
 })
 
@@ -642,13 +683,14 @@ export const publicSyncHighlightsRateLimiter = rateLimit({
     limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:syncHighlights:"
+        prefix: "rl:ip:syncHighlights:"
     })
 })
 
@@ -657,13 +699,14 @@ export const publicGetUserHighlightsRateLimiter = rateLimit({
     limit: 200,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserHighlights:"
+        prefix: "rl:ip:getUserHighlights:"
     })
 })
 
@@ -672,13 +715,14 @@ export const publicSyncPrayersRateLimiter = rateLimit({
     limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:syncPrayers:"
+        prefix: "rl:ip:syncPrayers:"
     })
 })
 
@@ -687,13 +731,14 @@ export const publicGetUserPrayersRateLimiter = rateLimit({
     limit: 200,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserPrayers:"
+        prefix: "rl:ip:getUserPrayers:"
     })
 })
 
@@ -704,13 +749,14 @@ export const publicGetSubscriptionRateLimiter = rateLimit({
     limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getSubscription:"
+        prefix: "rl:ip:getSubscription:"
     })
 })
 
@@ -719,13 +765,14 @@ export const publicGetCurrentPaymentMethodRateLimiter = rateLimit({
     limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getCurrentPaymentMethod:"
+        prefix: "rl:ip:getCurrentPaymentMethod:"
     })
 })
 
@@ -734,13 +781,14 @@ export const publicGetLastYearTransactionsRateLimiter = rateLimit({
     limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getLastYearTransactions:"
+        prefix: "rl:ip:getLastYearTransactions:"
     })
 })
 
@@ -749,13 +797,14 @@ export const publicCancelSubscriptionRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:cancelSubscription:"
+        prefix: "rl:ip:cancelSubscription:"
     })
 })
 
@@ -764,13 +813,14 @@ export const publicCancelScheduledCancelRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:cancelScheduledCancel:"
+        prefix: "rl:ip:cancelScheduledCancel:"
     })
 })
 
@@ -779,13 +829,14 @@ export const publicGetUpdatePaymentMethodTransactionRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUpdatePaymentMethodTransaction:"
+        prefix: "rl:ip:getUpdatePaymentMethodTransaction:"
     })
 })
 
@@ -794,13 +845,14 @@ export const publicGoogleWebhooksRateLimiter = rateLimit({
     limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:googleWebhook:"
+        prefix: "rl:ip:googleWebhook:"
     })
 })
 
@@ -809,13 +861,14 @@ export const publicAppleWebhooksRateLimiter = rateLimit({
     limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:appleWebhook:"
+        prefix: "rl:ip:appleWebhook:"
     })
 })
 
@@ -824,13 +877,14 @@ export const publicApplePurchaseRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:applePurchase:"
+        prefix: "rl:ip:applePurchase:"
     })
 })
 
@@ -839,13 +893,14 @@ export const publicGooglePurchaseRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:googlePurchase:"
+        prefix: "rl:ip:googlePurchase:"
     })
 })
 
@@ -854,12 +909,28 @@ export const publicUpgradePlanRateLimiter = rateLimit({
     limit: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    passOnStoreError: true,
     message: {
         status: "error",
         message: "Too many requests"
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:upgradePlan:"
+        prefix: "rl:ip:upgradePlan:"
+    })
+})
+export const publicOAuthStateRateLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    passOnStoreError: true,
+    message: {
+        status: "error",
+        message: "Too many requests"
+    },
+    store: new RedisStore({
+        sendCommand: (...args) => Cache.sendCommand(args),
+        prefix: "rl:ip:oauthState:"
     })
 })

@@ -1,8 +1,12 @@
-import { rateLimit } from "express-rate-limit"
+import { rateLimit, ipKeyGenerator } from "express-rate-limit"
 import { RedisStore } from "rate-limit-redis"
 import redisClient from "../connections/redis.js"
 
 const { Cache } = redisClient
+
+const normalizedEmail = (req) => String(req.body.email).trim().toLowerCase()
+
+const emailAndIpKey = (req) => `${normalizedEmail(req)}:${ipKeyGenerator(req.ip)}`
 
 // Auth
 
@@ -17,12 +21,12 @@ export const userRegisterRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:register:"
+        prefix: "rl:user:register:"
     }),
     keyGenerator: (req, res) => req.body.email
 })
 
-export const userLoginRateLimiter = rateLimit({
+const userLoginEmailAndIpRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 5,
     standardHeaders: true,
@@ -33,10 +37,32 @@ export const userLoginRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:login:"
+        prefix: "rl:user:loginEmailIp:"
     }),
-    keyGenerator: (req, res) => req.body.email
+    keyGenerator: (req, res) => emailAndIpKey(req)
 })
+
+const userLoginEmailRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+    message: {
+        status: "error",
+        message: "The maximum number of attempts was reached"
+    },
+    store: new RedisStore({
+        sendCommand: (...args) => Cache.sendCommand(args),
+        prefix: "rl:user:loginEmail:"
+    }),
+    keyGenerator: (req, res) => normalizedEmail(req)
+})
+
+export const userLoginRateLimiter = [
+    userLoginEmailAndIpRateLimiter,
+    userLoginEmailRateLimiter
+]
 
 export const userHiddenEmailVerifyRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -49,12 +75,12 @@ export const userHiddenEmailVerifyRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:hiddenEmailVerify:"
+        prefix: "rl:user:hiddenEmailVerify:"
     }),
     keyGenerator: (req, res) => req.body.email
 })
 
-export const userHiddenEmailCodeVerifyRateLimiter = rateLimit({
+const userHiddenEmailCodeVerifyEmailRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 5,
     standardHeaders: true,
@@ -65,10 +91,31 @@ export const userHiddenEmailCodeVerifyRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:hiddenEmailCodeVerify:"
+        prefix: "rl:user:hiddenEmailCodeVerify:"
     }),
     keyGenerator: (req, res) => req.body.email
 })
+
+const userHiddenEmailCodeVerifyUuidRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        status: "error",
+        message: "The maximum number of attempts was reached"
+    },
+    store: new RedisStore({
+        sendCommand: (...args) => Cache.sendCommand(args),
+        prefix: "rl:user:hiddenEmailCodeVerifyUuid:"
+    }),
+    keyGenerator: (req, res) => req.params.uuid
+})
+
+export const userHiddenEmailCodeVerifyRateLimiter = [
+    userHiddenEmailCodeVerifyEmailRateLimiter,
+    userHiddenEmailCodeVerifyUuidRateLimiter
+]
 
 export const userHiddenEmailCodeResetRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -81,12 +128,12 @@ export const userHiddenEmailCodeResetRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:hiddenEmailCodeReset:"
+        prefix: "rl:user:hiddenEmailCodeReset:"
     }),
     keyGenerator: (req, res) => req.body.email
 })
 
-export const userResetCodeRateLimiter = rateLimit({
+const userResetCodeEmailAndIpRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 5,
     standardHeaders: true,
@@ -97,10 +144,72 @@ export const userResetCodeRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:resetCode:"
+        prefix: "rl:user:resetCodeEmailIp:"
     }),
-    keyGenerator: (req, res) => req.body.email
+    keyGenerator: (req, res) => emailAndIpKey(req)
 })
+
+const userResetCodeEmailRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+    message: {
+        status: "error",
+        message: "The maximum number of attempts was reached"
+    },
+    store: new RedisStore({
+        sendCommand: (...args) => Cache.sendCommand(args),
+        prefix: "rl:user:resetCodeEmail:"
+    }),
+    keyGenerator: (req, res) => normalizedEmail(req)
+})
+
+export const userResetCodeRateLimiter = [
+    userResetCodeEmailAndIpRateLimiter,
+    userResetCodeEmailRateLimiter
+]
+
+const userVerifyCodeGlobalRateLimiter = rateLimit({
+    windowMs: 10 * 60 * 1000,
+    limit: 200,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+    skip: (req, res) => Boolean(req.body.email),
+    message: {
+        status: "error",
+        message: "The maximum number of attempts was reached"
+    },
+    store: new RedisStore({
+        sendCommand: (...args) => Cache.sendCommand(args),
+        prefix: "rl:user:verifyCodeGlobal:"
+    }),
+    keyGenerator: (req, res) => "all"
+})
+
+const userVerifyCodeEmailRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: (req, res) => !req.body.email,
+    message: {
+        status: "error",
+        message: "The maximum number of attempts was reached"
+    },
+    store: new RedisStore({
+        sendCommand: (...args) => Cache.sendCommand(args),
+        prefix: "rl:user:verifyCodeEmail:"
+    }),
+    keyGenerator: (req, res) => normalizedEmail(req)
+})
+
+export const userVerifyCodeRateLimiter = [
+    userVerifyCodeGlobalRateLimiter,
+    userVerifyCodeEmailRateLimiter
+]
 
 export const userLogoutRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -113,7 +222,7 @@ export const userLogoutRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:logout:"
+        prefix: "rl:user:logout:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -131,7 +240,7 @@ export const userForgotRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:forgot:"
+        prefix: "rl:user:forgot:"
     }),
     keyGenerator: (req, res) => req.body.email
 })
@@ -147,7 +256,7 @@ export const userResetRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:reset:"
+        prefix: "rl:user:reset:"
     }),
     keyGenerator: (req, res) => req.params.uuid
 })
@@ -165,7 +274,7 @@ export const userAuthMeRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:authMe:"
+        prefix: "rl:user:authMe:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -181,7 +290,7 @@ export const userProfileRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:profile:"
+        prefix: "rl:user:profile:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -199,7 +308,7 @@ export const userUpdateAppVersionRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:updateAppVersion:"
+        prefix: "rl:user:updateAppVersion:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -215,7 +324,7 @@ export const userGetCurrentAppVersionRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getCurrentAppVersion:"
+        prefix: "rl:user:getCurrentAppVersion:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -231,7 +340,7 @@ export const userDeleteTicketsRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:deleteTickets:"
+        prefix: "rl:user:deleteTickets:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -247,7 +356,7 @@ export const userGetTicketsPerPageRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getTicketsPerPage:"
+        prefix: "rl:user:getTicketsPerPage:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -263,7 +372,7 @@ export const userGetTicketsCountRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getTicketsCount:"
+        prefix: "rl:user:getTicketsCount:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -281,7 +390,7 @@ export const userSkipPersonalInfoRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:skipPersonalInfo:"
+        prefix: "rl:user:skipPersonalInfo:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -297,7 +406,7 @@ export const userUpdateProfileRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:updateProfile:"
+        prefix: "rl:user:updateProfile:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -313,7 +422,7 @@ export const userDeleteAccountRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:deleteAccount:"
+        prefix: "rl:user:deleteAccount:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -331,7 +440,7 @@ export const userCreateOrUpdateUserTopicsRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:createOrUpdateUserTopics:"
+        prefix: "rl:user:createOrUpdateUserTopics:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -347,7 +456,7 @@ export const userGetUserTopicsRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserTopics:"
+        prefix: "rl:user:getUserTopics:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -363,7 +472,7 @@ export const userGenerateDailyVersePrayerRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:generateDailyVersePrayer:"
+        prefix: "rl:user:generateDailyVersePrayer:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -379,7 +488,7 @@ export const userGetUserDailyPrayerTranslationRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserDailyPrayerTranslation:"
+        prefix: "rl:user:getUserDailyPrayerTranslation:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -395,7 +504,7 @@ export const userGetUserDailyVersePrayerRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserDailyVersePrayer:"
+        prefix: "rl:user:getUserDailyVersePrayer:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -413,7 +522,7 @@ export const userSyncBookmarksRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:syncBookmarks:"
+        prefix: "rl:user:syncBookmarks:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -429,7 +538,7 @@ export const userGetUserBookmarksRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserBookmarks:"
+        prefix: "rl:user:getUserBookmarks:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -445,7 +554,7 @@ export const userSyncNotesRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:syncNotes:"
+        prefix: "rl:user:syncNotes:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -461,7 +570,7 @@ export const userGetUserNotesRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserNotes:"
+        prefix: "rl:user:getUserNotes:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -477,7 +586,7 @@ export const userSyncUserReadingHistoryRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:syncUserReadingHistory:"
+        prefix: "rl:user:syncUserReadingHistory:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -493,7 +602,7 @@ export const userGetUserReadingHistoryRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserReadingHistory:"
+        prefix: "rl:user:getUserReadingHistory:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -509,7 +618,7 @@ export const userSyncHighlightsRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:syncHighlights:"
+        prefix: "rl:user:syncHighlights:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -525,7 +634,7 @@ export const userGetUserHighlightsRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserHighlights:"
+        prefix: "rl:user:getUserHighlights:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -541,7 +650,7 @@ export const userSyncPrayersRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:syncPrayers:"
+        prefix: "rl:user:syncPrayers:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -557,7 +666,7 @@ export const userGetUserPrayersRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUserPrayers:"
+        prefix: "rl:user:getUserPrayers:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -576,7 +685,7 @@ export const userGetSubscriptionRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getSubscription:"
+        prefix: "rl:user:getSubscription:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -592,7 +701,7 @@ export const userGetCurrentPaymentMethodRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getCurrentPaymentMethod:"
+        prefix: "rl:user:getCurrentPaymentMethod:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -608,7 +717,7 @@ export const userGetLastYearTransactionsRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getLastYearTransactions:"
+        prefix: "rl:user:getLastYearTransactions:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -624,7 +733,7 @@ export const userCancelSubscriptionRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:cancelSubscription:"
+        prefix: "rl:user:cancelSubscription:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -640,7 +749,7 @@ export const userCancelScheduledCancelRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:cancelScheduledCancel:"
+        prefix: "rl:user:cancelScheduledCancel:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -656,7 +765,7 @@ export const userGetUpdatePaymentMethodTransactionRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:getUpdatePaymentMethodTransaction:"
+        prefix: "rl:user:getUpdatePaymentMethodTransaction:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -672,7 +781,7 @@ export const userApplePurchaseRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:applePurchase:"
+        prefix: "rl:user:applePurchase:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -688,7 +797,7 @@ export const userGooglePurchaseRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:googlePurchase:"
+        prefix: "rl:user:googlePurchase:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })
@@ -704,7 +813,7 @@ export const userUpgradePlanRateLimiter = rateLimit({
     },
     store: new RedisStore({
         sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:upgradePlan:"
+        prefix: "rl:user:upgradePlan:"
     }),
     keyGenerator: (req, res) => req.session.user.id
 })

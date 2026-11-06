@@ -13,7 +13,8 @@ import {
     publicHiddenEmailCodeResetRateLimiter,
     publicVerifyCodeRateLimiter,
     publicResetCodeRateLimiter,
-    publicLogoutRateLimiter
+    publicLogoutRateLimiter,
+    publicOAuthStateRateLimiter
 } from "../middleware/publicIPRateLimiter.js"
 import { 
     userRegisterRateLimiter,
@@ -22,6 +23,7 @@ import {
     userHiddenEmailCodeVerifyRateLimiter,
     userHiddenEmailCodeResetRateLimiter,
     userResetCodeRateLimiter,
+    userVerifyCodeRateLimiter,
     userLogoutRateLimiter
 } from "../middleware/userSpecificRateLimiter.js"
 
@@ -83,6 +85,7 @@ authRouter.post("/hiddenEmailCodeReset/:uuid",
 authRouter.post("/verifyCode",
     publicVerifyCodeRateLimiter,
     validate(verifyUserCodeSchema, "body"),
+    userVerifyCodeRateLimiter,
     authController.verifyCode
 )
 
@@ -93,6 +96,13 @@ authRouter.post("/resetCode",
     authController.resetCode
 )
 
+authRouter.get("/oauthState",
+    publicOAuthStateRateLimiter,
+    authController.oauthState
+)
+
 authRouter.get("/logout", publicLogoutRateLimiter, authenticate.session, userLogoutRateLimiter, authController.logout)
+
+authRouter.post("/logout", publicLogoutRateLimiter, authenticate.session, userLogoutRateLimiter, authController.logout)
 
 export default authRouter

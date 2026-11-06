@@ -11,12 +11,13 @@ export function readGoogleAuthState(state) {
         if (parsed && (parsed.device === "mobile" || parsed.device === "browser")) {
             return {
                 device: parsed.device,
-                returnTo: parsed.returnTo
+                returnTo: parsed.returnTo,
+                nonce: parsed.nonce
             }
         }
     } catch (err) {
         logger.error("Google auth state is not a device value or JSON")
     }
 
-    return { device: state }
+    return { device: null }
 }

@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react"
-import { Link, useSearchParams } from "react-router"
-import { useNavigate, createSearchParams } from "react-router-dom"
+import { useSearchParams, useNavigate, createSearchParams } from "react-router-dom"
 
 import axios from "axios"
 
@@ -26,7 +25,7 @@ function Tickets() {
 
     const [searchParams, setSearchParams] = useSearchParams()
 
-    const page = searchParams.get("page")
+    const page = searchParams.get("page") || "1"
 
     const [isUserLoggedIn, setIsUserLoggedIn] = useState(false)
     const [error, setError] = useState({})
@@ -79,10 +78,8 @@ function Tickets() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
-                    setIsError(true)
-                }
+                setError(error.response.data?.message || `Error response: ${error.response.status} ${error.response.statusText}`)
+                setIsError(true)
             } else if (error.request) {
                 setError("Network error: no response from server")
                 setIsError(true)
@@ -113,10 +110,8 @@ function Tickets() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
-                    setIsError(true)
-                }
+                setError(error.response.data?.message || `Error response: ${error.response.status} ${error.response.statusText}`)
+                setIsError(true)
             } else if (error.request) {
                 setError("Network error: no response from server")
                 setIsError(true)
@@ -275,9 +270,9 @@ function Tickets() {
     }
 
     useEffect(() => {
-        if (!page) {
-            setSearchParams({page: "1"})
-            navigate(0)
+        if (!searchParams.get("page")) {
+            setSearchParams({page: "1"}, {replace: true})
+            return
         }
 
         const controller = new AbortController()

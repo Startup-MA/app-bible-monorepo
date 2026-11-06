@@ -2,10 +2,27 @@ name: Destroy Stage Environment
 
 on:
   workflow_dispatch: # <--- This creates the "Turn Off" button
+    inputs:
+      confirm:
+        description: Type bible-stage to destroy the stage environment
+        required: true
+      wipe_backups:
+        description: Also delete the database, log and metrics backups
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: environment-stage
+  cancel-in-progress: false
 
 jobs:
   destroy:
+    if: github.ref == 'refs/heads/stage' && inputs.confirm == 'bible-stage'
     runs-on: ubuntu-latest
+    environment: stage
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -37,6 +54,7 @@ jobs:
           TF_WORKSPACE: "stage-cluster"
 
       - name: Wipe Staging Backups
+        if: inputs.wipe_backups
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}

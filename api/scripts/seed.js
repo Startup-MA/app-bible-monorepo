@@ -1,4 +1,6 @@
 import pg from "../utils/pgQueryEngine.js"
+import pool_r from "../connections/pg-r.js"
+import pool_rw from "../connections/pg-rw.js"
 import { logger } from "../utils/logger.js"
 import dotenv from "dotenv"
 import { randomUUID } from "crypto"
@@ -153,7 +155,8 @@ async function seedLanguages() {
             `
                 INSERT INTO languages (lang_name, lang_code) 
                 VALUES ($1, $2)
-                ON CONFLICT (lang_code) DO NOTHING;
+                ON CONFLICT (lang_code) DO UPDATE
+                SET lang_name = EXCLUDED.lang_name;
             `, 
             [
                 lang.name,
@@ -213,7 +216,11 @@ async function seedBibleVersions() {
                 INSERT INTO bible_text_versions (bible_code, abb_bible_name, full_bible_name, is_audio_available, license, id_lang)
                 VALUES ($1, $2, $3, $4, $5, $6)
                 ON CONFLICT (bible_code) DO UPDATE
-                SET license = COALESCE(EXCLUDED.license, bible_text_versions.license);
+                SET abb_bible_name = EXCLUDED.abb_bible_name,
+                full_bible_name = EXCLUDED.full_bible_name,
+                is_audio_available = EXCLUDED.is_audio_available,
+                license = COALESCE(EXCLUDED.license, bible_text_versions.license),
+                id_lang = EXCLUDED.id_lang;
             `,
             [
                 bible_version.bible_code,
@@ -229,35 +236,46 @@ async function seedBibleVersions() {
     logger.info(`All bible versions seeded successfully.`)
 }
 
+const splitEnvList = (value) => (value || "").split(",").map(item => item.trim()).filter(Boolean)
+
 async function seedAdmins() {
-    const adminEmails = process.env.ADMIN_EMAILS.split(",")
-    const adminPasswordHashes = process.env.ADMIN_PASSWORDS_HASHES.split(",")
+    const adminEmails = splitEnvList(process.env.ADMIN_EMAILS)
+    const adminPasswordHashes = splitEnvList(process.env.ADMIN_PASSWORDS_HASHES)
 
-    if (adminEmails && adminPasswordHashes) {
-        for (let i = 0; i < adminEmails.length; i++) {
-            logger.warn(`Seeding admin user: ${adminEmails[i]}...`)
-        
-            await pg.query(
-                "rw",
-                `
-                    INSERT INTO users (email, password, auth_provider, is_admin, entity_uuid) 
-                    VALUES ($1, $2, 'email_password', 'true', $3)
-                    ON CONFLICT (email) DO NOTHING;
-                `, 
-                [
-                    adminEmails[i],
-                    adminPasswordHashes[i],
-                    randomUUID()
-                ]
-            )
+    if (!adminEmails.length) {
+        logger.warn("ADMIN_EMAILS is not set. Skipping admin seeding.")
+        return
+    }
 
-            logger.info(`Admin [${i}] seeded successfully.`)
-        }
+    if (adminEmails.length !== adminPasswordHashes.length) {
+        throw new Error(`ADMIN_EMAILS has ${adminEmails.length} entries but ADMIN_PASSWORDS_HASHES has ${adminPasswordHashes.length}`)
+    }
+
+    for (let i = 0; i < adminEmails.length; i++) {
+        logger.warn(`Seeding admin user: ${adminEmails[i]}...`)
+
+        await pg.query(
+            "rw",
+            `
+                INSERT INTO users (email, password, auth_provider, is_admin, entity_uuid) 
+                VALUES ($1, $2, 'email_password', 'true', $3)
+                ON CONFLICT (email) DO NOTHING;
+            `, 
+            [
+                adminEmails[i],
+                adminPasswordHashes[i],
+                randomUUID()
+            ]
+        )
+
+        logger.info(`Admin [${i}] seeded successfully.`)
     }
 }
 
 
 async function runSeed() {
+    let exitCode = 0
+
     try {
         await seedLanguages()
         await seedAdmins()
@@ -265,9 +283,14 @@ async function runSeed() {
 
         logger.info("All seeds completed successfully.")
     } catch (error) {
+        exitCode = 1
         logger.error("Seeding failed: ")
         logger.error("", {stack: error.stack})
     }
+
+    await Promise.allSettled([pool_r.end(), pool_rw.end()])
+
+    process.exit(exitCode)
 }
 
 runSeed()

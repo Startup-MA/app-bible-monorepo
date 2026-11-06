@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react"
-import { Link, useParams } from "react-router"
-import { useNavigate } from "react-router-dom"
+import { Link, useParams, useNavigate } from "react-router-dom"
 
 import Header from "../components/Header.js"
 import Footer from "../components/Footer.js"
@@ -84,7 +83,7 @@ function VerifyEmailPage() {
                     if (error.response.data.errors) {
                         setValidationError(error.response.data.errors[0].message)
 
-                        if (error.response.data.errors[0].email === "email") {
+                        if (error.response.data.errors[0].path === "email") {
                             setEmailInvalid(true)
                         }
                     } else {

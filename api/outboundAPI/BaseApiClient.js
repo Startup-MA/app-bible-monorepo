@@ -19,7 +19,7 @@ class BaseApiClient {
         }
 
         axiosRetry(this.client, { 
-            retries: 3, 
+            retries: config.retries ?? 3, 
             retryDelay: axiosRetry.exponentialDelay,
             retryCondition: (error) => {
                 return axiosRetry.isNetworkOrIdempotentRequestError(error)
@@ -32,14 +32,17 @@ class BaseApiClient {
             const { keyPrefix, points, duration } = this.rateLimitConfig
             
             try {
-                const currentRequests = await Cache.incr(keyPrefix)
-
-                if (currentRequests === 1) {
-                    await Cache.expire(keyPrefix, duration)
-                }
+                const [currentRequests] = await Cache.multi()
+                    .incr(keyPrefix)
+                    .expire(keyPrefix, duration, "NX")
+                    .exec()
 
                 if (currentRequests > points) {
                     const timeRemainingSecs = await Cache.ttl(keyPrefix)
+
+                    if (timeRemainingSecs === -1) {
+                        await Cache.expire(keyPrefix, duration)
+                    }
                     const waitTimeMs = (timeRemainingSecs > 0 ? timeRemainingSecs : 1) * 1000
                     
                     logger.warn("Local rate limit predictive pause")

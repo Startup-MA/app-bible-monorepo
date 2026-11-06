@@ -1,5 +1,5 @@
 import {useState, useEffect } from "react"
-import { Link } from "react-router"
+import { Link } from "react-router-dom"
 
 import Logo from "../assets/Logo.svg"
 import Hamburger from "../assets/Hamburger.svg"

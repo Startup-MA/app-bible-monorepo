@@ -1,72 +1,100 @@
-import runInTransaction from "./runInTransaction.js"
 import pool_r from "../connections/pg-r.js"
 import pool_rw from "../connections/pg-rw.js"
 
 import { logger } from "../utils/logger.js"
 
-const queryWithRetry = async (pool, text, params, maxRetries=3) => {
+const withRetry = async (operation, label, maxRetries) => {
 	let attempts = 0
-	const usePool = pool === "r" ? pool_r : pool_rw
 
-	while (attempts < maxRetries) {
+	while (true) {
 		try {
-			const res = await usePool.query(text, params)
-
-			return res
-
+			return await operation()
 		} catch (err) {
 			attempts++
-			
-			// 3. Check if the error is "Retryable"
-			// We only retry on network/connection errors, NOT SQL syntax errors.
-			const isConnectionError = isRetryableError(err)
 
-			if (isConnectionError && attempts < maxRetries) {
-				// Calculate wait time (Exponential Backoff): 100ms, 200ms, 400ms...
+			if (isRetryableError(err) && attempts < maxRetries) {
 				const waitTime = Math.pow(2, attempts) * 50
-				
-				logger.warn(`Database error (Attempt ${attempts}/${maxRetries}). Retrying in ${waitTime}ms... Error: ${err.message}`)
-				
-				// Wait before retrying
+
+				logger.warn(`Database error (Attempt ${attempts}/${maxRetries}). Retrying ${label} in ${waitTime}ms... Error: ${err.message}`)
+
 				await new Promise(res => setTimeout(res, waitTime))
 			} else {
-				// If it's a syntax error or we ran out of retries, throw the error to the app
-				logger.error("Database query failed permanently.")
 				throw err
 			}
 		}
 	}
 }
 
-const queryTransactionWithRetry = async (pool, callback, maxRetries=3) => {
-	let attempts = 0
-	const usePool = pool === "r" ? pool_r : pool_rw
+const runTransactionOnClient = async (client, callback) => {
+	let releaseError
 
-	while (attempts < maxRetries) {
+	try {
+		await client.query("BEGIN")
+
+		const result = await callback(client)
+
+		await client.query("COMMIT")
+
+		return result
+	} catch (err) {
+		if (isRetryableError(err)) {
+			releaseError = err
+		}
+
 		try {
-			const res = await runInTransaction(callback, usePool)
+			await client.query("ROLLBACK")
+		} catch (rollbackError) {
+			releaseError = rollbackError
+			logger.error("Database Transaction rollback failed.")
+		}
+
+		throw err
+	} finally {
+		client.release(releaseError)
+	}
+}
+
+const queryWithRetry = async (pool, text, params, maxRetries=3) => {
+	try {
+		if (pool === "r") {
+			return await withRetry(() => pool_r.query(text, params), "query", maxRetries)
+		}
+
+		const client = await withRetry(() => pool_rw.connect(), "connection", maxRetries)
+
+		try {
+			const res = await client.query(text, params)
+
+			client.release()
 
 			return res
-
 		} catch (err) {
-			attempts++
-			
-			// 3. Check if the error is "Retryable"
-			// We only retry on network/connection errors, NOT SQL syntax errors.
-			const isConnectionError = isRetryableError(err)
+			client.release(isRetryableError(err) ? err : undefined)
 
-			if (isConnectionError && attempts < maxRetries) {
-				const waitTime = Math.pow(2, attempts) * 50
-				
-				logger.warn(`Database error (Attempt ${attempts}/${maxRetries}). Retrying Transaction in ${waitTime}ms... Error: ${err.message}`)
-				
-				await new Promise(res => setTimeout(res, waitTime))
-			} else {
-				// If it's a syntax error or we ran out of retries, throw the error to the app
-				logger.error("Database Transaction Query failed permanently.")
-				throw err
-			}
+			throw err
 		}
+	} catch (err) {
+		logger.error("Database query failed permanently.")
+		throw err
+	}
+}
+
+const queryTransactionWithRetry = async (pool, callback, maxRetries=3) => {
+	try {
+		if (pool === "r") {
+			return await withRetry(async () => {
+				const client = await pool_r.connect()
+
+				return runTransactionOnClient(client, callback)
+			}, "transaction", maxRetries)
+		}
+
+		const client = await withRetry(() => pool_rw.connect(), "connection", maxRetries)
+
+		return await runTransactionOnClient(client, callback)
+	} catch (err) {
+		logger.error("Database Transaction Query failed permanently.")
+		throw err
 	}
 }
 

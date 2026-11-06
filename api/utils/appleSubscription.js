@@ -62,13 +62,16 @@ export function normalizeAppleSubscription({ transaction, renewal, status, entit
         throw AppError.bad_request("Purchase is missing the account token. Set the app account token to the user uuid before buying.")
     }
 
+    const sandboxInProduction = process.env.APPLE_IAP_SANDBOX === "false"
+        && transaction.environment === "Sandbox"
+
     const expiresAt = transaction.expiresDate
         ? new Date(transaction.expiresDate).toISOString()
         : null
 
     return {
         subscription_id: transaction.originalTransactionId,
-        customer_id: `apple:${entityUuid}`,
+        customer_id: sandboxInProduction ? `apple-sandbox:${entityUuid}` : `apple:${entityUuid}`,
         subscription_tier: plan.tier,
         subscription_status: subscriptionStatus(status),
         interval: plan.interval,

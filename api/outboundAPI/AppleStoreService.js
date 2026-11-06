@@ -132,38 +132,59 @@ class AppleStoreService {
         throw AppError.bad_gateway("API Service Error")
     }
 
+    notFound(err) {
+        return err instanceof APIException && err.httpStatusCode === 404
+    }
+
     async loadSubscription(transactionId) {
         const environment = this.configuredEnvironment()
 
         try {
-            const info = await this.client(environment).getTransactionInfo(transactionId)
-            const transaction = await this.verifier(environment).verifyAndDecodeTransaction(info.signedTransactionInfo)
-
-            if (sandboxBlocks(transaction.environment)) {
-                return { sandboxBlocked: true }
+            return await this.loadFromEnvironment(environment, transactionId, false)
+        } catch (err) {
+            if (environment !== Environment.PRODUCTION || !this.notFound(err)) {
+                this.mapError(err)
             }
+        }
 
-            const originalTransactionId = transaction.originalTransactionId || transactionId
-            const statuses = await this.client(environment).getAllSubscriptionStatuses(originalTransactionId)
-            const item = this.matchingItem(statuses, originalTransactionId)
+        try {
+            const loaded = await this.loadFromEnvironment(Environment.SANDBOX, transactionId, true)
 
-            if (!item || !item.signedTransactionInfo) {
-                throw AppError.bad_request("App Store subscription status was not found")
-            }
+            logger.warn(`App Store transaction ${transactionId} was found in the sandbox environment`)
 
-            const current = await this.verifier(environment).verifyAndDecodeTransaction(item.signedTransactionInfo)
-            const renewal = item.signedRenewalInfo
-                ? await this.verifier(environment).verifyAndDecodeRenewalInfo(item.signedRenewalInfo)
-                : null
-
-            return {
-                sandboxBlocked: false,
-                transaction: current,
-                renewal,
-                status: item.status
-            }
+            return loaded
         } catch (err) {
             this.mapError(err)
+        }
+    }
+
+    async loadFromEnvironment(environment, transactionId, sandboxFallback) {
+        const info = await this.client(environment).getTransactionInfo(transactionId)
+        const transaction = await this.verifier(environment).verifyAndDecodeTransaction(info.signedTransactionInfo)
+
+        if (sandboxFallback ? transaction.environment !== Environment.SANDBOX : sandboxBlocks(transaction.environment)) {
+            return { sandboxBlocked: true }
+        }
+
+        const originalTransactionId = transaction.originalTransactionId || transactionId
+        const statuses = await this.client(environment).getAllSubscriptionStatuses(originalTransactionId)
+        const item = this.matchingItem(statuses, originalTransactionId)
+
+        if (!item || !item.signedTransactionInfo) {
+            throw AppError.bad_request("App Store subscription status was not found")
+        }
+
+        const current = await this.verifier(environment).verifyAndDecodeTransaction(item.signedTransactionInfo)
+        const renewal = item.signedRenewalInfo
+            ? await this.verifier(environment).verifyAndDecodeRenewalInfo(item.signedRenewalInfo)
+            : null
+
+        return {
+            sandboxBlocked: false,
+            environment: transaction.environment,
+            transaction: current,
+            renewal,
+            status: item.status
         }
     }
 

@@ -10,6 +10,7 @@ import { redirectToAndroidApple } from "../utils/redirectToAndroidApple.js"
 import { rememberAppleEmail } from "../utils/rememberAppleEmail.js"
 import { browserAppleReturnPath } from "../utils/browserAppleReturnPath.js"
 import { readGoogleAuthState } from "../utils/readGoogleAuthState.js"
+import { createOAuthNonce, consumeOAuthNonce, browserAuthFailurePath } from "../utils/oauthState.js"
 
 const { Cache } = redisClient
 
@@ -47,9 +48,18 @@ async function login(req, res, next) {
 
 async function googleAuth(req, res, next) {
     const { code, error } = req.query
-    const { device, returnTo } = readGoogleAuthState(req.query.state)
+    const { device, returnTo, nonce } = readGoogleAuthState(req.query.state)
+
+    if (!device) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+            status: "error",
+            message: "State is invalid"
+        })
+    }
 
     logger.info(`Logging a user using Google Auth Service from device: ${device}`)
+
+    const nonceMatches = device === "browser" && consumeOAuthNonce(req.session, nonce)
 
     if (error) {
         if (device === "browser") {
@@ -60,6 +70,10 @@ async function googleAuth(req, res, next) {
             status: "success",
             message: "User cancelled authorization"
         })
+    }
+
+    if (device === "browser" && !nonceMatches) {
+        return res.redirect(`${process.env.FRONT_URL}${browserAuthFailurePath(returnTo, "invalid_state")}`)
     }
 
     const userTokens = await authService.exchangeCodeForTokens(code)
@@ -86,7 +100,7 @@ async function googleAuth(req, res, next) {
         
     if (device === "mobile") {
         const del = await Cache.del(existingSession[device]).catch(err => {
-            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            logger.error(`[Redis Cache] Error deleting existing session for device: ${device}`)
             throw err
         })
 
@@ -95,7 +109,7 @@ async function googleAuth(req, res, next) {
         }
     } else if (device === "browser") {
         const del = await Cache.del(existingSession[device]).catch(err => {
-            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            logger.error(`[Redis Cache] Error deleting existing session for device: ${device}`)
             throw err
         })
         
@@ -125,7 +139,7 @@ async function googleAuth(req, res, next) {
                 trackerKey,
                 JSON.stringify(existingSession)
             ).catch(err => {
-                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error(`[Redis Cache] Error setting existing session for device: ${device}`)
                 logger.error("", { stack: err.stack })
             })
         } else {
@@ -135,7 +149,7 @@ async function googleAuth(req, res, next) {
                 trackerKey,
                 JSON.stringify(existingSession)
             ).catch(err => {
-                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error(`[Redis Cache] Error setting existing session for device: ${device}`)
                 logger.error("", { stack: err.stack })
             })
         }
@@ -185,9 +199,20 @@ async function appleAuth(req, res, next) {
         })
     }
 
-    const { device, platform, returnTo } = state
+    const { device, platform, returnTo, nonce } = state
+
+    if (!["mobile", "browser"].includes(device) || !["ios", "web"].includes(platform)) {
+        return device === "browser" ?
+            res.redirect(`${process.env.FRONT_URL}${browserAuthFailurePath(returnTo, "invalid_state")}`) :
+            res.status(StatusCodes.BAD_REQUEST).json({
+                status: "error",
+                message: "State is invalid"
+            })
+    }
 
     logger.info(`Logging a user using Apple Auth Service from device: ${device} platform: ${platform}`)
+
+    const nonceMatches = device === "browser" && consumeOAuthNonce(req.session, nonce)
 
     if (error) {
         if (error === "user_cancelled_authorize") {
@@ -198,6 +223,17 @@ async function appleAuth(req, res, next) {
                     message: "User cancelled authorization"
                 })
         }
+
+        return device === "browser" ?
+            res.redirect(`${process.env.FRONT_URL}${browserAuthFailurePath(returnTo, "access_denied")}`) :
+            res.status(StatusCodes.BAD_REQUEST).json({
+                status: "error",
+                message: "Apple authorization failed"
+            })
+    }
+
+    if (device === "browser" && !nonceMatches) {
+        return res.redirect(`${process.env.FRONT_URL}${browserAuthFailurePath(returnTo, "invalid_state")}`)
     }
 
     const decodedToken = await authService.extractUserInfoFromAppleToken(
@@ -205,11 +241,11 @@ async function appleAuth(req, res, next) {
         platform === "web" ? process.env.APPLE_SERVICE_ID : process.env.APPLE_APP_ID
     )
     
-    const userData = await authService.verifyUserByAppleSubOrEmail(decodedToken, code, platform)
+    const userData = await authService.verifyUserByAppleSubOrEmail(decodedToken, code, platform, device)
     
     if (userData === "Apple email is unavailable") {
         return device === "browser" ? 
-        res.redirect(`${process.env.FRONT_URL}${browserAppleReturnPath(returnTo, "/")}`) : 
+        res.redirect(`${process.env.FRONT_URL}/apple-email-unavailable`) : 
         res.status(StatusCodes.CONFLICT).json({
             status: "error",
             message: "Apple email is unavailable"
@@ -261,7 +297,7 @@ async function appleAuth(req, res, next) {
         
     if (device === "mobile") {
         const del = await Cache.del(existingSession[device]).catch(err => {
-            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            logger.error(`[Redis Cache] Error deleting existing session for device: ${device}`)
             throw err
         })
 
@@ -270,7 +306,7 @@ async function appleAuth(req, res, next) {
         }
     } else if (device === "browser") {
         const del = await Cache.del(existingSession[device]).catch(err => {
-            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            logger.error(`[Redis Cache] Error deleting existing session for device: ${device}`)
             throw err
         })
         
@@ -300,7 +336,7 @@ async function appleAuth(req, res, next) {
                 trackerKey,
                 JSON.stringify(existingSession)
             ).catch(err => {
-                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error(`[Redis Cache] Error setting existing session for device: ${device}`)
                 logger.error("", { stack: err.stack })
             })
         } else {
@@ -310,7 +346,7 @@ async function appleAuth(req, res, next) {
                 trackerKey,
                 JSON.stringify(existingSession)
             ).catch(err => {
-                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error(`[Redis Cache] Error setting existing session for device: ${device}`)
                 logger.error("", { stack: err.stack })
             })
         }
@@ -426,7 +462,7 @@ async function hiddenEmailVerify(req, res, next) {
         
     if (device === "mobile") {
         const del = await Cache.del(existingSession[device]).catch(err => {
-            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            logger.error(`[Redis Cache] Error deleting existing session for device: ${device}`)
             throw err
         })
 
@@ -435,7 +471,7 @@ async function hiddenEmailVerify(req, res, next) {
         }
     } else if (device === "browser") {
         const del = await Cache.del(existingSession[device]).catch(err => {
-            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            logger.error(`[Redis Cache] Error deleting existing session for device: ${device}`)
             throw err
         })
         
@@ -465,7 +501,7 @@ async function hiddenEmailVerify(req, res, next) {
                 trackerKey,
                 JSON.stringify(existingSession)
             ).catch(err => {
-                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error(`[Redis Cache] Error setting existing session for device: ${device}`)
                 logger.error("", { stack: err.stack })
             })
         } else {
@@ -475,7 +511,7 @@ async function hiddenEmailVerify(req, res, next) {
                 trackerKey,
                 JSON.stringify(existingSession)
             ).catch(err => {
-                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error(`[Redis Cache] Error setting existing session for device: ${device}`)
                 logger.error("", { stack: err.stack })
             })
         }
@@ -516,7 +552,7 @@ async function hiddenEmailCodeVerify(req, res, next) {
 
     logger.info(`Verifying user code for hidden email in Apple Auth Service from device: ${device} platform: ${platform}`)
 
-    const userData = await authService.verifyUserByEmailAndCode(email, code, decodedToken, appleCode, platform)
+    const userData = await authService.verifyUserByEmailAndCode(email, code, decodedToken, appleCode, platform, device)
     
     await Cache.del(`pending_signup:${uuid}`).catch(err => {
         logger.error(`[Redis Cache] Error deleting pending user signup data`)
@@ -537,7 +573,7 @@ async function hiddenEmailCodeVerify(req, res, next) {
         
     if (device === "mobile") {
         const del = await Cache.del(existingSession[device]).catch(err => {
-            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            logger.error(`[Redis Cache] Error deleting existing session for device: ${device}`)
             throw err
         })
 
@@ -546,7 +582,7 @@ async function hiddenEmailCodeVerify(req, res, next) {
         }
     } else if (device === "browser") {
         const del = await Cache.del(existingSession[device]).catch(err => {
-            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            logger.error(`[Redis Cache] Error deleting existing session for device: ${device}`)
             throw err
         })
         
@@ -576,7 +612,7 @@ async function hiddenEmailCodeVerify(req, res, next) {
                 trackerKey,
                 JSON.stringify(existingSession)
             ).catch(err => {
-                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error(`[Redis Cache] Error setting existing session for device: ${device}`)
                 logger.error("", { stack: err.stack })
             })
         } else {
@@ -586,7 +622,7 @@ async function hiddenEmailCodeVerify(req, res, next) {
                 trackerKey,
                 JSON.stringify(existingSession)
             ).catch(err => {
-                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error(`[Redis Cache] Error setting existing session for device: ${device}`)
                 logger.error("", { stack: err.stack })
             })
         }
@@ -655,6 +691,28 @@ async function logout(req, res, next) {
     })
 }
 
+async function oauthState(req, res, next) {
+    const nonce = createOAuthNonce()
+
+    req.session.oauthNonce = nonce
+
+    req.session.save(err => {
+        if (err) {
+            return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                status: "error",
+                message: "Something went wrong"
+            })
+        }
+
+        return res.status(StatusCodes.OK).json({
+            status: "success",
+            data: {
+                nonce: nonce
+            }
+        })
+    })
+}
+
 async function resetCode(req, res, next) {
     const { email, password } = req.body
 
@@ -672,11 +730,11 @@ async function resetCode(req, res, next) {
 }
 
 async function verifyCode(req, res, next) {
-    const { device, code } = req.body
+    const { device, code, email } = req.body
 
-    logger.info(`Verifying a user code: ${code} for device: ${device}`)
+    logger.info(`Verifying a user code for device: ${device}`)
 
-    const result = await authService.verifyUserByCode(code)
+    const result = await authService.verifyUserByCode(code, email)
     
     const trackerKey = `active_session:user_${result.data[0]["id_user"]}`
     
@@ -692,7 +750,7 @@ async function verifyCode(req, res, next) {
         
     if (device === "mobile") {
         const del = await Cache.del(existingSession[device]).catch(err => {
-            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            logger.error(`[Redis Cache] Error deleting existing session for device: ${device}`)
             throw err
         })
 
@@ -701,7 +759,7 @@ async function verifyCode(req, res, next) {
         }
     } else if (device === "browser") {
         const del = await Cache.del(existingSession[device]).catch(err => {
-            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            logger.error(`[Redis Cache] Error deleting existing session for device: ${device}`)
             throw err
         })
         
@@ -731,7 +789,7 @@ async function verifyCode(req, res, next) {
                 trackerKey,
                 JSON.stringify(existingSession)
             ).catch(err => {
-                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error(`[Redis Cache] Error setting existing session for device: ${device}`)
                 logger.error("", { stack: err.stack })
             })
         } else {
@@ -741,7 +799,7 @@ async function verifyCode(req, res, next) {
                 trackerKey,
                 JSON.stringify(existingSession)
             ).catch(err => {
-                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error(`[Redis Cache] Error setting existing session for device: ${device}`)
                 logger.error("", { stack: err.stack })
             })
         }
@@ -775,6 +833,7 @@ export default {
     hiddenEmailCodeVerify: hiddenEmailCodeVerify,
     hiddenEmailCodeReset: hiddenEmailCodeReset,
     logout: logout,
+    oauthState: oauthState,
     resetCode: resetCode,
     verifyCode: verifyCode
 }

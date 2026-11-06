@@ -1,61 +1,51 @@
 import pg from "../utils/pgQueryEngine.js"
 
 async function syncUserReadingHistory(readingHistory, id_user) {
-    await pg.queryTransaction(async (client) => {
-        if (readingHistory["created"]) {
-            await client.query(
-                `
-                    INSERT INTO 
-                    users_reading_history(
-                        user_reading_history_json,
-                        entity_uuid,
-                        id_user
-                    ) VALUES($1, $2, $3)
-                    ON CONFLICT (entity_uuid) DO NOTHING
-                `,
-                [
-                    readingHistory["created"]["user_reading_history_json"],
-                    readingHistory["created"]["uuid"],
+    if (readingHistory["created"]) {
+        await pg.query(
+            `
+                INSERT INTO 
+                users_reading_history(
+                    user_reading_history_json,
+                    entity_uuid,
                     id_user,
-                ]
-            )
-        } else {
-            if (new Date(readingHistory["updated"]["updated_at"]).getTime() > new Date().getTime()) {
-                await client.query(
-                    `
-                        UPDATE
-                        users_reading_history
-                        SET 
-                        user_reading_history_json = $1,
-                        updated_at = NOW()
-                        WHERE entity_uuid = $2
-                    `,
-                    [
-                        readingHistory["updated"]["new_user_reading_history_json"],
-                        readingHistory["updated"]["uuid"],
-                    ]
-                )
-            } else {
-                await client.query(
-                    `
-                        UPDATE
-                        users_reading_history
-                        SET
-                        user_reading_history_json = $1,
-                        updated_at = $2
-                        WHERE entity_uuid = $3
-                        AND updated_at < $4
-                    `,
-                    [
-                        readingHistory["updated"]["new_user_reading_history_json"],
-                        readingHistory["updated"]["updated_at"],
-                        readingHistory["updated"]["uuid"],
-                        readingHistory["updated"]["updated_at"]
-                    ]
-                )
-            }
-        }  
-    })
+                    updated_at
+                ) VALUES($1, $2, $3, NOW())
+                ON CONFLICT (id_user)
+                DO UPDATE SET
+                user_reading_history_json = EXCLUDED.user_reading_history_json,
+                updated_at = EXCLUDED.updated_at
+                WHERE users_reading_history.entity_uuid IS DISTINCT FROM EXCLUDED.entity_uuid
+                AND users_reading_history.updated_at < EXCLUDED.updated_at
+            `,
+            [
+                readingHistory["created"]["user_reading_history_json"],
+                readingHistory["created"]["uuid"],
+                id_user,
+            ]
+        )
+
+        return
+    }
+
+    await pg.query(
+        `
+            UPDATE
+            users_reading_history
+            SET
+            user_reading_history_json = $1,
+            updated_at = LEAST($2::timestamptz, NOW())
+            WHERE entity_uuid = $3
+            AND updated_at < LEAST($2::timestamptz, NOW())
+            AND id_user = $4::int
+        `,
+        [
+            readingHistory["updated"]["new_user_reading_history_json"],
+            readingHistory["updated"]["updated_at"],
+            readingHistory["updated"]["uuid"],
+            id_user
+        ]
+    )
 }
 
 export default { 

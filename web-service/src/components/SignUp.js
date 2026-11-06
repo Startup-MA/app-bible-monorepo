@@ -211,15 +211,15 @@ function SignUp({isOpen, setIsSignUp, setIsLogin, onClose}) {
                                             <img src={OpenedEye} className="password-field-eye" onClick={handleEye}/>
                                         )}
                                     </div>
-                                    <input onKeyDown={handleEnter} style={confirmPasswordInvalid ? {border: "1px solid #E04343"} : {}} type={ showPassword ? "text" : "password" } placeholder="confirm" onChange={handleInputChange(setConfirmPassword)}/>
+                                    <input onKeyDown={handleEnter} style={confirmPasswordInvalid ? {border: "1px solid #E04343"} : {}} type={ showPassword ? "text" : "password" } value={confirmPassword} placeholder="confirm" onChange={handleInputChange(setConfirmPassword)}/>
                                 </div>
                                 <div className="auth-form-controlls">
                                     <button onClick={signUpHandler}>
                                         Sign Up
                                     </button>
                                         <div>
-                                            <AppleButton></AppleButton>
-                                            <GoogleButton></GoogleButton>
+                                            <AppleButton setError={setError} setIsError={setIsError}></AppleButton>
+                                            <GoogleButton setError={setError} setIsError={setIsError}></GoogleButton>
                                         </div>
                                     <p>Have an account? <span onClick={goToLogin}><u>Log in</u></span></p>
                                 </div>

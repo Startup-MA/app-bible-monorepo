@@ -22,11 +22,11 @@ spec:
     
     # Configure Barman (the backup engine) to use S3/Spaces
     barmanObjectStore:
-      # TODO: Replace 'your-space-name' with your actual bucket name
       destinationPath: "s3://bible-app-db-backups-stage/database-backups/"
-      
-      # TODO: Replace 'fra1' with your DO Spaces region (e.g., nyc3, ams3)
       endpointURL: "https://nyc3.digitaloceanspaces.com"
+
+      # Archive folder of this cluster generation. A re-created cluster needs a new one, see k8s/RESTORE.md
+      serverName: bible-pg-cluster
       
       # The credentials we discussed at the very beginning of our conversation!
       s3Credentials:

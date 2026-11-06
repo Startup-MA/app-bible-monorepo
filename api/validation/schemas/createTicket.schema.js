@@ -45,7 +45,7 @@ const timestampSchema = Joi.date()
 const messageSchema = Joi.string()
     .trim()
     .required()
-    .max(1000, "utf8")
+    .max(1000)
     .messages({
         "string.base": "Message must be a string",
         "string.empty": "Message connot be empty",

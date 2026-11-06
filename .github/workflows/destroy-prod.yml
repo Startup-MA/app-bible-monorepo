@@ -2,10 +2,27 @@ name: Destroy Prod Environment
 
 on:
   workflow_dispatch: # <--- This creates the "Turn Off" button
+    inputs:
+      confirm:
+        description: Type bible-prod to destroy the prod environment
+        required: true
+      wipe_backups:
+        description: Also delete the database, log and metrics backups
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: environment-prod
+  cancel-in-progress: false
 
 jobs:
   destroy:
+    if: github.ref == 'refs/heads/master' && inputs.confirm == 'bible-prod'
     runs-on: ubuntu-latest
+    environment: prod
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -37,6 +54,7 @@ jobs:
           TF_WORKSPACE: "prod-cluster"
 
       - name: Wipe Prod Backups
+        if: inputs.wipe_backups
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}

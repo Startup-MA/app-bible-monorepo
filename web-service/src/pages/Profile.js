@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react"
-import { Link, useAsyncError } from "react-router"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 
 import Header from "../components/Header.js"
 import Footer from "../components/Footer.js"
@@ -238,7 +237,7 @@ function Profile() {
     const handleLogout = () => {
         setIsLoaded(false)
 
-        axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/auth/logout`, {
+        axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/auth/logout`, {}, {
                 withCredentials: true
             }
         ).then(data => {
@@ -250,10 +249,8 @@ function Profile() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
-                    setIsError(true)
-                }
+                setError(error.response.data?.message || `Error response: ${error.response.status} ${error.response.statusText}`)
+                setIsError(true)
             } else if (error.request) {
                 setError("Network error: no response from server")
                 setIsError(true)
@@ -282,10 +279,8 @@ function Profile() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
-                    setIsError(true)
-                }
+                setError(error.response.data?.message || `Error response: ${error.response.status} ${error.response.statusText}`)
+                setIsError(true)
             } else if (error.request) {
                 setError("Network error: no response from server")
                 setIsError(true)

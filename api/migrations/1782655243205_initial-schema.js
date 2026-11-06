@@ -311,28 +311,26 @@ export const down = (pgm) => {
         DROP FUNCTION IF EXISTS update_timestamp_column();
         DROP FUNCTION IF EXISTS refresh_timestamps();
 
-        DROP TABLE users_prayers;
-        DROP TABLE users_verses;
-        DROP TABLE users_topics;
-        DROP TABLE personal_infos;
-        DROP TABLE customers;
-        DROP TABLE verification_codes;
-        DROP TABLE hidden_email_verification_codes;
-        DROP TABLE reset_passwords;
-        DROP TABLE bookmarks;
-        DROP TABLE notes;
-        DROP TABLE highlights;
-        DROP TABLE users_reading_history;
-        DROP TABLE prayers;
-        DROP TABLE users_tickets;
-        DROP TABLE app_version;
-        DROP TABLE daily_prayers;
-        DROP TABLE daily_verses;
-        DROP TABLE users_apple_auth_info;
-        DROP TABLE users_google_auth_info;
+        DROP TABLE IF EXISTS users_topics;
+        DROP TABLE IF EXISTS personal_infos;
+        DROP TABLE IF EXISTS customers;
+        DROP TABLE IF EXISTS verification_codes;
+        DROP TABLE IF EXISTS hidden_email_verification_codes;
+        DROP TABLE IF EXISTS reset_passwords;
+        DROP TABLE IF EXISTS bookmarks;
+        DROP TABLE IF EXISTS notes;
+        DROP TABLE IF EXISTS highlights;
+        DROP TABLE IF EXISTS users_reading_history;
+        DROP TABLE IF EXISTS prayers;
+        DROP TABLE IF EXISTS users_tickets;
+        DROP TABLE IF EXISTS app_version;
+        DROP TABLE IF EXISTS daily_prayers;
+        DROP TABLE IF EXISTS daily_verses;
+        DROP TABLE IF EXISTS users_apple_auth_info;
+        DROP TABLE IF EXISTS users_google_auth_info;
 
-        DROP TABLE bible_text_versions;
-        DROP TABLE languages;
-        DROP TABLE users;
+        DROP TABLE IF EXISTS bible_text_versions;
+        DROP TABLE IF EXISTS languages;
+        DROP TABLE IF EXISTS users;
     `)
 };

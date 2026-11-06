@@ -17,13 +17,14 @@ import livenessRouter from "./routes/livenessRouter.js"
 import { errorHandler } from "./middleware/errorHandler.js"
 import { morganMiddleware } from "./middleware/morgan.js"
 import authenticate from "./middleware/authenticate.js"
+import { rejectCrossSiteRequests } from "./middleware/rejectCrossSiteRequests.js"
 
 import { swaggerSpec } from "./utils/swaggerSpec.js"
 import swaggerUi from "swagger-ui-express"
 
 const app = express()
 
-// One hop: nginx in front of the process. Deployed dev keeps NODE_ENV=development,
+// One hop: the reverse proxy (Cloudflare tunnel) in front of the process. Deployed dev keeps NODE_ENV=development,
 // so this cannot follow NODE_ENV. Without it, express-rate-limit throws
 // ERR_ERL_UNEXPECTED_X_FORWARDED_FOR on every proxied request.
 app.set("trust proxy", 1)
@@ -44,6 +45,7 @@ app.use(express.urlencoded({ extended: true }))
 app.use("/api/webhooks/google", googleWebhooksRouter)
 app.use("/api/webhooks/apple", appleWebhooksRouter)
 
+app.use(rejectCrossSiteRequests)
 app.use(session)
 
 app.use("/api/auth", authRouter)

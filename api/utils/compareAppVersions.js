@@ -1,13 +1,14 @@
 export function compareAppVersions(sysVersion, userVersion) {
-    if (sysVersion === userVersion) return 0
+    const sysParts = sysVersion.split(".").map(Number)
+    const userParts = userVersion.split(".").map(Number)
 
-    if (sysVersion.split(".")[0] < userVersion.split(".")[0] || 
-        (sysVersion.split(".")[0] === userVersion.split(".")[0] &&
-        sysVersion.split(".")[1] < userVersion.split(".")[1]) ||
-        (sysVersion.split(".")[0] === userVersion.split(".")[0] &&
-        sysVersion.split(".")[1] === userVersion.split(".")[1] &&
-        sysVersion.split(".")[2] < userVersion.split(".")[2])
-    ) return -1
+    for (let i = 0; i < 3; i++) {
+        const sysPart = sysParts[i] || 0
+        const userPart = userParts[i] || 0
 
-    return 1
+        if (sysPart < userPart) return -1
+        if (sysPart > userPart) return 1
+    }
+
+    return 0
 }

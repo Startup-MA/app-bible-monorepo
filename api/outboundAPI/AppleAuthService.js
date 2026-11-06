@@ -38,8 +38,17 @@ class AppleAuthService extends BaseApiClient {
         })
     }
 
-    exchangeAppleCode(code, platform) {
+    appleRedirectUri(platform, device) {
+        if (platform !== "web") return null
+
+        if (device === "browser") return process.env.APPLE_REDIRECT_URI || `${process.env.BACKEND_URL}/api/auth/apple`
+
+        return `${process.env.BACKEND_URL}/api/auth/apple/callback`
+    }
+
+    exchangeAppleCode(code, platform, device) {
         const { clientSecret, clientId } = generateAppleClientSecret(platform)
+        const redirectUri = this.appleRedirectUri(platform, device)
 
         return this.request({
             method: "POST",
@@ -49,7 +58,7 @@ class AppleAuthService extends BaseApiClient {
                 client_secret: clientSecret,
                 code: code,
                 grant_type: "authorization_code",
-                ...(platform === "web" && { redirect_uri: process.env.APPLE_REDIRECT_URI })
+                ...(redirectUri && { redirect_uri: redirectUri })
             }
         })
     }

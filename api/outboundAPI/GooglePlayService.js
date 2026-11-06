@@ -90,8 +90,7 @@ class GooglePlayService extends BaseApiClient {
 
             await this.request({
                 method: "POST",
-                url: `/applications/${this.packageName()}/purchases/subscriptions/${encodeURIComponent(subscriptionId)}:acknowledge`,
-                params: { token: purchaseToken },
+                url: `/applications/${this.packageName()}/purchases/subscriptions/${encodeURIComponent(subscriptionId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
                 data: {},
                 headers
             })
@@ -105,13 +104,24 @@ class GooglePlayService extends BaseApiClient {
         }
     }
 
+    async cancelSubscription(subscriptionId, purchaseToken) {
+        const headers = await this.authorizationHeader()
+
+        await this.request({
+            method: "POST",
+            url: `/applications/${this.packageName()}/purchases/subscriptions/${encodeURIComponent(subscriptionId)}/tokens/${encodeURIComponent(purchaseToken)}:cancel`,
+            data: {},
+            headers
+        })
+    }
+
     handleError(error, url) {
         if (error.response) {
             const reason = (error.response.data && error.response.data.error && error.response.data.error.message) || ""
 
             logger.error(`[API Error] ${url} returned ${error.response.status}: ${JSON.stringify(error.response.data)}`)
 
-            if (error.response.status === 400 || error.response.status === 404) {
+            if (error.response.status === 400 || error.response.status === 404 || error.response.status === 410) {
                 const appError = AppError.bad_request("Google Play purchase was not found")
                 appError.googleMessage = reason
                 throw appError

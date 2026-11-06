@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
-import { useParams } from "react-router"
+import { useNavigate, useParams } from "react-router-dom"
 
 import Loader from "../components/Loader.js"
 
@@ -18,24 +17,33 @@ function HiddenEmailVerification({email, setAllowVerification, setError, setIsEr
     const [code, setCode] = useState(new Array(6).fill(""))
     const [validationError, setValidationError] = useState("")
     const [requestWent, setRequestWent] = useState(false)
-    let [againAfter, setAgainAfter] = useState(30)
+    const [againAfter, setAgainAfter] = useState(30)
     const [isResendCode, setIsResendCode] = useState(false)
     const inputsRef = useRef([])
+    const resendIntervalRef = useRef(null)
+    const resendInFlightRef = useRef(false)
 
     const navigate = useNavigate()
 
-    let resendCountdwonIntervalId
-
-    const resendCountdown = () => {
-        if (againAfter > 1) {
-            setAgainAfter(--againAfter)
-        } else if (againAfter == 1) {
-            setAgainAfter(--againAfter)
-            clearInterval(resendCountdwonIntervalId)
-            setIsResendCode(false)
-            setAgainAfter(30)
-        }
+    const startResendCountdown = () => {
+        clearInterval(resendIntervalRef.current)
+        setAgainAfter(30)
+        setIsResendCode(true)
+        resendIntervalRef.current = setInterval(() => setAgainAfter(prev => prev - 1), 1000)
     }
+
+    useEffect(() => {
+        if (againAfter > 0) return
+
+        clearInterval(resendIntervalRef.current)
+        resendIntervalRef.current = null
+        setIsResendCode(false)
+        setAgainAfter(30)
+    }, [againAfter])
+
+    useEffect(() => {
+        return () => clearInterval(resendIntervalRef.current)
+    }, [])
 
     const handleBackwards = () => {
         setIsLoaded(true)
@@ -82,13 +90,16 @@ function HiddenEmailVerification({email, setAllowVerification, setError, setIsEr
         }
     }
 
-    const handleResend = () => {        
+    const handleResend = () => {
+        if (isResendCode || resendInFlightRef.current) return
+
+        resendInFlightRef.current = true
+
         axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/auth/hiddenEmailCodeReset/${uuid}`, {
             email: email
         })
         .then(data => {
-            setIsResendCode(true)
-            resendCountdwonIntervalId = setInterval(resendCountdown, 1000)
+            startResendCountdown()
         })
         .catch(error => {
             setIsLoaded(true)
@@ -111,6 +122,9 @@ function HiddenEmailVerification({email, setAllowVerification, setError, setIsEr
                     setIsError(true)
                 }
             }
+        })
+        .finally(() => {
+            resendInFlightRef.current = false
         })
     }
 
@@ -213,9 +227,11 @@ function HiddenEmailVerification({email, setAllowVerification, setError, setIsEr
         }
     }
 
-    if (code.filter((item) => Number(item) || item === "0").length == 6) {
-        verifyCode()
-    }
+    useEffect(() => {
+        if (code.every((item) => /^[0-9]$/.test(item))) {
+            verifyCode()
+        }
+    }, [code])
 
     useEffect(() => {
         const handleGlobalPaste = (e) => {

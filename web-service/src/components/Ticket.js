@@ -1,5 +1,7 @@
-import BackArrow from "../assets/BackArrow.svg"
+import { useEffect } from "react"
 import { useNavigate } from "react-router-dom"
+
+import BackArrow from "../assets/BackArrow.svg"
 
 import "../styles/Ticket.css"
 
@@ -8,8 +10,10 @@ import axios from "axios"
 function Ticket({ ticketData, setIsTicket, setError, setIsError}) {
     const navigate = useNavigate()
 
-    window.scrollTo(0, 0)
-    
+    useEffect(() => {
+        window.scrollTo(0, 0)
+    }, [ticketData.id])
+
     const resolve = () => {
         axios.delete(`${process.env.REACT_APP_BACKEND_URL}/api/sys/deleteTickets`, 
             {
@@ -22,15 +26,11 @@ function Ticket({ ticketData, setIsTicket, setError, setIsError}) {
         ).then(data => {
             navigate(0)
         }).catch(error => {
-            setIsLoaded(true)
-
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
-                    setIsError(true)
-                }
+                setError(error.response.data?.message || `Error response: ${error.response.status} ${error.response.statusText}`)
+                setIsError(true)
             } else if (error.request) {
                 setError("Network error: no response from server")
                 setIsError(true)

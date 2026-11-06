@@ -11,6 +11,14 @@ on:
         required: true
         type: boolean
         default: false    # Unchecked by default when manually clicking
+
+permissions:
+  contents: read
+
+concurrency:
+  group: environment-stage
+  cancel-in-progress: false
+
 jobs:
   # ==========================================
   # PHASE 1: Provision Infrastructure
@@ -22,6 +30,60 @@ jobs:
     environment: stage
 
     steps:
+      - name: Check required secrets and variables
+        env:
+          REQUIRED_DO_PAT: ${{ secrets.DO_PAT }}
+          REQUIRED_TF_API_TOKEN: ${{ secrets.TF_API_TOKEN }}
+          REQUIRED_SPACES_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
+          REQUIRED_SPACES_SECRET_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          REQUIRED_GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+          REQUIRED_CF_TUNNEL_TOKEN: ${{ secrets.CF_TUNNEL_TOKEN }}
+          REQUIRED_B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          REQUIRED_B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          REQUIRED_B2_BUCKET_NAME: ${{ secrets.B2_BUCKET_NAME }}
+          REQUIRED_BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          REQUIRED_PADDLE_INITIALIZE_TOKEN_SANDBOX: ${{ secrets.PADDLE_INITIALIZE_TOKEN_SANDBOX }}
+          REQUIRED_PADDLE_ENVIRONMENT_SANDBOX: ${{ secrets.PADDLE_ENVIRONMENT_SANDBOX }}
+          REQUIRED_PADDLE_SANDBOX_ALLOW_LIST: ${{ secrets.PADDLE_SANDBOX_ALLOW_LIST }}
+          REQUIRED_PADDLE_API_KEY_SANDBOX: ${{ secrets.PADDLE_API_KEY_SANDBOX }}
+          REQUIRED_PADDLE_WEBHOOK_SECRET_KEY_SANDBOX: ${{ secrets.PADDLE_WEBHOOK_SECRET_KEY_SANDBOX }}
+          REQUIRED_PADDLE_API_URL_SANDBOX: ${{ secrets.PADDLE_API_URL_SANDBOX }}
+          REQUIRED_ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          REQUIRED_ADMIN_PASSWORDS_HASHES: ${{ secrets.ADMIN_PASSWORDS_HASHES }}
+          REQUIRED_REDIS_SESSION_SECRET: ${{ secrets.REDIS_SESSION_SECRET }}
+          REQUIRED_OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          REQUIRED_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          REQUIRED_GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          REQUIRED_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          REQUIRED_APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          REQUIRED_APPLE_SERVICE_ID: ${{ secrets.APPLE_SERVICE_ID }}
+          REQUIRED_APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
+          REQUIRED_APPLE_APP_ID: ${{ secrets.APPLE_APP_ID }}
+          REQUIRED_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_STAGE: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_STAGE }}
+          REQUIRED_GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_STAGE: ${{ secrets.GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_STAGE }}
+          REQUIRED_APPLE_IAP_ISSUER_ID: ${{ secrets.APPLE_IAP_ISSUER_ID }}
+          REQUIRED_APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          REQUIRED_APPLE_IAP_PRIVATE_KEY: ${{ secrets.APPLE_IAP_PRIVATE_KEY }}
+          REQUIRED_APPLE_IAP_APP_APPLE_ID: ${{ secrets.APPLE_IAP_APP_APPLE_ID }}
+          REQUIRED_RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REQUIRED_RESEND_FROM_ADDRESS: ${{ secrets.RESEND_FROM_ADDRESS }}
+          REQUIRED_NODE_ENV: ${{ vars.NODE_ENV }}
+          REQUIRED_SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          REQUIRED_PREMIUM_PRODUCT_ID: ${{ vars.PREMIUM_PRODUCT_ID }}
+          REQUIRED_MONTHLY_PRICE_ID: ${{ vars.MONTHLY_PRICE_ID }}
+          REQUIRED_YEARLY_PRICE_ID: ${{ vars.YEARLY_PRICE_ID }}
+          REQUIRED_FREE_TRIAL_YEARLY_PRICE_ID: ${{ vars.FREE_TRIAL_YEARLY_PRICE_ID }}
+        run: |
+          missing=""
+          for var in $(compgen -e | grep '^REQUIRED_'); do
+            if [ -z "${!var}" ]; then
+              missing="$missing ${var#REQUIRED_}"
+            fi
+          done
+          for name in $missing; do
+            echo "::warning::Secret or variable $name is empty in the stage environment"
+          done
+
       - name: Checkout Code
         uses: actions/checkout@v4
 
@@ -88,7 +150,6 @@ jobs:
           REACT_APP_NODE_ENV: ${{ vars.NODE_ENV }}
           REACT_APP_PADDLE_ENVIRONMENT: ${{ secrets.PADDLE_ENVIRONMENT_SANDBOX}}
           REACT_APP_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          REACT_APP_GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           REACT_APP_APPLE_SERVICE_ID: ${{ secrets.APPLE_SERVICE_ID }}
           REACT_APP_SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
           REACT_APP_PREMIUM_PRODUCT_ID: ${{ vars.PREMIUM_PRODUCT_ID }}
@@ -103,7 +164,7 @@ jobs:
       - name: Setup Backblaze B2 CLI
         run: |
           # 1. Download the official B2 Linux binary and make it executable
-          sudo curl -L -o /usr/local/bin/b2 https://github.com/Backblaze/B2_Command_Line_Tool/releases/latest/download/b2-linux
+          sudo curl -L -o /usr/local/bin/b2 https://github.com/Backblaze/B2_Command_Line_Tool/releases/download/v5.0.2/b2-linux
           sudo chmod +x /usr/local/bin/b2
           
           # 2. Authorize the CLI with your account credentials
@@ -162,6 +223,16 @@ jobs:
           
       - name: Connect to DigitalOcean Cluster
         run: doctl kubernetes cluster kubeconfig save bible-stage
+
+      - name: Check that the release images exist
+        run: |
+          tag=${{ steps.image.outputs.short_sha }}
+          for image in api soldier-consumer mailer; do
+            if ! docker manifest inspect "bibleapp/$image:$tag" > /dev/null; then
+              echo "::error::Image bibleapp/$image:$tag was not found. It is built only by the dev deploy for this commit."
+              exit 1
+            fi
+          done
 
       - name: Create Observability Namespace securely
         run: |
@@ -238,7 +309,7 @@ jobs:
           kubectl apply -f ./k8s/observability/thanos.yaml
 
       - name: Configure Kubernetes System Components
-        run: kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+        run: kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.1/components.yaml
         
       - name: Inject Cloudflare Tunnel Secret
         # Creates the token secret securely so the cloudflared pod can boot
@@ -291,6 +362,7 @@ jobs:
             --from-literal=APPLE_IAP_KEY_ID="${{ secrets.APPLE_IAP_KEY_ID }}" \
             --from-literal=APPLE_IAP_PRIVATE_KEY="${{ secrets.APPLE_IAP_PRIVATE_KEY }}" \
             --from-literal=APPLE_IAP_APP_APPLE_ID="${{ secrets.APPLE_IAP_APP_APPLE_ID }}" \
+            --from-literal=PADDLE_PREMIUM_PRICE_IDS="${{ vars.MONTHLY_PRICE_ID }},${{ vars.YEARLY_PRICE_ID }},${{ vars.FREE_TRIAL_YEARLY_PRICE_ID }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
           kubectl create secret generic mailers-secrets \
@@ -331,8 +403,25 @@ jobs:
           # Apply the fresh job
           kubectl apply -f ./k8s/stage/api/migration-job.yml
           
-          # CRITICAL: Pause the pipeline until the Job completes successfully
-          kubectl wait --for=condition=complete job/api-migration-setup-job -n app-bible-backend --timeout=300s
+          # CRITICAL: Pause the pipeline until the Job completes, and stop at once if it fails
+          for attempt in $(seq 1 60); do
+            complete=$(kubectl get job api-migration-setup-job -n app-bible-backend -o jsonpath='{.status.conditions[?(@.type=="Complete")].status}')
+            failed=$(kubectl get job api-migration-setup-job -n app-bible-backend -o jsonpath='{.status.conditions[?(@.type=="Failed")].status}')
+            if [ "$complete" = "True" ]; then
+              break
+            fi
+            if [ "$failed" = "True" ]; then
+              echo "::error::The migration job failed"
+              kubectl logs job/api-migration-setup-job -n app-bible-backend --tail=200 || true
+              exit 1
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              echo "::error::The migration job did not finish in 300 seconds"
+              kubectl logs job/api-migration-setup-job -n app-bible-backend --tail=200 || true
+              exit 1
+            fi
+            sleep 5
+          done
 
       - name: 5. Deploy API Layer and Consumers
         run: |
@@ -345,3 +434,5 @@ jobs:
           
           # Optional: Wait for the API to be ready before marking the pipeline as "Success"
           kubectl rollout status deployment/api -n app-bible-backend --timeout=120s
+          kubectl rollout status statefulset/mailers -n app-bible-backend --timeout=300s
+          kubectl rollout status statefulset/soldiers -n app-bible-backend --timeout=300s

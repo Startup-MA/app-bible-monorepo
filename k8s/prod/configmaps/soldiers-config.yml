@@ -15,7 +15,7 @@ data:
   GROUP_NAME: soldiers
   DELIVERIES_COUNTER_LIMIT: "3"
   COUNT: "1"
-  BLOCK: "0"
+  BLOCK: "5000"
   CLAIM: "300000"
   SLEEP: "1000"
 

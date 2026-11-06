@@ -19,19 +19,23 @@ async function setupRedisStreams() {
     for (const stream of STREAMS) {
         try {
             if (stream.group) {
-                await stream.client.xGroupCreate(stream.key, stream.group, "$", {
+                await stream.client.xGroupCreate(stream.key, stream.group, "0", {
                     MKSTREAM: true
                 })
                 
                 logger.info(`Created Stream & Group: ${stream.key} -> ${stream.group}`)
+            } else if (await stream.client.exists(stream.key)) {
+                logger.info(`Dead Stream already exists: ${stream.key}`)
             } else {
-                await stream.client.xAdd(stream.key, "*", {init: "value"})
+                const initId = await stream.client.xAdd(stream.key, "*", {init: "value"})
+
+                await stream.client.xDel(stream.key, initId)
                 
                 logger.info(`Created Dead Stream: ${stream.key}`)
             }        
         } catch (error) {
             if (error.message.includes("BUSYGROUP")) {
-                logger.error(`Group already exists: ${stream.key} -> ${stream.group}`)
+                logger.info(`Group already exists: ${stream.key} -> ${stream.group}`)
             } else {
                 logger.error(`Error creating group ${stream.group}:`)
                 logger.error("", {stack: error.stack})

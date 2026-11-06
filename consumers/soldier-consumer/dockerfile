@@ -1,6 +1,6 @@
-FROM node:alpine
+FROM node:24-alpine
 WORKDIR /app
 COPY . ./
-RUN npm i
+RUN npm ci --omit=dev
 EXPOSE 3000
-CMD ["npm", "start"]
+CMD ["node", "app.js"]

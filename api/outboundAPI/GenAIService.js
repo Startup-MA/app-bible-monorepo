@@ -2,11 +2,14 @@ import BaseApiClient from "./BaseApiClient.js"
 import { bibleBooksNames } from "../validation/assets/bibleBooksNames.js"
 import { logger } from "../utils/logger.js"
 
+const isPositiveIntegerUpTo3Digits = (value) => /^\d{1,3}$/.test(String(value)) && Number(value) > 0
+
 class GenAIService extends BaseApiClient {
     constructor() {
         super({
             baseURL: "https://api.openai.com/v1",
-            timeout: 30000, // AI requests take longer, increase timeout to 30s
+            timeout: 15000,
+            retries: 0,
             headers: {
                 "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
                 "Content-Type": "application/json"
@@ -20,7 +23,15 @@ class GenAIService extends BaseApiClient {
         })
     }
 
-    async generateVerseAndPrayer(userTopics, userLanguage) {
+    requestTimeout(deadline) {
+        if (!deadline) {
+            return undefined
+        }
+
+        return Math.min(this.client.defaults.timeout, deadline - Date.now())
+    }
+
+    async generateVerseAndPrayer(userTopics, userLanguage, deadline) {
         const randomBook = bibleBooksNames[Math.floor(Math.random() * bibleBooksNames.length)]
         const randomSetOfTopics = [...new Set(Array.from({ length: 3 }, () => Math.floor(Math.random() * userTopics.split(", ").length)))].map(element => userTopics.split(", ")[element]).join(", ")
 
@@ -28,6 +39,7 @@ class GenAIService extends BaseApiClient {
             {
                 method: "POST",
                 url: "/chat/completions",
+                timeout: this.requestTimeout(deadline),
                 data: {
                     model: "gpt-6-luna",
                     messages: [
@@ -63,13 +75,16 @@ class GenAIService extends BaseApiClient {
             if (!bibleBooksNames.filter((book) => book === json.verse.book).length) {
                 logger.error(`Unexpected book name: ${json.verse.book}`)
                 return {noSuccess: true}
-            } else if (!+json.verse.chapter) {
+            } else if (!isPositiveIntegerUpTo3Digits(json.verse.chapter)) {
                 logger.error(`Chapter is not a number: ${json.verse.chapter}`)
                 return {noSuccess: true}
-            } else if (json.verse.verse.length > 7) {
+            } else if (!isPositiveIntegerUpTo3Digits(json.verse.verse)) {
                 logger.error(`Verse is not a number: ${json.verse.verse}`)
                 return {noSuccess: true}
             }
+
+            json.verse.chapter = Number(json.verse.chapter)
+            json.verse.verse = Number(json.verse.verse)
 
             if (!json.prayer.title || json.prayer.title.length > 100) {
                 logger.error(`Prayer title is empty. Reason: ${json.prayer.title}`)
@@ -93,11 +108,12 @@ class GenAIService extends BaseApiClient {
         }
     }
 
-    async translateUserPrayer(userPrayer, language) {
+    async translateUserPrayer(userPrayer, language, deadline) {
         const result = await this.request(
             {
                 method: "POST",
                 url: "/chat/completions",
+                timeout: this.requestTimeout(deadline),
                 data: {
                     model: "gpt-4.1-nano",
                     messages: [

@@ -1,5 +1,6 @@
 import BaseApiClient from "./BaseApiClient.js"
 import AppError from "../errors/AppError.js"
+import { logger } from "../utils/logger.js"
 
 class PaddleService extends BaseApiClient {
     constructor() {
@@ -234,14 +235,29 @@ class PaddleService extends BaseApiClient {
         })
     }
 
-    cancelSubscriptionImmediately(subscription_id) {
-        return this.request({
-            method: "POST",
-            url: `/subscriptions/${subscription_id}/cancel`,
-            data: {
-                effective_from: "immediately"
+    async cancelSubscriptionImmediately(subscription_id) {
+        try {
+            return await this.request({
+                method: "POST",
+                url: `/subscriptions/${subscription_id}/cancel`,
+                data: {
+                    effective_from: "immediately"
+                }
+            })
+        } catch (err) {
+            if (!err.paddleStatus || err.paddleStatus < 400 || err.paddleStatus >= 500 || err.paddleStatus === 429) {
+                throw err
             }
-        })
+
+            const subscription = await this.getSubscription(subscription_id)
+
+            if (subscription && subscription.data && subscription.data.status === "canceled") {
+                logger.warn(`Paddle subscription ${subscription_id} was already canceled`)
+                return subscription
+            }
+
+            throw err
+        }
     }
 
     cancelScheduledCancel(subscription_id) {
@@ -259,6 +275,18 @@ class PaddleService extends BaseApiClient {
             method: "GET",
             url: `/subscriptions/${subscription_id}/update-payment-method-transaction`,
         })
+    }
+
+    handleError(error, url) {
+        try {
+            super.handleError(error, url)
+        } catch (err) {
+            if (error.response) {
+                err.paddleStatus = error.response.status
+            }
+
+            throw err
+        }
     }
 
     upgradePlan(subscription_id, data) {

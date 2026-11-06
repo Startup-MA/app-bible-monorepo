@@ -21,7 +21,7 @@ async function reset(req, res, next) {
     const { uuid } = req.params
     const { new_password } = req.body
 
-    logger.info(`Resetting password for uuid: ${uuid}`)
+    logger.info("Resetting password by reset link")
 
     const result = await passService.reset(uuid, await encryptor.encrypt(new_password))
 

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
 
-import { Link } from "react-router"
+import { Link } from "react-router-dom"
 
 import Error from "../components/Error.js"
 import Loader from "../components/Loader.js"

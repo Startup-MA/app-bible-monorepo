@@ -18,9 +18,18 @@ export const cache = (ttl, customKeyGenerator = null) => {
             ? customKeyGenerator(req) 
             : `cache:${req.originalUrl}`
 
+        const nocacheKey = `nocache:${key}`
+
         try {
             // 3. Check Cache
-            const cachedResponse = await Cache.get(key)
+            const [pendingWrite, cachedResponse] = await Promise.all([
+                Cache.exists(nocacheKey),
+                Cache.get(key)
+            ])
+
+            if (pendingWrite) {
+                return next()
+            }
 
             if (cachedResponse) {
                 // Cache Hit: Return data immediately
@@ -36,7 +45,13 @@ export const cache = (ttl, customKeyGenerator = null) => {
                 // Only cache successful responses (e.g., 200 OK)
                 if (res.statusCode >= 200 && res.statusCode < 300) {
                     // Store in Redis asynchronously (don't await, so we don't block the response)
-                    Cache.setEx(key, ttl, JSON.stringify(body)).catch(err => {
+                    const payload = JSON.stringify(body)
+
+                    Cache.exists(nocacheKey).then(pendingWrite => {
+                        if (!pendingWrite) {
+                            return Cache.setEx(key, ttl, payload)
+                        }
+                    }).catch(err => {
                         logger.error("", {stack: err.stack})
                     })
                 }

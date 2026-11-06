@@ -151,7 +151,7 @@ async function findUserById(id_user) {
 
 async function findUserByToken(table_name, uuid) {
     const result = await pg.query(
-        "r",
+        "rw",
         `
             SELECT
             id_user
@@ -169,7 +169,7 @@ async function findUserByToken(table_name, uuid) {
 
 async function findUserByCode(code) {
     const result = await pg.query(
-        "r",
+        "rw",
         `
             SELECT
             users.id_user,
@@ -190,7 +190,7 @@ async function findUserByCode(code) {
 
 async function findUserByEmailAndCode(email, code) {
     const result = await pg.query(
-        "r",
+        "rw",
         `
             SELECT
             email
@@ -206,6 +206,67 @@ async function findUserByEmailAndCode(email, code) {
     )
 
     return result["rows"]
+}
+
+async function consumeVerificationCode(code, email = null) {
+    const result = await pg.query(
+        "rw",
+        `
+            WITH consumed AS (
+                DELETE FROM verification_codes
+                WHERE code = $1
+                AND expires_at > CURRENT_TIMESTAMP
+                AND ($2::text IS NULL OR id_user = (SELECT id_user FROM users WHERE email = $2::text))
+                RETURNING id_user
+            )
+            SELECT
+            users.id_user,
+            users.is_admin
+            FROM consumed
+            JOIN users
+            ON users.id_user = consumed.id_user
+        `,
+        [
+            String(code),
+            email
+        ]
+    )
+
+    return result["rows"]
+}
+
+async function consumeResetPasswordToken(uuid, new_password) {
+    const result = await pg.queryTransaction("rw", async (client) => {
+        const consumed = await client.query(
+            `
+                DELETE FROM reset_passwords
+                WHERE uuid = $1
+                AND expires_at > CURRENT_TIMESTAMP
+                RETURNING id_user
+            `,
+            [
+                uuid
+            ]
+        )
+
+        if (!consumed["rows"].length) return []
+
+        await client.query(
+            `
+                UPDATE users
+                SET password = $1
+                WHERE id_user = $2
+            `,
+            [
+                new_password,
+                consumed["rows"][0]["id_user"]
+            ]
+        )
+
+        return consumed["rows"]
+    })
+
+    return result
 }
 
 async function findUserByGoogleSub(google_sub) {
@@ -296,6 +357,8 @@ export default {
     findUserByUUID: findUserByUUID,
     findUserByToken: findUserByToken,
     findUserByCode: findUserByCode,
+    consumeVerificationCode: consumeVerificationCode,
+    consumeResetPasswordToken: consumeResetPasswordToken,
     findUserByGoogleSub: findUserByGoogleSub,
     findUserByAppleSub: findUserByAppleSub,
     findUserByEmailAndCode: findUserByEmailAndCode,

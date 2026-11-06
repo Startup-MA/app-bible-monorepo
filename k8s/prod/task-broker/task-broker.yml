@@ -10,8 +10,8 @@ data:
     appendfsync everysec
     dir /data
     
-    # Protect the Kubernetes Pod from OOMKilled errors (matches 850Mi limit)
-    maxmemory 850mb
+    # Keep about 55% of the 1Gi pod limit for data: AOF rewrites fork and need headroom
+    maxmemory 560mb
     
     # DO NOT evict data. Reject new tasks if full to prevent silent task loss.
     maxmemory-policy noeviction
@@ -68,7 +68,7 @@ spec:
               topologyKey: "kubernetes.io/hostname"
       containers:
       - name: redis
-        image: redis
+        image: redis:8.10.3
         command: ["redis-server", "/etc/redis/redis.conf"]
         ports:
         - containerPort: 6379

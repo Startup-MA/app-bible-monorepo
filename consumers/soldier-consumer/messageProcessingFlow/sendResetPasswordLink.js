@@ -19,6 +19,11 @@ async function sendResetPasswordLink(message) {
         throw err
     }
 
+    if (!uuid) {
+        logger.warn("Reset password link skipped: no user with such email")
+        return
+    }
+
     try {
         await taskQueue.publish(
             Mailer,

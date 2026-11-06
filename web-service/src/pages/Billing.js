@@ -1,6 +1,5 @@
-import { initializePaddle } from "@paddle/paddle-js"
 import { useState, useEffect } from "react"
-import { Link } from "react-router"
+import { Link } from "react-router-dom"
 
 import Header from "../components/Header.js"
 import Footer from "../components/Footer.js"
@@ -112,10 +111,8 @@ function Billing() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
-                    setIsError(true)
-                }
+                setError(error.response.data?.message || `Error response: ${error.response.status} ${error.response.statusText}`)
+                setIsError(true)
             } else if (error.request) {
                 setError("Network error: no response from server")
                 setIsError(true)
@@ -144,10 +141,8 @@ function Billing() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
-                    setIsError(true)
-                }
+                setError(error.response.data?.message || `Error response: ${error.response.status} ${error.response.statusText}`)
+                setIsError(true)
             } else if (error.request) {
                 setError("Network error: no response from server")
                 setIsError(true)
@@ -321,7 +316,7 @@ function Billing() {
         ).then(data => {
             setIsLoaded(true)
             
-            if (data.data.data) {
+            if (data.data.data && paddle) {
 
                 paddle.Checkout.open({
                     transactionId: data.data.data.data.id,
@@ -334,10 +329,8 @@ function Billing() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
-                    setIsError(true)
-                }
+                setError(error.response.data?.message || `Error response: ${error.response.status} ${error.response.statusText}`)
+                setIsError(true)
             } else if (error.request) {
                 setError("Network error: no response from server")
                 setIsError(true)

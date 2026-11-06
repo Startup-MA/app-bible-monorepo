@@ -1,6 +1,6 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
-import { BrowserRouter, Routes, Route  } from "react-router"
+import { BrowserRouter, Routes, Route  } from "react-router-dom"
 
 import ResetPage from "./pages/ResetPage.js"
 import Pricing from "./pages/Pricing.js"

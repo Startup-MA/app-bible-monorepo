@@ -14,7 +14,7 @@ import { bibleBooksNames } from "../assets/bibleBooksNames.js"
 const content = Joi.string()
     .trim()
     .required()
-    .max(250, "utf8")
+    .max(250)
     .messages({
         "string.base": "content must be a string",
         "string.empty": "content connot be empty",

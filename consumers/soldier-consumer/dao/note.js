@@ -39,7 +39,7 @@ async function syncNotes(notes, id_user) {
 
     await pg.queryTransaction(async (client) => {
         if (notes["created"]) {
-            console.log(await client.query(
+            await client.query(
                 `
                     INSERT INTO 
                     notes(
@@ -77,7 +77,7 @@ async function syncNotes(notes, id_user) {
                     Array(created.uuids.length).fill(id_user),
                     created.bible_ids
                 ]
-            ))
+            )
         }   
 
         if (notes["updated"]) {
@@ -92,12 +92,14 @@ async function syncNotes(notes, id_user) {
                     FROM UNNEST($1::varchar[], $2::uuid[], $3::timestamp[])
                     AS temp(new_content, uuid, updated_at)
                     WHERE n.entity_uuid = temp.uuid
+                    AND n.id_user = $4::int
                     AND n.updated_at < temp.updated_at
                 `,
                 [
                     updated.new_contents,
                     updated.uuids,
-                    updated.updated_ats
+                    updated.updated_ats,
+                    id_user
                 ]
             )
         }
@@ -107,9 +109,11 @@ async function syncNotes(notes, id_user) {
                 `
                     DELETE FROM notes
                     WHERE entity_uuid = ANY($1::uuid[])
+                    AND id_user = $2::int
                 `,
                 [
-                    notes["deleted"]
+                    notes["deleted"],
+                    id_user
                 ]
             )
         }

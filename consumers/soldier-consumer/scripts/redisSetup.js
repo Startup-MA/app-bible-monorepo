@@ -9,7 +9,7 @@ export async function setupRedisStreams(client) {
     logger.warn("Initializing Redis Streams and Consumer Groups...")
 
     try {
-        await client.xGroupCreate(STREAM.key, STREAM.group, "$", {
+        await client.xGroupCreate(STREAM.key, STREAM.group, "0", {
             MKSTREAM: true
         })
         

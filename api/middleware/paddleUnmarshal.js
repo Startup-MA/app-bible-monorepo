@@ -5,7 +5,14 @@ import { logger } from "../utils/logger.js"
 const paddle = new Paddle(process.env.PADDLE_API_KEY)
 
 export async function paddleUnmarshal(req, res, next) {
-    const signature = (String(req.headers["paddle-signature"])) || "";
+    if (!Buffer.isBuffer(req.body)) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+            status: "error",
+            messages: "Invalid request body"
+        })
+    }
+
+    const signature = req.headers["paddle-signature"] ? String(req.headers["paddle-signature"]) : "";
     
     // req.body should be of type `buffer`, convert to string before passing it to `unmarshal`. 
     // If express returned a JSON, remove any other middleware that might have processed raw request to object

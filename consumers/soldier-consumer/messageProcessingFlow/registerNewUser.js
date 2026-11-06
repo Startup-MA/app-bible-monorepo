@@ -24,12 +24,19 @@ async function registerNewUser(message) {
         throw err
     }
 
+    if (!newUser.length) {
+        logger.warn("Email is already registered by another request: verification email skipped")
+        return
+    }
+
     await taskQueue.publish(
         Mailer,
         process.env.MAILER_STREAM_NAME,
         {
-            reason: "The Bible Authentication",
-            to: message["message"]["email"].split(/\+test\d+/).join(""),
+            reason: "Authentication",
+            to: process.env.NODE_ENV === "development" ?
+                message["message"]["email"].split(/\+test\d+/).join("") :
+                message["message"]["email"],
             subject: "The Bible Authentication",
             html: getVerificationCodeEmail(newUser[0].code, 30, process.env.FRONT_URL)
         }
