@@ -66,9 +66,11 @@ async function syncBookmarks(bookmarks, id_user) {
                 `
                     DELETE FROM bookmarks
                     WHERE entity_uuid = ANY($1::uuid[])
+                    AND id_user = $2
                 `,
                 [
-                    bookmarks["deleted"]
+                    bookmarks["deleted"],
+                    id_user
                 ]
             )
         }
