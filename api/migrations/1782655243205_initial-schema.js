@@ -117,7 +117,7 @@ export const up = (pgm) => {
             id_daily_verse INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
             book VARCHAR(20) NOT NULL,
             chapter INT NOT NULL,
-            verse INT NOT NULL,
+            verse VARCHAR(7) NOT NULL,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             id_user INT UNIQUE REFERENCES users(id_user) ON DELETE CASCADE

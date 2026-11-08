@@ -32,6 +32,7 @@ paths:
                             example: 20
                           verse:
                             type: string
+                            description: One verse, such as "35", or a range, such as "10-12".
                             example: 35
                       prayer:
                         type: object
