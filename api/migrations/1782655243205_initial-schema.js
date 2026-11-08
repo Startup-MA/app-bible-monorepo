@@ -44,7 +44,7 @@ export const up = (pgm) => {
             name VARCHAR(100),
             surname VARCHAR(100),
             sex VARCHAR(1),
-            country VARCHAR(20),
+            country VARCHAR(100),
             age INT,
             personal_info BOOLEAN NOT NULL DEFAULT FALSE,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
