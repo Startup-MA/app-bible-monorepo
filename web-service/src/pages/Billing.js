@@ -321,7 +321,7 @@ function Billing() {
         ).then(data => {
             setIsLoaded(true)
             
-            if (data.data.data) {
+            if (data.data.data && paddle) {
 
                 paddle.Checkout.open({
                     transactionId: data.data.data.data.id,
