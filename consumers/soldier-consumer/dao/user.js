@@ -222,7 +222,7 @@ async function registerNewUser(email, password, auth_provider, entity_uuid) {
                 VALUES($1, $2)
                 ON CONFLICT (id_user)
                 DO UPDATE SET
-                code = verification_codes.code
+                code = EXCLUDED.code
                 RETURNING code
             `,
             [
