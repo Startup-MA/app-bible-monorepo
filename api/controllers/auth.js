@@ -164,27 +164,7 @@ async function googleAuth(req, res, next) {
 }
 
 async function appleAuth(req, res, next) {
-    const { code, id_token, error } = req.body
-    let state = req.body.state
-
-    if (typeof state === "string") {
-        try {
-            state = JSON.parse(state)
-        } catch (err) {
-            return res.status(StatusCodes.BAD_REQUEST).json({
-                status: "error",
-                message: "State is invalid JSON"
-            })
-        }
-    }
-
-    if (!state || typeof state !== "object" || Array.isArray(state)) {
-        return res.status(StatusCodes.BAD_REQUEST).json({
-            status: "error",
-            message: "State is invalid JSON"
-        })
-    }
-
+    const { code, id_token, error, state } = req.body
     const { device, platform, returnTo } = state
 
     logger.info(`Logging a user using Apple Auth Service from device: ${device} platform: ${platform}`)

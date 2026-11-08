@@ -172,6 +172,25 @@ async function verifyUserByAppleSubOrEmail(decodedToken, code, platform) {
     }
 
     if (userData.length) {
+        const result = await ApiGateway.appleAuth.exchangeAppleCode(code, platform)
+
+        if (result.refresh_token) {
+            await taskQueue.publish(
+                TasksQueue,
+                process.env.TASKS_STREAM_NAME,
+                {
+                    processingFlowType: "setAppleSub",
+                    apple_sub: decodedToken.data.sub,
+                    refresh_token: result.refresh_token,
+                    platform: platform,
+                    id_user: String(userData[0].id_user)
+                }
+            ).catch(err => {
+                logger.error("[Redis taskQueue] Error during publishing task to the queue")
+                throw err
+            })
+        }
+
         if (decodedToken.data.email && !decodedToken.data.email.endsWith("@privaterelay.appleid.com") && userData[0].email !== decodedToken.data.email) {
             await taskQueue.publish(
                 TasksQueue,
