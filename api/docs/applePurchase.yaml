@@ -16,7 +16,7 @@ paths:
 
         Request body is the StoreKit transaction id, digits only. The original transaction id is also accepted. The API asks Apple for the current status of that subscription.
 
-        A user can hold one subscription at a time. This call is rejected while a Paddle, Google Play, or different App Store subscription is still in force, including a canceled plan whose paid period has not ended. Sending a transaction from the same App Store subscription again updates that subscription. A plan change inside the same subscription group keeps the same original transaction id and is accepted.
+        A user can hold one subscription at a time. This call is rejected while a Paddle, Google Play, or different App Store subscription is still in force, including a plan the user canceled whose paid period has not ended. A refunded or revoked subscription does not block a new purchase. Sending a transaction from the same App Store subscription again updates that subscription. A plan change inside the same subscription group keeps the same original transaction id and is accepted.
 
         Renewals, billing retry, grace, expiry, and revocation are delivered by Apple to the API. The app does not call this endpoint for those events. The app may call it again with the latest transaction id when it wants the account refreshed immediately.
 

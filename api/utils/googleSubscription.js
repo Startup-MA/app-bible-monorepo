@@ -53,10 +53,8 @@ export function sandboxBlocks(purchase) {
 export function subscriptionInForce(customer) {
     if (!customer || !customer.subscription_id) return false
 
-    if (customer.expires_at && new Date(customer.expires_at).getTime() > Date.now()) {
-        if (customer.subscription_status === "canceled") return true
-    }
-
+    // A cancel that still has paid time left is stored as "active".
+    // "canceled" with a future expires_at is a refund or revocation.
     return BLOCKING_STATES.has(customer.subscription_status)
 }
 

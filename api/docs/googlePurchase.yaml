@@ -16,7 +16,7 @@ paths:
 
         Request body is the purchase token from the Play Billing purchase result.
 
-        A user can hold one subscription at a time. This call is rejected while a Paddle, App Store, or different Google Play subscription is still in force, including a canceled plan whose paid period has not ended. Sending the same purchase token again updates that Google Play subscription. An upgrade that Play links to the previous token is accepted as the same subscription.
+        A user can hold one subscription at a time. This call is rejected while a Paddle, App Store, or different Google Play subscription is still in force, including a plan the user canceled whose paid period has not ended. A refunded or revoked subscription does not block a new purchase. Sending the same purchase token again updates that Google Play subscription. An upgrade that Play links to the previous token is accepted as the same subscription.
 
         Renewals, cancellations, grace, holds, and expiry are delivered by Google Play to the API. The app does not call this endpoint for those events. The app may call it again with the current purchase token when it wants the account refreshed immediately.
 
