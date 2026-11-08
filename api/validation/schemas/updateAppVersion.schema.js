@@ -1,4 +1,5 @@
 import Joi from "joi"
+import { compareAppVersions } from "../../utils/compareAppVersions.js"
 
 export const appVersionSchema = Joi.string()
     .trim()
@@ -11,17 +12,18 @@ export const appVersionSchema = Joi.string()
         "any.required": "App version is required"
     })
 
-const androidVersionSchema = Joi.object({
+const platformVersionSchema = Joi.object({
     mrv: appVersionSchema,
     mxav: appVersionSchema
-})
+}).custom((value, helpers) => {
+    if (compareAppVersions(value.mrv, value.mxav) === 1) {
+        return helpers.message("mrv must be less than or equal to mxav")
+    }
 
-const iosVersionSchema = Joi.object({
-    mrv: appVersionSchema,
-    mxav: appVersionSchema
+    return value
 })
 
 export const updateAppVersionSchema = Joi.object({
-    android: androidVersionSchema,
-    ios: iosVersionSchema
-}).and("android", "ios")
+    android: platformVersionSchema.required(),
+    ios: platformVersionSchema.required()
+})
