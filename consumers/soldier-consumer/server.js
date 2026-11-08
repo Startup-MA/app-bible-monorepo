@@ -11,15 +11,29 @@ const { Mailer, healthRedisClient } = redisClient
 export const healthServer = http.createServer(async (req, res) => {
     logger.info(req.url)
 
+    if (req.url === "/health") {
+        res.writeHead(200)
+
+        logger.info("response: /health -> OK")
+
+        return res.end("OK")
+    }
+
     if (req.url === "/ready") {
+        let timer
+
         try {
-            const pingPromise = livenessDAO.health()
+            const allPingsPromise = Promise.all([
+                livenessDAO.health(),
+                healthRedisClient.ping(),
+                Mailer.ping()
+            ])
 
-            const timeoutPromise = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error("PG Ping Timeout Exceeded")), 5000)
-            )
+            const timeoutPromise = new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error("Ready check timeout exceeded")), 5000)
+            })
 
-            await Promise.race([pingPromise, timeoutPromise])
+            await Promise.race([allPingsPromise, timeoutPromise])
 
             res.writeHead(200)
 
@@ -27,7 +41,7 @@ export const healthServer = http.createServer(async (req, res) => {
 
             return res.end("OK")
         } catch (error) {
-            logger.error("Error during PG /ready check")
+            logger.error("Error during /ready check")
             logger.error({stack: error.stack})
 
             res.writeHead(503)
@@ -35,37 +49,8 @@ export const healthServer = http.createServer(async (req, res) => {
             logger.info("response: /ready -> BAD")
 
             return res.end("Booting")
-        }
-    }
-
-    if (req.url === "/health") {
-        try {
-
-            const allPingsPromise = Promise.all([
-                livenessDAO.health(),
-                healthRedisClient.ping(),
-                Mailer.ping()
-            ]) 
-
-            const timeoutPromise = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error("Redis Ping Timeout Exceeded")), 5000)
-            )
-
-            await Promise.race([allPingsPromise, timeoutPromise])
-            
-            res.writeHead(200)
-
-            logger.info("response: /health -> OK")
-
-            return res.end("OK")
-        } catch (error) {
-            logger.error("Error during /health check")
-            logger.error({stack: error.stack})
-
-            res.writeHead(503)
-            logger.info("response: /health -> BAD")
-
-            return res.end("Dead")
+        } finally {
+            clearTimeout(timer)
         }
     }
 
