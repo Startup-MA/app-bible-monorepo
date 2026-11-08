@@ -236,13 +236,6 @@ async function registerGooglePurchase(req, res, next) {
 
     const result = await customerService.registerGooglePurchase(id, req.body.purchaseToken)
 
-    clearCacheFields([
-        `subscription:${id}:/api/customer/getLastYearTransactions`,
-        `subscription:${id}:/api/customer/getCurrentPaymentMethod`,
-        `subscription:${id}:/api/customer/getSubscription`,
-        `dashboard:${id}:/api/authMe`
-    ])
-
     return res.status(StatusCodes.OK).json({
         status: "success",
         message: result.message,
@@ -256,13 +249,6 @@ async function registerApplePurchase(req, res, next) {
     logger.info(`Recording App Store subscription for user: ${id} device: ${device}`)
 
     const result = await customerService.registerApplePurchase(id, req.body.transactionId)
-
-    clearCacheFields([
-        `subscription:${id}:/api/customer/getLastYearTransactions`,
-        `subscription:${id}:/api/customer/getCurrentPaymentMethod`,
-        `subscription:${id}:/api/customer/getSubscription`,
-        `dashboard:${id}:/api/authMe`
-    ])
 
     return res.status(StatusCodes.OK).json({
         status: "success",

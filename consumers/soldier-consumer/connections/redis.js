@@ -23,6 +23,15 @@ const redisClientMailer = await createClient({
     })
     .connect()
 
+const redisClientCache = await createClient({
+        url: process.env.REDIS_CACHE_URL
+    })
+    .on("error", err => {
+        logger.error("CACHE Redis Client Error")
+        logger.error({stack: err.stack})
+    })
+    .connect()
+
 const healthRedisClient = await redisClientTasksQueue
     .duplicate()
     .on("error", err => {
@@ -34,5 +43,6 @@ const healthRedisClient = await redisClientTasksQueue
 export default {
     TasksQueue: redisClientTasksQueue,
     Mailer: redisClientMailer,
+    Cache: redisClientCache,
     healthRedisClient: healthRedisClient
 }

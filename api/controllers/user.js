@@ -12,17 +12,6 @@ async function deleteAccount(req, res, next) {
 
     await clearUserSession(id)
 
-    await clearCacheFields([
-        `subscription:${id}:/api/customer/getLastYearTransactions`,
-        `subscription:${id}:/api/customer/getCurrentPaymentMethod`,
-        `subscription:${id}:/api/customer/getSubscription`,
-        `dashboard:${id}:/api/authMe`,
-        `dashboard:${id}:/api/profile`,
-        `user:${id}:/api/user/getUserTopics`,
-        `user:${id}:/api/user/getUserDailyVersePrayer`,
-        `user:${id}:/api/user/getUserReadingHistory`,
-    ])
-
     await userService.deleteAccount(id)
 
     clearCacheFields([
@@ -51,10 +40,6 @@ async function skipPersonalInfo(req, res, next) {
 
     await userService.skipPersonalInfo(id)
 
-    clearCacheFields([
-        `dashboard:${id}:/api/profile`
-    ])
-
     return res.status(StatusCodes.OK).json({
         status: "success",
         message: "Modal successfully skipped"
@@ -70,10 +55,6 @@ async function updateProfile(req, res, next) {
 
     await userService.updateProfile(id, updatedProfileData)
 
-    clearCacheFields([
-        `dashboard:${id}:/api/profile`
-    ])
-
     return res.status(StatusCodes.OK).json({
         status: "success",
         message: "New profile data is accepted for update"
@@ -88,10 +69,6 @@ async function createOrUpdateUserTopics(req, res, next) {
     logger.info(`Creating or Updating topics for user: ${id} device: ${device}`)
 
     await userService.createOrUpdateUserTopics(id, userTopics)
-
-    clearCacheFields([
-        `user:${id}:/api/user/getUserTopics`
-    ])
 
     return res.status(StatusCodes.OK).json({
         status: "success",
@@ -121,10 +98,6 @@ async function generateDailyVersePrayer(req, res, next) {
     logger.info(`Preparing verse and prayer for user: ${id} device: ${device}`)
 
     const result = await userService.generateDailyVersePrayer(id, userLanguage)
-
-    clearCacheFields([
-        `user:${id}:/api/user/getUserDailyVersePrayer`,
-    ])
 
     return res.status(StatusCodes.OK).json({
         status: "success",
@@ -215,10 +188,6 @@ async function syncUserReadingHistory(req, res, next) {
         readingHistory: JSON.stringify(req.body),
         id_user: String(id)
     })
-
-    clearCacheFields([
-        `user:${id}:/api/user/getUserReadingHistory`,
-    ])
 
     return res.status(StatusCodes.OK).json({
         status: "success",
