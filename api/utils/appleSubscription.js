@@ -62,9 +62,12 @@ export function normalizeAppleSubscription({ transaction, renewal, status, entit
         throw AppError.bad_request("Purchase is missing the account token. Set the app account token to the user uuid before buying.")
     }
 
-    const expiresAt = transaction.expiresDate
-        ? new Date(transaction.expiresDate).toISOString()
-        : null
+    const periodEnd = transaction.expiresDate ? new Date(transaction.expiresDate).getTime() : NaN
+    const graceEnd = renewal && renewal.gracePeriodExpiresDate
+        ? new Date(renewal.gracePeriodExpiresDate).getTime()
+        : NaN
+    const ends = [periodEnd, graceEnd].filter((value) => !Number.isNaN(value))
+    const expiresAt = ends.length ? new Date(Math.max(...ends)).toISOString() : null
 
     return {
         subscription_id: transaction.originalTransactionId,
