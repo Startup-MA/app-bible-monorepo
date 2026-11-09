@@ -154,6 +154,69 @@ jobs:
           echo "short_sha=${short_sha}" >> "$GITHUB_OUTPUT"
           echo "Image tag ${short_sha} from dev ${dev_sha}, merged into stage at ${merge_sha}."
 
+      - name: Warn about empty deploy settings
+        env:
+          DO_PAT: ${{ secrets.DO_PAT }}
+          TF_API_TOKEN: ${{ secrets.TF_API_TOKEN }}
+          SPACES_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
+          SPACES_SECRET_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+          CF_TUNNEL_TOKEN: ${{ secrets.CF_TUNNEL_TOKEN }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          ADMIN_PASSWORDS_HASHES: ${{ secrets.ADMIN_PASSWORDS_HASHES }}
+          REDIS_SESSION_SECRET: ${{ secrets.REDIS_SESSION_SECRET }}
+          PADDLE_SANDBOX_ALLOW_LIST: ${{ secrets.PADDLE_SANDBOX_ALLOW_LIST }}
+          PADDLE_API_KEY_SANDBOX: ${{ secrets.PADDLE_API_KEY_SANDBOX }}
+          PADDLE_WEBHOOK_SECRET_KEY_SANDBOX: ${{ secrets.PADDLE_WEBHOOK_SECRET_KEY_SANDBOX }}
+          PADDLE_API_URL_SANDBOX: ${{ secrets.PADDLE_API_URL_SANDBOX }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_SERVICE_ID: ${{ secrets.APPLE_SERVICE_ID }}
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
+          APPLE_APP_ID: ${{ secrets.APPLE_APP_ID }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_STAGE: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_STAGE }}
+          GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_STAGE: ${{ secrets.GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_STAGE }}
+          APPLE_IAP_ISSUER_ID: ${{ secrets.APPLE_IAP_ISSUER_ID }}
+          APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          APPLE_IAP_PRIVATE_KEY: ${{ secrets.APPLE_IAP_PRIVATE_KEY }}
+          APPLE_IAP_APP_APPLE_ID: ${{ secrets.APPLE_IAP_APP_APPLE_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM_ADDRESS: ${{ secrets.RESEND_FROM_ADDRESS }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET_NAME: ${{ secrets.B2_BUCKET_NAME }}
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          NODE_ENV: ${{ vars.NODE_ENV }}
+          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          PREMIUM_PRODUCT_ID: ${{ vars.PREMIUM_PRODUCT_ID }}
+          FREE_TRIAL_YEARLY_PRICE_ID: ${{ vars.FREE_TRIAL_YEARLY_PRICE_ID }}
+          MONTHLY_PRICE_ID: ${{ vars.MONTHLY_PRICE_ID }}
+          YEARLY_PRICE_ID: ${{ vars.YEARLY_PRICE_ID }}
+        run: bash .github/scripts/require-deploy-settings.sh warn DO_PAT TF_API_TOKEN SPACES_ACCESS_KEY_ID SPACES_SECRET_KEY GRAFANA_ADMIN_PASSWORD CF_TUNNEL_TOKEN ADMIN_EMAILS ADMIN_PASSWORDS_HASHES REDIS_SESSION_SECRET PADDLE_SANDBOX_ALLOW_LIST PADDLE_API_KEY_SANDBOX PADDLE_WEBHOOK_SECRET_KEY_SANDBOX PADDLE_API_URL_SANDBOX OPENAI_API_KEY GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET APPLE_TEAM_ID APPLE_KEY_ID APPLE_SERVICE_ID APPLE_PRIVATE_KEY APPLE_APP_ID GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_STAGE GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_STAGE APPLE_IAP_ISSUER_ID APPLE_IAP_KEY_ID APPLE_IAP_PRIVATE_KEY APPLE_IAP_APP_APPLE_ID RESEND_API_KEY RESEND_FROM_ADDRESS B2_KEY_ID B2_APP_KEY B2_BUCKET_NAME BACKEND_URL NODE_ENV SUPPORT_EMAIL PREMIUM_PRODUCT_ID FREE_TRIAL_YEARLY_PRICE_ID MONTHLY_PRICE_ID YEARLY_PRICE_ID
+
+      - name: Log in to Docker Hub
+        if: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Confirm the release images exist
+        run: |
+          set -euo pipefail
+          tag="${{ steps.image.outputs.short_sha }}"
+          missing=0
+          for image in bibleapp/api bibleapp/soldier-consumer bibleapp/mailer; do
+            if ! docker manifest inspect "${image}:${tag}" > /dev/null; then
+              echo "::error::Release image ${image}:${tag} does not exist"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
       - name: Install doctl (DigitalOcean CLI)
         uses: digitalocean/action-doctl@v2
         with:
@@ -321,6 +384,7 @@ jobs:
 
       - name: 4. Run Database Migrations & Seeding Job & Redis-Broker Setup
         run: |
+          set -euo pipefail
           sed -i "s/COMMIT_HASH_PLACEHOLDER/${{ steps.image.outputs.short_sha }}/g" ./k8s/stage/api/migration-job.yml
 
           # Jobs in Kubernetes cannot be re-applied if they already finished in a previous run.
@@ -329,18 +393,36 @@ jobs:
           
           # Apply the fresh job
           kubectl apply -f ./k8s/stage/api/migration-job.yml
-          
-          # CRITICAL: Pause the pipeline until the Job completes successfully
-          kubectl wait --for=condition=complete job/api-migration-setup-job -n app-bible-backend --timeout=300s
+
+          deadline=$((SECONDS + 300))
+          while true; do
+            failed=$(kubectl get job api-migration-setup-job -n app-bible-backend -o jsonpath='{.status.conditions[?(@.type=="Failed")].status}')
+            complete=$(kubectl get job api-migration-setup-job -n app-bible-backend -o jsonpath='{.status.conditions[?(@.type=="Complete")].status}')
+            if [ "$failed" = "True" ]; then
+              echo "::error::Migration job failed"
+              kubectl logs job/api-migration-setup-job -n app-bible-backend --tail=80 || true
+              exit 1
+            fi
+            if [ "$complete" = "True" ]; then
+              break
+            fi
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::Migration job did not finish within 300s"
+              exit 1
+            fi
+            sleep 5
+          done
 
       - name: 5. Deploy API Layer and Consumers
         run: |
+          set -euo pipefail
           # Inject the hash into the application manifests
           sed -i "s/COMMIT_HASH_PLACEHOLDER/${{ steps.image.outputs.short_sha }}/g" ./k8s/stage/api/api-deployment.yml ./k8s/stage/api/migration-job.yml ./k8s/stage/consumers/mailers-statefulset.yml ./k8s/stage/consumers/soldiers-statefulset.yml
           
           # Finally, apply the actual applications!
           kubectl apply -f ./k8s/stage/api/api-deployment.yml
           kubectl apply -f ./k8s/stage/consumers/
-          
-          # Optional: Wait for the API to be ready before marking the pipeline as "Success"
+
           kubectl rollout status deployment/api -n app-bible-backend --timeout=120s
+          kubectl rollout status statefulset/soldiers -n app-bible-backend --timeout=180s
+          kubectl rollout status statefulset/mailers -n app-bible-backend --timeout=180s
