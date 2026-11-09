@@ -10,6 +10,7 @@ async function setAppleSub(message) {
             message["message"]["platform"],
             Boolean(message["message"]["delete_ver_code"]),
             message["message"]["email"],
+            message["message"]["updated_at"]
         )
     } catch (err) {
         logger.error("Error occured during user apple_sub setting transaction")

@@ -17,7 +17,8 @@ async function registerNewUser(message) {
             message["message"]["email"],
             message["message"]["password"],
             message["message"]["auth_provider"],
-            message["message"]["entity_uuid"]
+            message["message"]["entity_uuid"],
+            message["message"]["updated_at"]
         )
     } catch(err) {
         logger.error("Error during registering new user transaction")

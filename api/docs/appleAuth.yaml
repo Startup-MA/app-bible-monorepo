@@ -33,9 +33,15 @@ paths:
                       type: string
                       example: /pricing
                       description: Optional path on the website, including query and hash. A browser session is sent back to this path after sign-in succeeds, the user cancels, or Apple did not share an email. It must start with a single "/" and stay on this site. Hidden email verification ignores it and still redirects to /verifyEmail/{uuid}. Mobile sessions ignore it.
+                    updated_at:
+                      type: string
+                      format: date-time
+                      example: "2026-11-09T12:00:00.000Z"
+                      description: Client time of this sign-in, in ISO format. It is sent here with device and platform. Required when the user does not cancel. The server stores this value and does not replace it with its own clock. A time in the future is stored as the current time. Hidden email verification keeps the time from this first request.
                   required:
                     - device
                     - platform
+                    - updated_at
                 code:
                   type: string
                   example: 4/0ATsMZqCN3qUivDzaa39tBIchD7y1hJoJlcJ7bPW198bbimG9AHkC3sjBJUGqX1hf4aFJzg

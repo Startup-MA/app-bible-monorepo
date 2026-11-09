@@ -4,6 +4,7 @@ import validate from "../middleware/validation.js"
 import authenticate from "../middleware/authenticate.js"
 import { registerSchema, loginSchema, resetCodeSchema, verifyUserUUIDSchema, verifyUserCodeSchema, userHiddenEmailVerifySchema, userHiddenEmailVerifyCodeSchema } from "../validation/schemas/user.schema.js"
 import { appleAuthSchema } from "../validation/schemas/appleAuth.schema.js"
+import { googleAuthSchema } from "../validation/schemas/googleAuth.schema.js"
 import { 
     publicRegisterRateLimiter,
     publicLoginRateLimiter,
@@ -45,6 +46,7 @@ authRouter.post("/login",
 
 authRouter.get("/google",
     publicGoogleAuthRateLimiter,
+    validate(googleAuthSchema, "query"),
     authController.googleAuth
 )
 

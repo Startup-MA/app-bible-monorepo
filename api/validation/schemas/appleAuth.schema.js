@@ -9,7 +9,10 @@ const appleAuthStateSchema = Joi.object({
         "any.only": "platform must be web or ios",
         "any.required": "platform is required"
     }),
-    returnTo: Joi.string().max(512).allow("")
+    returnTo: Joi.string().max(512).allow(""),
+    updated_at: Joi.date().iso().messages({
+        "date.format": "updated_at must be in a proper iso format"
+    })
 }).required()
 
 function parsedState(value, helpers) {
@@ -42,6 +45,10 @@ export const appleAuthSchema = Joi.object({
 }).custom((value, helpers) => {
     if (!value.error && (!value.code || !value.id_token)) {
         return helpers.message("code and id_token are required")
+    }
+
+    if (!value.error && !value.state.updated_at) {
+        return helpers.message("updated_at is required")
     }
 
     return value

@@ -17,7 +17,8 @@ function AppleButton() {
             state: JSON.stringify({
                 device: "browser",
                 platform: "web",
-                returnTo: returnTo
+                returnTo: returnTo,
+                updated_at: new Date().toISOString()
             })
         }
 

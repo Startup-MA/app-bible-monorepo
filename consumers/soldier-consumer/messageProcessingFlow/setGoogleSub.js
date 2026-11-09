@@ -5,7 +5,8 @@ async function setGoogleSub(message) {
     try {
         await userDAO.setGoogleSub(
             message["message"]["google_sub"],
-            message["message"]["id_user"]
+            message["message"]["id_user"],
+            message["message"]["updated_at"]
         )
     } catch (err) {
         logger.error("Error occured during user google_sub setting transaction")
