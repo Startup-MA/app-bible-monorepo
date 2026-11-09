@@ -50,7 +50,7 @@ export function getVerificationCodeEmail(code, expirationTime, frontendUrl) {
                     <tr>
                         <td align="center" style="padding: 32px 0 0 0;">
                             <a href="${frontendUrl}">
-                                <img src="https://cdn.app-bible.com/static/LogoWhite.svg" alt="The Bible" width="170" style="display: block; max-width: 170px; height: auto;">
+                                <img src="https://cdn.app-bible.com/static/LogoWhite.png" alt="The Bible" width="170" style="display: block; max-width: 170px; height: auto;">
                             </a>
                         </td>
                     </tr>
