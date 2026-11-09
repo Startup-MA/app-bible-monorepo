@@ -14,8 +14,7 @@ export default session({
     resave: false,
     name: "sessionId",
     cookie: {
-        sameSite: process.env.NODE_ENV !== "development" ? "none" : false,
-        // sameSite: "none",
+        sameSite: process.env.NODE_ENV !== "development" ? "lax" : false,
         secure: process.env.NODE_ENV !== "development" ? true : false,
         // secure: true,
         httpOnly: process.env.NODE_ENV !== "development" ? true : false,

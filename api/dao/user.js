@@ -1,19 +1,28 @@
 import pg from "../utils/pgQueryEngine.js"
 import { randomUUID } from "crypto"
 
-async function registerNewUser(email, auth_provider, client_id, refresh_token = null, delete_ver_code = false, platform = null) {
+async function registerNewUser(email, auth_provider, client_id, refresh_token = null, delete_ver_code = false, platform = null, updated_at) {
     const result = await pg.queryTransaction("rw", async (client) => {
         const user = await client.query(
             `
                 INSERT INTO
-                users(email, auth_provider, entity_uuid)
-                VALUES($1, $2, $3)
+                users(email, auth_provider, entity_uuid, updated_at)
+                VALUES($1, $2, $3, CASE WHEN $4::timestamptz > NOW() THEN NOW() ELSE $4::timestamptz END)
+                ON CONFLICT (email)
+                DO UPDATE SET
+                email = EXCLUDED.email,
+                updated_at = CASE
+                    WHEN $4::timestamptz > NOW() THEN NOW()
+                    WHEN users.updated_at < $4::timestamptz THEN $4::timestamptz
+                    ELSE users.updated_at
+                END
                 RETURNING id_user, is_admin
             `,
             [
                 email,
                 auth_provider,
-                randomUUID()
+                randomUUID(),
+                updated_at
             ]
         )
 
@@ -21,26 +30,46 @@ async function registerNewUser(email, auth_provider, client_id, refresh_token = 
             await client.query(
                 `    
                     INSERT INTO
-                    users_google_auth_info(google_sub, id_user)
-                    VALUES($1, $2)
+                    users_google_auth_info(google_sub, id_user, updated_at)
+                    VALUES($1, $2, CASE WHEN $3::timestamptz > NOW() THEN NOW() ELSE $3::timestamptz END)
+                    ON CONFLICT (id_user)
+                    DO UPDATE SET
+                    google_sub = EXCLUDED.google_sub,
+                    updated_at = CASE
+                        WHEN $3::timestamptz > NOW() THEN NOW()
+                        ELSE $3::timestamptz
+                    END
+                    WHERE users_google_auth_info.updated_at < $3::timestamptz
                 `,
                 [
                     client_id,
-                    user["rows"][0]["id_user"]
+                    user["rows"][0]["id_user"],
+                    updated_at
                 ]
             )
         } else {
             await client.query(
                 `    
                     INSERT INTO
-                    users_apple_auth_info(apple_sub, refresh_token, login_platform, id_user)
-                    VALUES($1, $2, $3, $4)
+                    users_apple_auth_info(apple_sub, refresh_token, login_platform, id_user, updated_at)
+                    VALUES($1, $2, $3, $4, CASE WHEN $5::timestamptz > NOW() THEN NOW() ELSE $5::timestamptz END)
+                    ON CONFLICT (id_user)
+                    DO UPDATE SET
+                    apple_sub = EXCLUDED.apple_sub,
+                    refresh_token = EXCLUDED.refresh_token,
+                    login_platform = EXCLUDED.login_platform,
+                    updated_at = CASE
+                        WHEN $5::timestamptz > NOW() THEN NOW()
+                        ELSE $5::timestamptz
+                    END
+                    WHERE users_apple_auth_info.updated_at < $5::timestamptz
                 `,
                 [
                     client_id,
                     refresh_token,
                     platform,
-                    user["rows"][0]["id_user"]
+                    user["rows"][0]["id_user"],
+                    updated_at
                 ]
             )
         }
@@ -154,7 +183,7 @@ async function findUserByToken(table_name, uuid) {
     return result["rows"]
 }
 
-async function findUserByCode(code) {
+async function findUserByEmailAndVerificationCode(email, code) {
     const result = await pg.query(
         "r",
         `
@@ -162,12 +191,14 @@ async function findUserByCode(code) {
             users.id_user,
             users.is_admin
             FROM users
-            LEFT JOIN verification_codes
+            INNER JOIN verification_codes
             ON users.id_user = verification_codes.id_user
-            WHERE code = $1
-            AND expires_at > CURRENT_TIMESTAMP
+            WHERE users.email = $1
+            AND verification_codes.code = $2
+            AND verification_codes.expires_at > CURRENT_TIMESTAMP
         `,
         [
+            email,
             code
         ]
     )
@@ -282,7 +313,7 @@ export default {
     findUserById: findUserById,
     findUserByUUID: findUserByUUID,
     findUserByToken: findUserByToken,
-    findUserByCode: findUserByCode,
+    findUserByEmailAndVerificationCode: findUserByEmailAndVerificationCode,
     findUserByGoogleSub: findUserByGoogleSub,
     findUserByAppleSub: findUserByAppleSub,
     findUserByEmailAndCode: findUserByEmailAndCode,

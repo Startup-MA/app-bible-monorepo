@@ -17,7 +17,8 @@ function GoogleButton() {
             scope: "openid email",
             state: JSON.stringify({
                 device: "browser",
-                returnTo: returnTo
+                returnTo: returnTo,
+                updated_at: new Date().toISOString()
             }),
             prompt: "select_account"
         }

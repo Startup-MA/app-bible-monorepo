@@ -12,7 +12,7 @@ import { forgetAppleEmail } from "../utils/forgetAppleEmail.js"
 
 const { TasksQueue, Cache } = redisClient
 
-async function register(email, password) {
+async function register(email, password, updated_at) {
     const userData = await userDAO.findUserByEmail(email)
     
     if (userData.length) {
@@ -27,7 +27,8 @@ async function register(email, password) {
             email: email,
             password: password,
             auth_provider: "email_password",
-            entity_uuid: randomUUID()
+            entity_uuid: randomUUID(),
+            updated_at: updated_at
         }  
     ).catch(err => {
         logger.error("[Redis taskQueue] Error during publishing task to the queue")
@@ -96,7 +97,7 @@ function extractUserInfoFromGoogleToken(idToken) {
     }
 }
 
-async function verifyUserByGoogleSubOrEmail(googleSub, email) {
+async function verifyUserByGoogleSubOrEmail(googleSub, email, updated_at) {
     let userData = await userDAO.findUserByGoogleSub(googleSub)
 
     if (userData.length) {
@@ -130,7 +131,8 @@ async function verifyUserByGoogleSubOrEmail(googleSub, email) {
             {
                 processingFlowType: "setGoogleSub",
                 google_sub: googleSub,
-                id_user: String(userData[0].id_user)
+                id_user: String(userData[0].id_user),
+                updated_at: updated_at
             }  
         ).catch(err => {
             logger.error("[Redis taskQueue] Error during publishing task to the queue")
@@ -143,7 +145,7 @@ async function verifyUserByGoogleSubOrEmail(googleSub, email) {
         }
     }
 
-    userData = await userDAO.registerNewUser(email, "google", googleSub)
+    userData = await userDAO.registerNewUser(email, "google", googleSub, null, false, null, updated_at)
 
     return {
         message: "Logged in successfully",
@@ -159,7 +161,7 @@ async function extractUserInfoFromAppleToken(id_token, client_id) {
     }
 }
 
-async function verifyUserByAppleSubOrEmail(decodedToken, code, platform) {
+async function verifyUserByAppleSubOrEmail(decodedToken, code, platform, updated_at) {
     let userData = await userDAO.findUserByAppleSub(decodedToken.data.sub)
 
     if (!decodedToken.data.email) {
@@ -172,6 +174,26 @@ async function verifyUserByAppleSubOrEmail(decodedToken, code, platform) {
     }
 
     if (userData.length) {
+        const result = await ApiGateway.appleAuth.exchangeAppleCode(code, platform)
+
+        if (result.refresh_token) {
+            await taskQueue.publish(
+                TasksQueue,
+                process.env.TASKS_STREAM_NAME,
+                {
+                    processingFlowType: "setAppleSub",
+                    apple_sub: decodedToken.data.sub,
+                    refresh_token: result.refresh_token,
+                    platform: platform,
+                    id_user: String(userData[0].id_user),
+                    updated_at: updated_at
+                }
+            ).catch(err => {
+                logger.error("[Redis taskQueue] Error during publishing task to the queue")
+                throw err
+            })
+        }
+
         if (decodedToken.data.email && !decodedToken.data.email.endsWith("@privaterelay.appleid.com") && userData[0].email !== decodedToken.data.email) {
             await taskQueue.publish(
                 TasksQueue,
@@ -216,7 +238,8 @@ async function verifyUserByAppleSubOrEmail(decodedToken, code, platform) {
                 apple_sub: decodedToken.data.sub,
                 refresh_token: refresh_token,
                 platform: platform,
-                id_user: String(userData[0].id_user)
+                id_user: String(userData[0].id_user),
+                updated_at: updated_at
             }  
         ).catch(err => {
             logger.error("[Redis taskQueue] Error during publishing task to the queue")
@@ -231,7 +254,7 @@ async function verifyUserByAppleSubOrEmail(decodedToken, code, platform) {
         }
     }
     
-    userData = await userDAO.registerNewUser(decodedToken.data.email, "apple", decodedToken.data.sub, refresh_token, false, platform)
+    userData = await userDAO.registerNewUser(decodedToken.data.email, "apple", decodedToken.data.sub, refresh_token, false, platform, updated_at)
 
     await forgetAppleEmail(decodedToken.data.sub)
 
@@ -276,7 +299,7 @@ async function verifyUserByAppleSub(decodedToken, email) {
 
 }
 
-async function verifyUserByEmailAndCode(email, verCode, decodedToken, code, platform) {
+async function verifyUserByEmailAndCode(email, verCode, decodedToken, code, platform, updated_at) {
     let userData = []
 
     userData = await userDAO.findUserByEmailAndCode(email, verCode)
@@ -301,7 +324,8 @@ async function verifyUserByEmailAndCode(email, verCode, decodedToken, code, plat
                 email: email,
                 delete_ver_code: String(true),
                 platform: platform,
-                id_user: String(userData[0].id_user)
+                id_user: String(userData[0].id_user),
+                updated_at: updated_at
             }  
         ).catch(err => {
             logger.error("[Redis taskQueue] Error during publishing task to the queue")
@@ -316,7 +340,7 @@ async function verifyUserByEmailAndCode(email, verCode, decodedToken, code, plat
         }
     }
 
-    userData = await userDAO.registerNewUser(email, "apple", decodedToken.data.sub, refresh_token, true, platform)
+    userData = await userDAO.registerNewUser(email, "apple", decodedToken.data.sub, refresh_token, true, platform, updated_at)
 
     await forgetAppleEmail(decodedToken.data.sub)
 
@@ -381,12 +405,28 @@ async function resetCode(email, password) {
     }
 }
 
-async function verifyUserByCode(code) {
+async function verifyUserByCode(email, password, code) {
     let userData = []
 
-    userData = await userDAO.findUserByCode(code)
+    userData = await userDAO.findUserByEmail(email)
 
     if (!userData.length) {
+        throw AppError.conflict("No user with such email")
+    }
+
+    if (userData[0].auth_provider !== "email_password") {
+        throw AppError.forbidden("Forbidden. Use your authentication provider.")
+    }
+
+    const match = await encryptor.verify(password, userData[0]["password"])
+
+    if (!match) {
+        throw AppError.conflict("Invalid password")
+    }
+
+    const codeOwner = await userDAO.findUserByEmailAndVerificationCode(email, code)
+
+    if (!codeOwner.length) {
         throw AppError.conflict("Verification code has expired or it's invalid")
     }
 

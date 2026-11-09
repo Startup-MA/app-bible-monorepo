@@ -17,19 +17,31 @@ paths:
                   properties:
                     device:
                       type: string
+                      enum:
+                        - browser
+                        - mobile
                       example: mobile
-                      description: Type of a session (Only two are allowed "mobile" and "browser")
+                      description: Type of a session. Only browser and mobile are accepted.
                     platform:
                       type: string
-                      example: ios or web
-                      description: Where authentication is performed (like in web for Android or Browser. Or it's in the app, which is native for ios).
+                      enum:
+                        - web
+                        - ios
+                      example: web
+                      description: web for the browser and for Android. ios for the native app. Both fit login_platform. A returning sign-in exchanges the Apple code before the session is created.
                     returnTo:
                       type: string
                       example: /pricing
                       description: Optional path on the website, including query and hash. A browser session is sent back to this path after sign-in succeeds, the user cancels, or Apple did not share an email. It must start with a single "/" and stay on this site. Hidden email verification ignores it and still redirects to /verifyEmail/{uuid}. Mobile sessions ignore it.
+                    updated_at:
+                      type: string
+                      format: date-time
+                      example: "2026-11-09T12:00:00.000Z"
+                      description: Client time of this sign-in, in ISO format. It is sent here with device and platform. Required when the user does not cancel. The server stores this value and does not replace it with its own clock. A time in the future is stored as the current time. Hidden email verification keeps the time from this first request.
                   required:
                     - device
                     - platform
+                    - updated_at
                 code:
                   type: string
                   example: 4/0ATsMZqCN3qUivDzaa39tBIchD7y1hJoJlcJ7bPW198bbimG9AHkC3sjBJUGqX1hf4aFJzg

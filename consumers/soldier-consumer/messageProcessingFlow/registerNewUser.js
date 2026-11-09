@@ -17,7 +17,8 @@ async function registerNewUser(message) {
             message["message"]["email"],
             message["message"]["password"],
             message["message"]["auth_provider"],
-            message["message"]["entity_uuid"]
+            message["message"]["entity_uuid"],
+            message["message"]["updated_at"]
         )
     } catch(err) {
         logger.error("Error during registering new user transaction")
@@ -29,7 +30,9 @@ async function registerNewUser(message) {
         process.env.MAILER_STREAM_NAME,
         {
             reason: "The Bible Authentication",
-            to: message["message"]["email"].split(/\+test\d+/).join(""),
+            to: process.env.NODE_ENV === "development" ?
+                message["message"]["email"].split(/\+test\d+/).join("") :
+                message["message"]["email"],
             subject: "The Bible Authentication",
             html: getVerificationCodeEmail(newUser[0].code, 30, process.env.FRONT_URL)
         }

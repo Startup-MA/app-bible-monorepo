@@ -33,7 +33,7 @@ class GenAIService extends BaseApiClient {
                     messages: [
                         {
                             role: "system",
-                            content: `You are a spiritual assistant. When given a set of topics, return a relevant Bible verse, and a heartfelt prayer connecting the verse to the topics. Do not use famous, frequently quoted, or commonly memorized verses. Dig deep into the scriptures to find lesser-known, unique verses (hidden gems) that perfectly match the topic. Output your response strictly as JSON with the keys: 'verse', and 'prayer'. Schema: "verse": {"book":"Isaiah","chapter":"41","verse":"10"}, "prayer": {"title":"Some title","prayer":"Content"}`
+                            content: `You are a spiritual assistant. When given a set of topics, return a relevant Bible verse, and a heartfelt prayer connecting the verse to the topics. Do not use famous, frequently quoted, or commonly memorized verses. Dig deep into the scriptures to find lesser-known, unique verses (hidden gems) that perfectly match the topic. Output your response strictly as JSON with the keys: 'verse', and 'prayer'. Schema: "verse": {"book":"Isaiah","chapter":"41","verse":"10"}, "prayer": {"title":"Some title","prayer":"Content"}. The verse value is one number, such as "10", or a range, such as "10-12".`
                         },
                         {
                             role: "user",
@@ -60,16 +60,24 @@ class GenAIService extends BaseApiClient {
                 return {noSuccess: true}
             }
 
+            const wholeNumber = /^\d{1,3}$/
+            const verseText = String(json.verse.verse)
+            const verseParts = verseText.match(/^(\d{1,3})(?:-(\d{1,3}))?$/)
+            const verseStart = verseParts ? Number(verseParts[1]) : 0
+            const verseEnd = verseParts && verseParts[2] !== undefined ? Number(verseParts[2]) : verseStart
+
             if (!bibleBooksNames.filter((book) => book === json.verse.book).length) {
                 logger.error(`Unexpected book name: ${json.verse.book}`)
                 return {noSuccess: true}
-            } else if (!+json.verse.chapter) {
+            } else if (!wholeNumber.test(json.verse.chapter) || Number(json.verse.chapter) === 0) {
                 logger.error(`Chapter is not a number: ${json.verse.chapter}`)
                 return {noSuccess: true}
-            } else if (json.verse.verse.length > 7) {
+            } else if (!verseParts || verseStart < 1 || verseEnd < verseStart) {
                 logger.error(`Verse is not a number: ${json.verse.verse}`)
                 return {noSuccess: true}
             }
+
+            json.verse.verse = verseText
 
             if (!json.prayer.title || json.prayer.title.length > 100) {
                 logger.error(`Prayer title is empty. Reason: ${json.prayer.title}`)

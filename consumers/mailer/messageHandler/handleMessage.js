@@ -1,8 +1,9 @@
 import { Resend } from "resend"
 import { logger } from "../logger.js"
-import { rateLimit } from "../rateLimits.js/rateLimits.js"
+import { rateLimit, MAX_RATE_LIMIT_RETRIES, reserveRateLimitSlot, markRateLimitFull } from "../rateLimits.js/rateLimits.js"
 import redisClient from "../connections/redis.js"
 import { sleep } from "../utils/sleep.js"
+import { retryAfterSeconds } from "../utils/retryAfterSeconds.js"
 
 const { redisClientMAILER, Cache } = redisClient
 
@@ -12,20 +13,15 @@ const streamName = process.env.STREAM_NAME
 const groupName = process.env.GROUP_NAME
 
 export async function messageProcessing(message) {
-    const { keyPrefix, points, duration } = rateLimit
+    const { points, duration } = rateLimit
 
     while (true) {
         try {
-            const currentRequests = await Cache.incr(keyPrefix)
-
-            if (currentRequests === 1) {
-                await Cache.expire(keyPrefix, duration)
-            }
+            const { currentRequests, timeRemainingSecs } = await reserveRateLimitSlot(Cache)
 
             if (currentRequests > points) {
-                const timeRemainingSecs = await Cache.ttl(keyPrefix)
-                const retryAfter = (timeRemainingSecs > 0 ? timeRemainingSecs : 1) * 1000
-                
+                const retryAfter = (timeRemainingSecs > 0 ? timeRemainingSecs : duration) * 1000
+
                 logger.warn(`Local rate limit predictive pause: ${retryAfter / 1000} s`)
 
                 await sleep(retryAfter)
@@ -50,35 +46,35 @@ export async function messageProcessing(message) {
         ...message["message"]
     }
 
-    let data, error
+    let data
 
-    try {
+    for (let attempt = 1; attempt <= MAX_RATE_LIMIT_RETRIES; attempt++) {
         const result = await resend.emails.send(mailOptions)
 
-        data = result.data
-        error = result.error
-
-        if (error) {
-            if (parseInt(error.statusCode, 10) === 429) {
-                logger.warn(`API rate limit reached.`)
-                
-                if (Cache.isReady) {
-                    const { keyPrefix, points, duration } = rateLimit
-
-                    try {
-                        await Cache.setEx(keyPrefix, duration, (points + 1).toString())
-                    } catch (e) {
-                        logger.error("Failed to apply mailer penalty block")
-                        throw e
-                    }
-                }
-            }
-
-            throw new Error(error.message)
+        if (!result.error) {
+            data = result.data
+            break
         }
 
-    } catch(error) {
-        throw error        
+        const statusCode = parseInt(result.error.statusCode, 10)
+
+        if (statusCode !== 429 || attempt === MAX_RATE_LIMIT_RETRIES) {
+            throw new Error(result.error.message)
+        }
+
+        const waitSeconds = retryAfterSeconds(result.error, duration)
+
+        if (Cache.isReady) {
+            try {
+                await markRateLimitFull(Cache, waitSeconds)
+            } catch (e) {
+                logger.error("Failed to apply mailer penalty block")
+                throw e
+            }
+        }
+
+        logger.warn(`API rate limit reached. Retrying in ${waitSeconds} s`)
+        await sleep(waitSeconds * 1000)
     }
 
     await redisClientMAILER.XACKDEL(

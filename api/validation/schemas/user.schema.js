@@ -58,9 +58,18 @@ export const device = Joi.string()
         "any.required": "device is required"
     })
 
+const updatedAtSchema = Joi.date()
+    .iso()
+    .required()
+    .messages({
+        "date.format": "updated_at must be in a proper iso format",
+        "any.required": "updated_at is required"
+    })
+
 export const registerSchema = Joi.object({
     email: emailSchema,
-    password: passwordSchema 
+    password: passwordSchema,
+    updated_at: updatedAtSchema
 })
 
 export const loginSchema = Joi.object({
@@ -86,9 +95,11 @@ export const verifyUserUUIDSchema = Joi.object({
 })
 
 export const verifyUserCodeSchema = Joi.object({
+    email: emailSchema,
+    password: passwordSchema,
     code: code,
     device: device
-}).and("code", "device")
+})
 
 export const userHiddenEmailVerifySchema = Joi.object({
     email: emailSchema

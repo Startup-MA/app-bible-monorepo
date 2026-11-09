@@ -1,7 +1,6 @@
 import { StatusCodes } from "http-status-codes"
 import customerService from "../service/customer.js"
 import { logger } from "../utils/logger.js"
-import { clearCacheFields } from "../utils/clearCacheFields.js"
 
 async function handler(req, res, next) {
     logger.info("App Store notification hit")
@@ -14,16 +13,7 @@ async function handler(req, res, next) {
         })
     }
 
-    const result = await customerService.applyAppleNotification(req.body.signedPayload)
-
-    if (result && result.id_user) {
-        clearCacheFields([
-            `subscription:${result.id_user}:/api/customer/getLastYearTransactions`,
-            `subscription:${result.id_user}:/api/customer/getCurrentPaymentMethod`,
-            `subscription:${result.id_user}:/api/customer/getSubscription`,
-            `dashboard:${result.id_user}:/api/authMe`
-        ])
-    }
+    await customerService.applyAppleNotification(req.body.signedPayload)
 
     return res.status(StatusCodes.OK).json({
         status: "success"

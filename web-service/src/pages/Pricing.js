@@ -213,20 +213,18 @@ function Pricing() {
         })
     }
 
-    const upgradePlan = async (event = "") => {
+    const upgradePlan = async () => {
         window.scroll(0, 0)
         setIsLoaded(false)
-        const index = event ? +event.target.value : selectedPlanForUpgrade
 
         axios.patch(`${process.env.REACT_APP_BACKEND_URL}/api/customer/upgradePlan`, 
             {
                 proration_billing_mode: "prorated_immediately",
-                items: [monthlyChecked ? {
+                items: [{
                     quantity: 1,
-                    price_id: monthItems[index].priceId
-                } : {
-                    quantity: 1,
-                    price_id: yearItems[index].priceId
+                    price_id: monthlyChecked ?
+                        process.env.REACT_APP_MONTHLY_PRICE_ID :
+                        process.env.REACT_APP_YEARLY_PRICE_ID
                 }],
                 on_payment_failure: "prevent_change"
             },
@@ -320,6 +318,8 @@ function Pricing() {
             items: itemsList,
         }
 
+        if (!paddle) return
+
         paddle
         .PricePreview(request)
         .then(result => {
@@ -347,6 +347,8 @@ function Pricing() {
         ) {
             return
         }
+
+        if (!paddle) return
 
         const index = +event.target.value
         
@@ -598,28 +600,28 @@ function Pricing() {
                             </div>
                             {isUserLoggedIn ? (
                                 isNoSubscription || subscriptionStatus === "canceled"  ? (
-                                    <button  className="plan-buy" style={isSubscriptionLoadingError ? {visibility: "hidden"} : {}}  onClick={openCheckout} value="0">
+                                    <button  className="plan-buy" style={isSubscriptionLoadingError || !premiumPriceLabel ? {visibility: "hidden"} : {}}  onClick={openCheckout} value="0">
                                         {!userData.is_free_trial_used && !monthlyChecked ? "7-day free trial" : "Buy now"}
                                     </button>
                                 ) : (
                                     subscriptionData.items[0].product.name === "Premium" ? (
                                         subscriptionData.billing_cycle.interval === "month" ? (
                                             monthlyChecked ? (
-                                                <button  className="plan-buy">
+                                                <button  className="plan-buy" style={!premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                     Current
                                                 </button>
                                             ) : (
-                                                <button  className="plan-buy" onClick={askPopUp} value="0" style={isScheduledChange || subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" ? {visibility: "hidden"} : {}}>
+                                                <button  className="plan-buy" onClick={askPopUp} value="0" style={isScheduledChange || subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || !premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                     Upgrade
                                                 </button>
                                             )
                                         ) : (
                                             monthlyChecked ? (
-                                                <button  className="plan-buy" onClick={askPopUp} value="0" style={isScheduledChange || subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" ? {visibility: "hidden"} : {}}>
+                                                <button  className="plan-buy" onClick={askPopUp} value="0" style={isScheduledChange || subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || !premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                     Downgrade
                                                 </button>
                                             ) : (
-                                                <button  className="plan-buy">
+                                                <button  className="plan-buy" style={!premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                     Current
                                                 </button>
                                             )
@@ -627,16 +629,16 @@ function Pricing() {
                                         )
                                     ) : (
                                         subscriptionData.billing_cycle.interval === "month" ? (
-                                            <button  className="plan-buy" onClick={askPopUp} value="0" style={subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || isScheduledChange ? {visibility: "hidden"} : {}}>
+                                            <button  className="plan-buy" onClick={askPopUp} value="0" style={subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || isScheduledChange || !premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                 Upgrade
                                             </button>
                                         ) : (
                                             monthlyChecked ? (
-                                                <button  className="plan-buy" onClick={askPopUp} value="0" style={subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || isScheduledChange ? {visibility: "hidden"} : {}}>
+                                                <button  className="plan-buy" onClick={askPopUp} value="0" style={subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || isScheduledChange || !premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                     Downgrade
                                                 </button>
                                             ) : (
-                                                <button  className="plan-buy" onClick={askPopUp} value="0" style={subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || isScheduledChange ? {visibility: "hidden"} : {}}>
+                                                <button  className="plan-buy" onClick={askPopUp} value="0" style={subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || isScheduledChange || !premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                     Upgrade
                                                 </button>
                                             )
@@ -644,7 +646,7 @@ function Pricing() {
                                     )
                                 )
                             ) : (
-                                <button onClick={handleSignUp} className="plan-buy">
+                                <button onClick={handleSignUp} className="plan-buy" style={!premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                     Sign up
                                 </button>
                             )}

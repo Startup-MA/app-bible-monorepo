@@ -30,7 +30,7 @@ spec:
               name: api-secrets
         env:
           - name: PGHOST
-            value: bible-pg-pooler-rw
+            value: bible-pg-cluster-rw
           - name: PGPORT
             value: "5432"
           - name: PGDATABASE

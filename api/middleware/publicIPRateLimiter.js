@@ -175,21 +175,6 @@ export const publicPaddleWebhooksRateLimiter = rateLimit({
 
 // liveness
 
-export const publicHealthRateLimiter = rateLimit({
-    windowMs: 60 * 1000,
-    limit: 200,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: {
-        status: "error",
-        message: "Too many requests"
-    },
-    store: new RedisStore({
-        sendCommand: (...args) => Cache.sendCommand(args),
-        prefix: "rl:health:"
-    })
-})
-
 export const publicReadyRateLimiter = rateLimit({
     windowMs: 60 * 1000,
     limit: 200,

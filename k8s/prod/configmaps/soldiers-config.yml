@@ -9,6 +9,7 @@ data:
   # Redis
   REDIS_TASKSQUEUE_URL: redis://task-broker.app-bible-backend.svc.cluster.local:6379
   REDIS_MAILER_URL: redis://redis-emails.app-bible-backend.svc.cluster.local:6379
+  REDIS_CACHE_URL: redis://redis-cache.app-bible-backend.svc.cluster.local:6379
   TASKS_STREAM_NAME: queue:tasks
   MAILER_STREAM_NAME: queue:emails
   DEAD_MESSAGES_QUEUE_NAME: queue:dead-tasks

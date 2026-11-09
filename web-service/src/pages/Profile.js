@@ -238,7 +238,7 @@ function Profile() {
     const handleLogout = () => {
         setIsLoaded(false)
 
-        axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/auth/logout`, {
+        axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/auth/logout`, {}, {
                 withCredentials: true
             }
         ).then(data => {

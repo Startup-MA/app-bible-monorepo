@@ -3,6 +3,8 @@ import authController from "../controllers/auth.js"
 import validate from "../middleware/validation.js"
 import authenticate from "../middleware/authenticate.js"
 import { registerSchema, loginSchema, resetCodeSchema, verifyUserUUIDSchema, verifyUserCodeSchema, userHiddenEmailVerifySchema, userHiddenEmailVerifyCodeSchema } from "../validation/schemas/user.schema.js"
+import { appleAuthSchema } from "../validation/schemas/appleAuth.schema.js"
+import { googleAuthSchema } from "../validation/schemas/googleAuth.schema.js"
 import { 
     publicRegisterRateLimiter,
     publicLoginRateLimiter,
@@ -21,6 +23,7 @@ import {
     userHiddenEmailVerifyRateLimiter,
     userHiddenEmailCodeVerifyRateLimiter,
     userHiddenEmailCodeResetRateLimiter,
+    userVerifyCodeRateLimiter,
     userResetCodeRateLimiter,
     userLogoutRateLimiter
 } from "../middleware/userSpecificRateLimiter.js"
@@ -43,11 +46,13 @@ authRouter.post("/login",
 
 authRouter.get("/google",
     publicGoogleAuthRateLimiter,
+    validate(googleAuthSchema, "query"),
     authController.googleAuth
 )
 
 authRouter.post("/apple",
     publicAppleAuthRateLimiter,
+    validate(appleAuthSchema, "body"),
     authController.appleAuth
 )
 
@@ -83,6 +88,7 @@ authRouter.post("/hiddenEmailCodeReset/:uuid",
 authRouter.post("/verifyCode",
     publicVerifyCodeRateLimiter,
     validate(verifyUserCodeSchema, "body"),
+    userVerifyCodeRateLimiter,
     authController.verifyCode
 )
 
@@ -93,6 +99,6 @@ authRouter.post("/resetCode",
     authController.resetCode
 )
 
-authRouter.get("/logout", publicLogoutRateLimiter, authenticate.session, userLogoutRateLimiter, authController.logout)
+authRouter.post("/logout", publicLogoutRateLimiter, authenticate.session, userLogoutRateLimiter, authController.logout)
 
 export default authRouter

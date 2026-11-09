@@ -1,0 +1,86 @@
+paths:
+  /api/profile:
+    get:
+      tags:
+        - Dashboard (Requires authentication)
+      summary: Sends the signed-in user's profile (Requires authentication - "Cookie" headers field to be filled with active session).
+      responses:
+        200:
+          description: Profile was found and sent. data is an array with one profile object. Personal fields are null until the user saves them.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Profile data
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id_user:
+                          type: integer
+                          example: 1
+                        name:
+                          type: string
+                          nullable: true
+                          example: Jane
+                        surname:
+                          type: string
+                          nullable: true
+                          example: Doe
+                        age:
+                          type: integer
+                          nullable: true
+                          example: 30
+                        sex:
+                          type: string
+                          nullable: true
+                          enum:
+                          - M
+                          - F
+                          - null
+                          example: F
+                        country:
+                          type: string
+                          nullable: true
+                          example: Poland
+                        personal_info:
+                          type: boolean
+                          nullable: true
+                          description: True after the user saves or skips personal info. Null when no personal info row exists yet.
+                          example: true
+                        is_admin:
+                          type: boolean
+                          example: false
+        401:
+          description: Authentication error (Session has expired or there is no such session).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Access forbidden
+        500:
+          description: If internal server error occurs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Internal Server Error

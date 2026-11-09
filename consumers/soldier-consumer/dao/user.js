@@ -16,33 +16,53 @@ async function updateEmail(email, id_user) {
     )
 }
 
-async function setGoogleSub(google_sub, id_user) {
+async function setGoogleSub(google_sub, id_user, updated_at) {
     await pg.query(
         `
             INSERT INTO 
-            users_google_auth_info(google_sub, id_user)
-            VALUES ($1, $2)
+            users_google_auth_info(google_sub, id_user, updated_at)
+            VALUES ($1, $2, CASE WHEN $3::timestamptz > NOW() THEN NOW() ELSE $3::timestamptz END)
+            ON CONFLICT (id_user)
+            DO UPDATE SET
+            google_sub = EXCLUDED.google_sub,
+            updated_at = CASE
+                WHEN $3::timestamptz > NOW() THEN NOW()
+                ELSE $3::timestamptz
+            END
+            WHERE users_google_auth_info.updated_at < $3::timestamptz
         `,
         [
             google_sub,
-            id_user
+            id_user,
+            updated_at
         ]
     )
 }
 
-async function setAppleSub(apple_sub, refresh_token, id_user, platform, delete_ver_code=false, email=null) {
+async function setAppleSub(apple_sub, refresh_token, id_user, platform, delete_ver_code=false, email=null, updated_at) {
     await pg.queryTransaction(async (client) => {
         await client.query(
             `
                 INSERT INTO 
-                users_apple_auth_info(apple_sub, refresh_token, login_platform, id_user)
-                VALUES ($1, $2, $3)
+                users_apple_auth_info(apple_sub, refresh_token, login_platform, id_user, updated_at)
+                VALUES ($1, $2, $3, $4, CASE WHEN $5::timestamptz > NOW() THEN NOW() ELSE $5::timestamptz END)
+                ON CONFLICT (id_user)
+                DO UPDATE SET
+                apple_sub = EXCLUDED.apple_sub,
+                refresh_token = EXCLUDED.refresh_token,
+                login_platform = EXCLUDED.login_platform,
+                updated_at = CASE
+                    WHEN $5::timestamptz > NOW() THEN NOW()
+                    ELSE $5::timestamptz
+                END
+                WHERE users_apple_auth_info.updated_at < $5::timestamptz
             `,
             [
                 apple_sub,
                 refresh_token,
                 platform,
-                id_user
+                id_user,
+                updated_at
             ]
         )
 
@@ -185,20 +205,29 @@ async function createOrUpdateUserVersePrayer(id_user, userLanguage, generatedCon
     })
 }
 
-async function registerNewUser(email, password, auth_provider, entity_uuid) {
+async function registerNewUser(email, password, auth_provider, entity_uuid, updated_at) {
     const result = await pg.queryTransaction(async (client) => {
         const id = await client.query(
             `
                 INSERT INTO
-                users(email, password, auth_provider, entity_uuid)
-                VALUES($1, $2, $3, $4)
+                users(email, password, auth_provider, entity_uuid, updated_at)
+                VALUES($1, $2, $3, $4, CASE WHEN $5::timestamptz > NOW() THEN NOW() ELSE $5::timestamptz END)
+                ON CONFLICT (email)
+                DO UPDATE SET
+                email = EXCLUDED.email,
+                updated_at = CASE
+                    WHEN $5::timestamptz > NOW() THEN NOW()
+                    WHEN users.updated_at < $5::timestamptz THEN $5::timestamptz
+                    ELSE users.updated_at
+                END
                 RETURNING id_user
             `,
             [
                 email,
                 password,
                 auth_provider,
-                entity_uuid
+                entity_uuid,
+                updated_at
             ]
         )
 
@@ -207,6 +236,9 @@ async function registerNewUser(email, password, auth_provider, entity_uuid) {
                 INSERT INTO
                 verification_codes(code, id_user)
                 VALUES($1, $2)
+                ON CONFLICT (id_user)
+                DO UPDATE SET
+                code = EXCLUDED.code
                 RETURNING code
             `,
             [
@@ -225,54 +257,21 @@ async function registerNewUser(email, password, auth_provider, entity_uuid) {
 }
 
 async function sendNewVerificationCode(id_user) {
-    const result = await pg.queryTransaction(async (client) => {
-        let code = ""
-
-        const user_code = await client.query(
-            `
-                SELECT 
-                id_user
-                FROM verification_codes
-                WHERE id_user = $1
-            `,
-            [
-                id_user
-            ]
-        )
-
-        if (user_code["rows"].length) {
-            code = await client.query(
-                `
-                    UPDATE
-                    verification_codes
-                    SET code = $1
-                    WHERE id_user = $2
-                    RETURNING code
-                `,
-                [   
-                    randomInt(100000, 999999),
-                    id_user
-                ]
-            )
-
-            return code
-        }
-        
-        code = await client.query(
-            `    
-                INSERT INTO
-                verification_codes(code, id_user)
-                VALUES($1, $2)
-                RETURNING code
-            `,
-            [
-                randomInt(100000, 999999),
-                id_user
-            ]
-        )
-
-        return code
-    })
+    const result = await pg.query(
+        `    
+            INSERT INTO
+            verification_codes(code, id_user)
+            VALUES($1, $2)
+            ON CONFLICT (id_user)
+            DO UPDATE SET
+            code = EXCLUDED.code
+            RETURNING code
+        `,
+        [
+            randomInt(100000, 999999),
+            id_user
+        ]
+    )
 
     return result["rows"]
 }
@@ -316,6 +315,9 @@ async function sendHiddenEmailVerificationCode(email) {
                 INSERT INTO
                 hidden_email_verification_codes(code, email)
                 VALUES($1, $2)
+                ON CONFLICT (email)
+                DO UPDATE SET
+                code = EXCLUDED.code
                 RETURNING code
             `,
             [

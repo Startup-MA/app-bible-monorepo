@@ -44,7 +44,7 @@ export const up = (pgm) => {
             name VARCHAR(100),
             surname VARCHAR(100),
             sex VARCHAR(1),
-            country VARCHAR(20),
+            country VARCHAR(100),
             age INT,
             personal_info BOOLEAN NOT NULL DEFAULT FALSE,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -117,7 +117,7 @@ export const up = (pgm) => {
             id_daily_verse INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
             book VARCHAR(20) NOT NULL,
             chapter INT NOT NULL,
-            verse INT NOT NULL,
+            verse VARCHAR(7) NOT NULL,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             id_user INT UNIQUE REFERENCES users(id_user) ON DELETE CASCADE
@@ -311,8 +311,6 @@ export const down = (pgm) => {
         DROP FUNCTION IF EXISTS update_timestamp_column();
         DROP FUNCTION IF EXISTS refresh_timestamps();
 
-        DROP TABLE users_prayers;
-        DROP TABLE users_verses;
         DROP TABLE users_topics;
         DROP TABLE personal_infos;
         DROP TABLE customers;

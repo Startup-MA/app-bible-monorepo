@@ -14,6 +14,16 @@ async function addNewCustomer(data, id_user) {
                     id_user,
                     is_free_trial_used
                 ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                ON CONFLICT (id_user) DO UPDATE SET
+                    subscription_id = EXCLUDED.subscription_id,
+                    customer_id = EXCLUDED.customer_id,
+                    subscription_tier = EXCLUDED.subscription_tier,
+                    subscription_status = EXCLUDED.subscription_status,
+                    interval = EXCLUDED.interval,
+                    occurred_at = EXCLUDED.occurred_at,
+                    is_free_trial_used = TRUE
+                WHERE customers.occurred_at IS NULL
+                OR customers.occurred_at < EXCLUDED.occurred_at
             `,
             [
                 data.data.id,
@@ -38,6 +48,15 @@ async function addNewCustomer(data, id_user) {
                     occurred_at,
                     id_user
                 ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+                ON CONFLICT (id_user) DO UPDATE SET
+                    subscription_id = EXCLUDED.subscription_id,
+                    customer_id = EXCLUDED.customer_id,
+                    subscription_tier = EXCLUDED.subscription_tier,
+                    subscription_status = EXCLUDED.subscription_status,
+                    interval = EXCLUDED.interval,
+                    occurred_at = EXCLUDED.occurred_at
+                WHERE customers.occurred_at IS NULL
+                OR customers.occurred_at < EXCLUDED.occurred_at
             `,
             [
                 data.data.id,

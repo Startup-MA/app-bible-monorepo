@@ -168,7 +168,7 @@ function Version() {
                     },
                     ios: {
                         mrv: imrv.trim(),
-                        mxav: amxav.trim()
+                        mxav: imxav.trim()
                     }
                 })
                 setAmrv(amrv.trim())

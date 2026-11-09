@@ -9,18 +9,18 @@ import { clearCacheFields } from "../utils/clearCacheFields.js"
 import { redirectToAndroidApple } from "../utils/redirectToAndroidApple.js"
 import { rememberAppleEmail } from "../utils/rememberAppleEmail.js"
 import { browserAppleReturnPath } from "../utils/browserAppleReturnPath.js"
-import { readGoogleAuthState } from "../utils/readGoogleAuthState.js"
 
 const { Cache } = redisClient
 
 async function registration(req, res, next) {
-    const { email, password } = req.body 
+    const { email, password, updated_at } = req.body 
 
     logger.info(`Registering new user`)
 
     const result = await authService.register(
         email,
-        await encryptor.encrypt(password)
+        await encryptor.encrypt(password),
+        updated_at.toISOString()
     )
 
     return res.status(StatusCodes.OK).json({
@@ -46,8 +46,8 @@ async function login(req, res, next) {
 }
 
 async function googleAuth(req, res, next) {
-    const { code, error } = req.query
-    const { device, returnTo } = readGoogleAuthState(req.query.state)
+    const { code, error, state } = req.query
+    const { device, returnTo, updated_at } = state
 
     logger.info(`Logging a user using Google Auth Service from device: ${device}`)
 
@@ -66,7 +66,11 @@ async function googleAuth(req, res, next) {
 
     const extractedData = authService.extractUserInfoFromGoogleToken(userTokens.data.id_token)
 
-    const userData = await authService.verifyUserByGoogleSubOrEmail(extractedData.data.sub, extractedData.data.email)
+    const userData = await authService.verifyUserByGoogleSubOrEmail(
+        extractedData.data.sub,
+        extractedData.data.email,
+        updated_at.toISOString()
+    )
 
     const trackerKey = `active_session:user_${userData.data[0]["id_user"]}`
     
@@ -164,27 +168,7 @@ async function googleAuth(req, res, next) {
 }
 
 async function appleAuth(req, res, next) {
-    const { code, id_token, error } = req.body
-    let state = req.body.state
-
-    if (typeof state === "string") {
-        try {
-            state = JSON.parse(state)
-        } catch (err) {
-            return res.status(StatusCodes.BAD_REQUEST).json({
-                status: "error",
-                message: "State is invalid JSON"
-            })
-        }
-    }
-
-    if (!state || typeof state !== "object" || Array.isArray(state)) {
-        return res.status(StatusCodes.BAD_REQUEST).json({
-            status: "error",
-            message: "State is invalid JSON"
-        })
-    }
-
+    const { code, id_token, error, state } = req.body
     const { device, platform, returnTo } = state
 
     logger.info(`Logging a user using Apple Auth Service from device: ${device} platform: ${platform}`)
@@ -204,8 +188,10 @@ async function appleAuth(req, res, next) {
         id_token,
         platform === "web" ? process.env.APPLE_SERVICE_ID : process.env.APPLE_APP_ID
     )
+
+    const clientUpdatedAt = state.updated_at.toISOString()
     
-    const userData = await authService.verifyUserByAppleSubOrEmail(decodedToken, code, platform)
+    const userData = await authService.verifyUserByAppleSubOrEmail(decodedToken, code, platform, clientUpdatedAt)
     
     if (userData === "Apple email is unavailable") {
         return device === "browser" ? 
@@ -223,7 +209,8 @@ async function appleAuth(req, res, next) {
             appleCode: code,
             decodedToken: decodedToken,
             device: device,
-            platform: platform
+            platform: platform,
+            updated_at: clientUpdatedAt
         }
 
         await Cache.setEx(`pending_signup:${pendingId}`, 900, JSON.stringify(pendingUserData)).catch(err => {
@@ -512,11 +499,11 @@ async function hiddenEmailCodeVerify(req, res, next) {
     
     const pendingUserData = JSON.parse(rawData)
 
-    const { appleCode, decodedToken, device, platform } = pendingUserData
+    const { appleCode, decodedToken, device, platform, updated_at } = pendingUserData
 
     logger.info(`Verifying user code for hidden email in Apple Auth Service from device: ${device} platform: ${platform}`)
 
-    const userData = await authService.verifyUserByEmailAndCode(email, code, decodedToken, appleCode, platform)
+    const userData = await authService.verifyUserByEmailAndCode(email, code, decodedToken, appleCode, platform, updated_at)
     
     await Cache.del(`pending_signup:${uuid}`).catch(err => {
         logger.error(`[Redis Cache] Error deleting pending user signup data`)
@@ -672,11 +659,11 @@ async function resetCode(req, res, next) {
 }
 
 async function verifyCode(req, res, next) {
-    const { device, code } = req.body
+    const { device, code, email, password } = req.body
 
-    logger.info(`Verifying a user code: ${code} for device: ${device}`)
+    logger.info(`Verifying a user code for device: ${device}`)
 
-    const result = await authService.verifyUserByCode(code)
+    const result = await authService.verifyUserByCode(email, password, code)
     
     const trackerKey = `active_session:user_${result.data[0]["id_user"]}`
     

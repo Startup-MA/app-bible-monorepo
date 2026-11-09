@@ -111,7 +111,8 @@ function SignUp({isOpen, setIsSignUp, setIsLogin, onClose}) {
             setIsLoaded(false)
             axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/auth/registration`, {
                 email: email,
-                password: password
+                password: password,
+                updated_at: new Date().toISOString()
             })
             .then(data => {
                 setIsLoaded(true)

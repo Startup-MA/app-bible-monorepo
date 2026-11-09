@@ -83,11 +83,13 @@ async function syncHighlights(highlights, id_user) {
                     AS temp(new_highlight, uuid, updated_at)
                     WHERE h.entity_uuid = temp.uuid
                     AND h.updated_at < temp.updated_at
+                    AND h.id_user = $4
                 `,
                 [
                     updated.new_highlights,
                     updated.uuids,
-                    updated.updated_ats
+                    updated.updated_ats,
+                    id_user
                 ]
             )
         }
@@ -97,9 +99,11 @@ async function syncHighlights(highlights, id_user) {
                 `
                     DELETE FROM highlights
                     WHERE entity_uuid = ANY($1::uuid[])
+                    AND id_user = $2
                 `,
                 [
-                    highlights["deleted"]
+                    highlights["deleted"],
+                    id_user
                 ]
             )
         }
