@@ -29,7 +29,7 @@ async function sendHiddenEmailVerificationCode(message) {
             to: process.env.NODE_ENV === "development" ? 
                 message["message"]["email"].split(/\+test\d+/).join("") : 
                 message["message"]["email"],
-            subject: "The Bible Authenticatione",
+            subject: "The Bible Authentication",
             html: getVerificationCodeEmail(newCode[0].code, 30, process.env.FRONT_URL)
         }
     ).catch(err => {
