@@ -3,6 +3,8 @@ import { StatusCodes } from "http-status-codes"
 import { logger } from "../utils/logger.js"
 
 async function health(req, res, next) {
+    logger.info(`Verifying /health`)
+
     return res.status(StatusCodes.OK).json({
         status: "success",
         message: "OK"
