@@ -18,32 +18,34 @@ data:
 
 ---
 apiVersion: v1
-kind: PersistentVolumeClaim
+kind: Service
 metadata:
-  name: task-broker-pvc
+  name: task-broker
   namespace: app-bible-backend
 spec:
-  # Use the same DigitalOcean Block Storage class as your Postgres database
-  storageClassName: do-block-storage
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 2Gi
+  type: ClusterIP
+  selector:
+    app: task-broker
+  ports:
+    - protocol: TCP
+      port: 6379
+      targetPort: 6379
 
 ---
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: task-broker
   namespace: app-bible-backend
   labels:
     app: task-broker
 spec:
+  serviceName: task-broker
   replicas: 1
-  # Crucial for PVCs: Ensure the old pod releases the disk before the new one boots
-  strategy:
-    type: Recreate
+  podManagementPolicy: OrderedReady
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
   selector:
     matchLabels:
       app: task-broker
@@ -89,24 +91,16 @@ spec:
           mountPath: /etc/redis
           
       volumes:
-      - name: redis-data
-        persistentVolumeClaim:
-          claimName: task-broker-pvc
       - name: redis-config
         configMap:
           name: task-broker-config
-
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: task-broker
-  namespace: app-bible-backend
-spec:
-  type: ClusterIP
-  selector:
-    app: task-broker
-  ports:
-    - protocol: TCP
-      port: 6379
-      targetPort: 6379
+  volumeClaimTemplates:
+  - metadata:
+      name: redis-data
+    spec:
+      storageClassName: do-block-storage
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 2Gi

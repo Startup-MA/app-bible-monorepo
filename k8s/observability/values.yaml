@@ -89,6 +89,8 @@ prometheus:
     enabled: false
   server:
     retention: 2d
+    statefulSet:
+      enabled: true
     extraArgs:
       storage.tsdb.min-block-duration: 2h
       storage.tsdb.max-block-duration: 2h
