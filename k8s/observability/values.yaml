@@ -1,0 +1,140 @@
+loki:
+  image:
+    tag: 2.9.3
+  persistence:
+    enabled: true
+    storageClassName: do-block-storage
+    size: 10Gi
+  extraArgs:
+    config.expand-env: "true"
+  env:
+    - name: AWS_ACCESS_KEY_ID
+      valueFrom:
+        secretKeyRef:
+          name: spaces-observability
+          key: ACCESS_KEY_ID
+    - name: AWS_SECRET_ACCESS_KEY
+      valueFrom:
+        secretKeyRef:
+          name: spaces-observability
+          key: ACCESS_SECRET_KEY
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  config:
+    limits_config:
+      retention_period: 336h
+    schema_config:
+      configs:
+        - from: 2024-01-01
+          store: boltdb-shipper
+          object_store: s3
+          schema: v11
+          index:
+            prefix: index_
+            period: 24h
+    storage_config:
+      aws:
+        s3forcepathstyle: true
+        insecure: false
+        access_key_id: ${AWS_ACCESS_KEY_ID}
+        secret_access_key: ${AWS_SECRET_ACCESS_KEY}
+      boltdb_shipper:
+        active_index_directory: /data/loki/boltdb-shipper-active
+        cache_location: /data/loki/boltdb-shipper-cache
+        cache_ttl: 24h
+        shared_store: s3
+    compactor:
+      working_directory: /data/loki/boltdb-shipper-compactor
+      shared_store: s3
+      retention_enabled: true
+      retention_delete_delay: 2h
+      compaction_interval: 10m
+
+promtail:
+  enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 100m
+      memory: 256Mi
+
+grafana:
+  enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 100m
+      memory: 256Mi
+  additionalDataSources:
+    - name: Metrics archive
+      type: prometheus
+      access: proxy
+      url: http://thanos-query.observability.svc.cluster.local:9090
+      isDefault: false
+
+prometheus:
+  enabled: true
+  alertmanager:
+    enabled: false
+  pushgateway:
+    enabled: false
+  server:
+    retention: 2d
+    extraArgs:
+      storage.tsdb.min-block-duration: 2h
+      storage.tsdb.max-block-duration: 2h
+    podLabels:
+      bible/thanos-sidecar: "true"
+    persistentVolume:
+      enabled: true
+      size: 8Gi
+      storageClass: do-block-storage
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+    extraSecretMounts:
+      - name: thanos-objstore
+        mountPath: /etc/thanos
+        secretName: thanos-objstore
+        readOnly: true
+    sidecarContainers:
+      thanos-sidecar:
+        image: quay.io/thanos/thanos:v0.37.2
+        args:
+          - sidecar
+          - --tsdb.path=/data
+          - --prometheus.url=http://127.0.0.1:9090
+          - --objstore.config-file=/etc/thanos/objstore.yml
+          - --grpc-address=0.0.0.0:10901
+          - --http-address=0.0.0.0:10902
+        ports:
+          - name: grpc
+            containerPort: 10901
+          - name: http
+            containerPort: 10902
+        volumeMounts:
+          - name: storage-volume
+            mountPath: /data
+          - name: thanos-objstore
+            mountPath: /etc/thanos
+            readOnly: true
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi

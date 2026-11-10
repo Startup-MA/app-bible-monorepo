@@ -18,9 +18,15 @@ paths:
                 password:
                   type: string
                   example: SoMe1ntense@ssword
+                updated_at:
+                  type: string
+                  format: date-time
+                  example: "2026-11-09T12:00:00.000Z"
+                  description: Time of this registration on the client, in ISO format. The server stores this value and does not replace it with its own clock. A time in the future is stored as the current time.
               required:
                 - email
                 - password
+                - updated_at
       responses:
         200:
           description: New user successfully registered and verification code is sent.

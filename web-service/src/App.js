@@ -56,7 +56,7 @@ function App() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -83,7 +83,7 @@ function App() {
 
     return (
         <>
-            <PersonalInfo isOpen={isPersonalInfo} onClose={() => setIsPersonalInfo(false)} />
+            <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
             <Login isOpen={isLogin} setIsLogin={setIsLogin} setIsSignUp={setIsSignUp} setIsReset={setIsReset} onClose={() => setIsLogin(false)}/>

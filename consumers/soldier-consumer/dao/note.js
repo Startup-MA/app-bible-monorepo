@@ -93,11 +93,13 @@ async function syncNotes(notes, id_user) {
                     AS temp(new_content, uuid, updated_at)
                     WHERE n.entity_uuid = temp.uuid
                     AND n.updated_at < temp.updated_at
+                    AND n.id_user = $4
                 `,
                 [
                     updated.new_contents,
                     updated.uuids,
-                    updated.updated_ats
+                    updated.updated_ats,
+                    id_user
                 ]
             )
         }
@@ -107,9 +109,11 @@ async function syncNotes(notes, id_user) {
                 `
                     DELETE FROM notes
                     WHERE entity_uuid = ANY($1::uuid[])
+                    AND id_user = $2
                 `,
                 [
-                    notes["deleted"]
+                    notes["deleted"],
+                    id_user
                 ]
             )
         }

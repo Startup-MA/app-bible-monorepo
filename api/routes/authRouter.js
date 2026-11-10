@@ -2,38 +2,103 @@ import express from "express"
 import authController from "../controllers/auth.js"
 import validate from "../middleware/validation.js"
 import authenticate from "../middleware/authenticate.js"
-import { registerSchema, loginSchema, resetCodeSchema, verifyUserUUIDSchema, verifyUserCodeSchema } from "../validation/schemas/user.schema.js"
-import { loginRateLimiter, resetCodeRateLimiter } from "../middleware/rateLimiter.js"
+import { registerSchema, loginSchema, resetCodeSchema, verifyUserUUIDSchema, verifyUserCodeSchema, userHiddenEmailVerifySchema, userHiddenEmailVerifyCodeSchema } from "../validation/schemas/user.schema.js"
+import { appleAuthSchema } from "../validation/schemas/appleAuth.schema.js"
+import { googleAuthSchema } from "../validation/schemas/googleAuth.schema.js"
+import { 
+    publicRegisterRateLimiter,
+    publicLoginRateLimiter,
+    publicGoogleAuthRateLimiter,
+    publicAppleAuthRateLimiter,
+    publicHiddenEmailVerifyRateLimiter,
+    publicHiddenEmailCodeVerifyRateLimiter,
+    publicHiddenEmailCodeResetRateLimiter,
+    publicVerifyCodeRateLimiter,
+    publicResetCodeRateLimiter,
+    publicLogoutRateLimiter
+} from "../middleware/publicIPRateLimiter.js"
+import { 
+    userRegisterRateLimiter,
+    userLoginRateLimiter,
+    userHiddenEmailVerifyRateLimiter,
+    userHiddenEmailCodeVerifyRateLimiter,
+    userHiddenEmailCodeResetRateLimiter,
+    userVerifyCodeRateLimiter,
+    userResetCodeRateLimiter,
+    userLogoutRateLimiter
+} from "../middleware/userSpecificRateLimiter.js"
 
 const authRouter = express.Router()
 
 authRouter.post("/registration",
+    publicRegisterRateLimiter,
     validate(registerSchema, "body"),
+    userRegisterRateLimiter,
     authController.registration
 )
 
 authRouter.post("/login", 
-    loginRateLimiter,
+    publicLoginRateLimiter,
     validate(loginSchema, "body"),
+    userLoginRateLimiter,
     authController.login
 )
 
+authRouter.get("/google",
+    publicGoogleAuthRateLimiter,
+    validate(googleAuthSchema, "query"),
+    authController.googleAuth
+)
+
+authRouter.post("/apple",
+    publicAppleAuthRateLimiter,
+    validate(appleAuthSchema, "body"),
+    authController.appleAuth
+)
+
+authRouter.post("/apple/callback",
+    publicAppleAuthRateLimiter,
+    authController.appleCallback
+)
+
+authRouter.post("/hiddenEmailVerify/:uuid",
+    publicHiddenEmailVerifyRateLimiter,
+    validate(verifyUserUUIDSchema, "params"),
+    validate(userHiddenEmailVerifySchema, "body"),
+    userHiddenEmailVerifyRateLimiter,
+    authController.hiddenEmailVerify
+)
+
+authRouter.post("/hiddenEmailCodeVerify/:uuid",
+    publicHiddenEmailCodeVerifyRateLimiter,
+    validate(verifyUserUUIDSchema, "params"),
+    validate(userHiddenEmailVerifyCodeSchema, "body"),
+    userHiddenEmailCodeVerifyRateLimiter,
+    authController.hiddenEmailCodeVerify
+)
+
+authRouter.post("/hiddenEmailCodeReset/:uuid",
+    publicHiddenEmailCodeResetRateLimiter,
+    validate(verifyUserUUIDSchema, "params"),
+    validate(userHiddenEmailVerifySchema, "body"),
+    userHiddenEmailCodeResetRateLimiter,
+    authController.hiddenEmailCodeReset
+)
+
 authRouter.post("/verifyCode",
+    publicVerifyCodeRateLimiter,
     validate(verifyUserCodeSchema, "body"),
+    userVerifyCodeRateLimiter,
     authController.verifyCode
 )
 
 authRouter.post("/resetCode",
-    resetCodeRateLimiter,
+    publicResetCodeRateLimiter,
     validate(resetCodeSchema, "body"),
+    userResetCodeRateLimiter,
     authController.resetCode
 )
 
-// authRouter.get("/verifyEmail/:uuid",
-//     validate(verifyUserUUIDSchema, "params"),
-//     authController.verifyEmail
-// )
-
-authRouter.get("/logout", authenticate.session, authController.logout)
+authRouter.post("/logout", publicLogoutRateLimiter, authenticate.session, userLogoutRateLimiter, authController.logout)
 
 export default authRouter

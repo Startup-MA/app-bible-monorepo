@@ -5,14 +5,13 @@
   "license": "ISC",
   "author": "",
   "type": "module",
-  "main": "index.js",
+  "main": "app.js",
   "scripts": {
-    "start": "node index.js",
-    "dev": "nodemon index.js"
+    "start": "node app.js",
+    "dev": "nodemon app.js"
   },
   "dependencies": {
     "dotenv": "^17.2.3",
-    "nodemailer": "^7.0.13",
     "redis": "^5.10.0",
     "resend": "^6.9.3",
     "winston": "^3.19.0"

@@ -1,6 +1,6 @@
 paths:
   /api/auth/logout:
-    get:
+    post:
       tags:
         - Auth
       summary: Logouts the user and destroyes his session (Requires authentication - "Cookie" headers field to be filled with active session).

@@ -1,0 +1,50 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: api-migration-setup-job
+  namespace: app-bible-backend
+spec:
+  backoffLimit: 2 
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never 
+      containers:
+      - name: migrator
+        image: bibleapp/api:COMMIT_HASH_PLACEHOLDER
+        
+        command: ["/bin/sh", "-c", "npm run migrate:up && PGHOST=bible-pg-pooler npm run seed && npm run redis:setup"]
+        
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+
+        envFrom:
+          - configMapRef:
+              name: api-config
+          - secretRef:
+              name: api-secrets
+        env:
+          - name: PGHOST
+            value: bible-pg-cluster-rw
+          - name: PGPORT
+            value: "5432"
+          - name: PGDATABASE
+            valueFrom:
+              secretKeyRef:
+                name: bible-pg-cluster-app
+                key: dbname
+          - name: PGUSER
+            valueFrom:
+              secretKeyRef:
+                name: bible-pg-cluster-app
+                key: username
+          - name: PGPASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: bible-pg-cluster-app
+                key: password

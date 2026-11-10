@@ -9,6 +9,9 @@ import Profile from "./pages/Profile.js"
 import Billing from "./pages/Billing.js"
 import Tickets from "./pages/Tickets.js"
 import NotFound from "./pages/NotFound.js"
+import VerifyEmailPage from "./pages/VerifyEmailPage.js"
+import AppleEmailUnavailable from "./pages/AppleEmailUnavailable.js"
+import Versions from "./pages/Versions.js"
 
 import App from "./App"
 
@@ -19,17 +22,20 @@ const root = createRoot(rootElement)
 
 root.render(
     <StrictMode>
-        <BrowserRouter>
-            <Routes>
-                <Route path="*" element={<NotFound />} />
-                <Route path="/" element={<App />}/>
-                <Route path="/tickets" element={<Tickets />}/>
-                <Route path="/dashboard/profile" element={<Profile />}/>
-                <Route path="/dashboard/billing" element={<Billing />}/>
-                <Route path="/pricing" element={<Pricing/>}/>
-                <Route path="/contact" element={<Contact/>}/>
-                <Route path="/reset/:uuid" element={<ResetPage/>}/>
-            </Routes>                
-        </BrowserRouter>
+            <BrowserRouter>
+                <Routes>
+                    <Route path="*" element={<NotFound />} />
+                    <Route path="/" element={<App />}/>
+                    <Route path="/version" element={<Versions />}/>
+                    <Route path="/tickets" element={<Tickets />}/>
+                    <Route path="/dashboard/profile" element={<Profile />}/>
+                    <Route path="/dashboard/billing" element={<Billing />}/>
+                    <Route path="/pricing" element={<Pricing/>}/>
+                    <Route path="/contact" element={<Contact/>}/>
+                    <Route path="/verifyEmail/:uuid" element={<VerifyEmailPage/>}/>
+                    <Route path="/apple-email-unavailable" element={<AppleEmailUnavailable/>}/>
+                    <Route path="/reset/:uuid" element={<ResetPage/>}/>
+                </Routes>                
+            </BrowserRouter>
     </StrictMode>
 )

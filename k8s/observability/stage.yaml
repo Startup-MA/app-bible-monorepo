@@ -1,0 +1,14 @@
+prometheus:
+  server:
+    global:
+      external_labels:
+        cluster: bible-stage
+        replica: a
+
+loki:
+  config:
+    storage_config:
+      aws:
+        bucketnames: bible-app-logs-stage
+        endpoint: nyc3.digitaloceanspaces.com
+        region: nyc3

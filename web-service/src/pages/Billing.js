@@ -80,7 +80,7 @@ function Billing() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -113,7 +113,7 @@ function Billing() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -145,7 +145,7 @@ function Billing() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -175,7 +175,7 @@ function Billing() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -191,18 +191,13 @@ function Billing() {
     }
 
     const getSubscription = async (controller = {}) => {
-        const start = new Date().getTime()
         setIsLoaded(false)
 
         const res = axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/customer/getSubscription`, {
             withCredentials: true,
             signal: controller.signal
         }).then(data => {
-            console.log(`getSubscription finished in: ${new Date().getTime() - start}`)
-
             if (data.data.data) {
-                console.log(data)
-                console.log(data.data.data)
                 setSubscriptionData(data.data.data.data)
 
                 setSubscriptionStatus(data.data.data.data.status)
@@ -224,7 +219,7 @@ function Billing() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -242,14 +237,12 @@ function Billing() {
     }
 
     const getPaymentMethod = async (controller = {}) => {
-        const start = new Date().getTime()
         setIsLoaded(false)
 
         const res = axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/customer/getCurrentPaymentMethod`, {
             withCredentials: true,
             signal: controller.signal
         }).then(data => {
-            console.log(`getPaymentMethod finished in: ${new Date().getTime() - start}`)
             if (data.data.data) {
                 setPaymentMethod(data.data.data)
                 setIsNoPaymentMethod(false)
@@ -263,7 +256,7 @@ function Billing() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -281,14 +274,12 @@ function Billing() {
     }
 
     const getTransactionsList = async (controller = {}) => {
-        const start = new Date().getTime()
         setIsLoaded(false)
 
         const res = axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/customer/getLastYearTransactions`, {
             withCredentials: true,
             signal: controller.signal
         }).then(data => {
-            console.log(`getTransactionsList finished in: ${new Date().getTime() - start}`)
 
             if (data.data.data) {
                 setTransactionsList(data.data.data)
@@ -303,7 +294,7 @@ function Billing() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -321,7 +312,6 @@ function Billing() {
     }
 
     const updatePaymentMethod = () => {
-        const start = new Date().getTime()
         setIsLoaded(false)
 
         axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/customer/getUpdatePaymentMethodTransaction`,
@@ -329,10 +319,9 @@ function Billing() {
                 withCredentials: true
             }
         ).then(data => {
-            console.log(`updatePaymentMethod finished in: ${new Date().getTime() - start}`)
             setIsLoaded(true)
             
-            if (data.data.data) {
+            if (data.data.data && paddle) {
 
                 paddle.Checkout.open({
                     transactionId: data.data.data.data.id,
@@ -346,7 +335,7 @@ function Billing() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -381,11 +370,11 @@ function Billing() {
 
     return (
         <>    
-            <PersonalInfo isOpen={isPersonalInfo} onClose={() => setIsPersonalInfo(false)} />
+            <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
             <Login isOpen={isLogin} setIsLogin={setIsLogin} setIsSignUp={setIsSignUp} setIsReset={setIsReset} onClose={() => setIsLogin(false)}/>
-            <PopUp isOpen={isPopUp} onClose={() => setIsPopUp(false)} actionHandler={handlePopUpAction} title={"Cancellation"} content={"Your subscription will be scheduled to cancel at the end of the billing period. Are you sure?"}/>
+            <PopUp isOpen={isPopUp} onClose={() => setIsPopUp(false)} actionHandler={handlePopUpAction} title={"Cancellation"} content={"Your subscription will be scheduled to cancel at the end of the billing period. \n\n Are you sure you want to proceed?"}/>
             <Header isAdmin={isAdmin} isUserLoggedIn={isUserLoggedIn} hideElement={"signin"} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin}/>
             {isError ? (
                 <Error message={error} cancelMessage={setIsError}/>
@@ -412,6 +401,32 @@ function Billing() {
                             </div>
                             {isNoSubscription ? (
                                 <NoProducts />
+                            ) : (subscriptionData.billing_provider === "google" || subscriptionData.billing_provider === "apple") ? (
+                                <div className="billing-section billing-plan">
+                                    <div className="plan-info">
+                                        <div>
+                                            <h1>{subscriptionData.items[0].product.name}</h1>
+                                            <div>
+                                                <p>{subscriptionData.billing_cycle.interval === "year" ? "Yearly" : "Monthly"}</p>
+                                                <p>{subscriptionData.billing_provider === "apple" ? "App Store" : "Google Play"}</p>
+                                            </div>
+                                        </div>
+                                        <div className="billing-warning">
+                                            <p>{subscriptionData.billing_provider === "apple" ? "This subscription is managed in the App Store. Change or cancel it in your Apple account." : "This subscription is managed in Google Play. Change or cancel it in the Play Store."}</p>
+                                            <p><a href={subscriptionData.manage_url} target="_blank" rel="noopener noreferrer">{subscriptionData.billing_provider === "apple" ? "Open App Store subscriptions" : "Open Google Play subscriptions"}</a></p>
+                                            {subscriptionData.next_billed_at ? (
+                                                <p>Renews on <u>{datePrettify(subscriptionData.next_billed_at)}</u></p>
+                                            ) : (
+                                                <></>
+                                            )}
+                                            {subscriptionData.scheduled_change ? (
+                                                <p>It is set to end on <u>{datePrettify(subscriptionData.scheduled_change.effective_at)}</u></p>
+                                            ) : (
+                                                <></>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
                             ) : (
                                 <>
                                     {isScheduledChange ? (
@@ -571,7 +586,7 @@ function Billing() {
                                 <div className="billing-section cancellation">
                                     <div>
                                         <h1>Cancellation</h1>
-                                        <p>Cancel subscription at end of period</p>
+                                        <p>Cancel subscription at the end of the period</p>
                                     </div>
                                     <div className="control-button">
                                         <button style={subscriptionStatus === "canceled" || subscriptionStatus === "past_due" || isScheduledChange ? {visibility: "hidden"} : {}} onClick={askPopUp}>Cancel</button>

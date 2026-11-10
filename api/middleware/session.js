@@ -14,10 +14,10 @@ export default session({
     resave: false,
     name: "sessionId",
     cookie: {
-        // sameSite: "none",
-        // secure: process.env.NODE_ENV === "production" ? true : false,
-        secure: false,
-        httpOnly: false,
-        maxAge: 1000 * 60 * 120 // ms
+        sameSite: process.env.NODE_ENV !== "development" ? "lax" : false,
+        secure: process.env.NODE_ENV !== "development" ? true : false,
+        // secure: true,
+        httpOnly: process.env.NODE_ENV !== "development" ? true : false,
+        maxAge: process.env.NODE_ENV !== "development" ? 1000 * 60 * 60 * 24 * 30 : 1000 * 60 * 120 // ms
     }
 })

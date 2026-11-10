@@ -1,0 +1,176 @@
+paths:
+  /api/customer/google/purchase:
+    post:
+      tags:
+        - Customer (Requires "Mobile" authentication)
+      summary: Records a Google Play subscription for the signed-in user.
+      description: |
+        Call this after a Google Play subscription purchase succeeds. The API loads that purchase from Google Play, checks that it belongs to this user, and stores one subscription on the account. The server acknowledges the purchase with Play when acknowledgement is still pending. The app does not acknowledge it.
+
+        Before opening the billing flow:
+
+        1. Sign in with a mobile session. Send that session cookie on this request. A browser session is rejected.
+        2. Read `uuid` from `GET /api/authMe`. That value is the user's `entity_uuid`.
+        3. Set the Play Billing obfuscated account id to that uuid before the user pays. Play stores it on the purchase. This endpoint rejects a purchase with no obfuscated account id, and a purchase whose id belongs to another user.
+        4. Buy the Premium subscription. The server accepts the Play subscription id `premium` with base plan `monthly` or `yearly`. Any other product is rejected.
+
+        Request body is the purchase token from the Play Billing purchase result.
+
+        A user can hold one subscription at a time. This call is rejected while a Paddle, App Store, or different Google Play subscription is still in force, including a plan the user canceled whose paid period has not ended. A refunded or revoked subscription does not block a new purchase. Sending the same purchase token again updates that Google Play subscription. An upgrade that Play links to the previous token is accepted as the same subscription.
+
+        Renewals, cancellations, grace, holds, and expiry are delivered by Google Play to the API. The app does not call this endpoint for those events. The app may call it again with the current purchase token when it wants the account refreshed immediately.
+
+        While server sandbox mode is on, only a Google Play test purchase is accepted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - purchaseToken
+              properties:
+                purchaseToken:
+                  type: string
+                  minLength: 1
+                  maxLength: 4096
+                  description: Purchase token returned by Google Play Billing for this subscription.
+                  example: "opaque-purchase-token-from-play-billing"
+      responses:
+        200:
+          description: The purchase was verified and the subscription was recorded for this user.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Google Play subscription recorded
+                  data:
+                    type: object
+                    properties:
+                      subscription_tier:
+                        type: string
+                        example: Premium
+                      subscription_status:
+                        type: string
+                        enum:
+                          - active
+                          - paused
+                          - pending
+                          - canceled
+                        example: active
+                      billing_provider:
+                        type: string
+                        example: google
+                      expires_at:
+                        type: string
+                        format: date-time
+                        nullable: true
+                        example: "2026-11-26T14:00:00.000Z"
+                      product_id:
+                        type: string
+                        example: premium
+                      interval:
+                        type: string
+                        enum:
+                          - month
+                          - year
+                        example: month
+        400:
+          description: |
+            The body failed validation, or Google Play rejected the purchase. Validation returns `errors`. A Play rejection returns only `message`.
+            Messages include "Validation error", "purchaseToken is required", "Sandbox mode only accepts Google Play test purchases", "This Google Play product is not configured", "Purchase is missing the account id. Set the obfuscated account id to the user uuid before buying.", and "Google Play purchase was not found".
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Purchase is missing the account id. Set the obfuscated account id to the user uuid before buying.
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                          example: purchaseToken
+                        message:
+                          type: string
+                          example: purchaseToken is required
+        401:
+          description: The session is missing, expired, or not a mobile session.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Only mobile session is allowed
+        409:
+          description: |
+            The purchase cannot be stored on this account.
+            Messages include "This purchase is linked to another account" and "User already has a subscription".
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: User already has a subscription
+        429:
+          description: Too many purchase attempts.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: The maximum number of attempts was reached
+        500:
+          description: If internal server error occurs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Internal Server Error
+        502:
+          description: Google Play could not be reached or the server Play credentials are not configured.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: API Service Error

@@ -1,47 +1,624 @@
 import authService from "../service/auth.js"
 import encryptor from "../utils/encryptor.js"
+import { randomUUID } from "crypto"
 import { StatusCodes } from "http-status-codes"
 import redisClient from "../connections/redis.js"
-import { randomInt } from "crypto"
 import { logger } from "../utils/logger.js"
+import AppError from "../errors/AppError.js"
+import { clearCacheFields } from "../utils/clearCacheFields.js"
+import { redirectToAndroidApple } from "../utils/redirectToAndroidApple.js"
+import { rememberAppleEmail } from "../utils/rememberAppleEmail.js"
+import { browserAppleReturnPath } from "../utils/browserAppleReturnPath.js"
 
 const { Cache } = redisClient
 
 async function registration(req, res, next) {
-    const { email, password } = req.body 
-    const code = randomInt(100000, 999999) // vremenno
-    logger.info(`Registring new user`)
+    const { email, password, updated_at } = req.body 
+
+    logger.info(`Registering new user`)
 
     const result = await authService.register(
         email,
         await encryptor.encrypt(password),
-        String(code)
+        updated_at.toISOString()
     )
 
     return res.status(StatusCodes.OK).json({
         status: "success",
-        message: result.message,
-        code: code
+        message: result.message
     })     
 }
 
 async function login(req, res, next) {
     const { email, password } = req.body
 
-    const code = randomInt(100000, 999999) // vremenno
-
-    logger.info(`Logging a user`)
+    logger.info("Logging a user")
 
     const result = await authService.login(
         email,
-        password,
-        String(code) // vremenno
+        password
     )
         
     return res.status(StatusCodes.OK).json({
         status: "success",
         message: result.message,
-        code: code
+    })
+}
+
+async function googleAuth(req, res, next) {
+    const { code, error, state } = req.query
+    const { device, returnTo, updated_at } = state
+
+    logger.info(`Logging a user using Google Auth Service from device: ${device}`)
+
+    if (error) {
+        if (device === "browser") {
+            return res.redirect(`${process.env.FRONT_URL}${browserAppleReturnPath(returnTo, "/")}`)
+        }
+
+        return res.status(StatusCodes.OK).json({
+            status: "success",
+            message: "User cancelled authorization"
+        })
+    }
+
+    const userTokens = await authService.exchangeCodeForTokens(code)
+
+    const extractedData = authService.extractUserInfoFromGoogleToken(userTokens.data.id_token)
+
+    const userData = await authService.verifyUserByGoogleSubOrEmail(
+        extractedData.data.sub,
+        extractedData.data.email,
+        updated_at.toISOString()
+    )
+
+    const trackerKey = `active_session:user_${userData.data[0]["id_user"]}`
+    
+    clearCacheFields([
+        `dashboard:${userData.data[0]["id_user"]}:/api/authMe`
+    ])
+
+    const existingSession = JSON.parse(await Cache.get(trackerKey).catch(err => {
+        logger.error(`[Redis Cache] Error extracting existing session from cache by trackerKey ${trackerKey}`)
+        throw err
+    })) || {mobile: "", browser: ""}
+
+    const returnedObject = {
+        status: "success",
+        message: ""
+    }
+        
+    if (device === "mobile") {
+        const del = await Cache.del(existingSession[device]).catch(err => {
+            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            throw err
+        })
+
+        if (del) {
+            returnedObject["message"] = `Session ${existingSession[device]} was closed. Only one session available on mobile!`
+        }
+    } else if (device === "browser") {
+        const del = await Cache.del(existingSession[device]).catch(err => {
+            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            throw err
+        })
+        
+        if (del) {
+            returnedObject["message"] = `Session ${existingSession[device]} was closed. Only one session available in browser!`
+        }
+    }
+
+    req.session.regenerate(async err => {
+        if (err) {
+            return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                status: "success",
+                message: "Something went wrong"
+            })
+        }
+
+        req.session.user = {
+            id: userData.data[0]["id_user"],
+            device: device,
+            is_admin: userData.data[0]["is_admin"]
+        }
+
+        if (device === "mobile") {
+            existingSession[device] = "sess:" + req.sessionID
+            
+            await Cache.set(
+                trackerKey,
+                JSON.stringify(existingSession)
+            ).catch(err => {
+                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error("", { stack: err.stack })
+            })
+        } else {
+            existingSession[device] = "sess:" + req.sessionID
+
+            await Cache.set(
+                trackerKey,
+                JSON.stringify(existingSession)
+            ).catch(err => {
+                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error("", { stack: err.stack })
+            })
+        }
+
+        req.session.save(err => {
+            if (err) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                    status: "success",
+                    message: "Something went wrong"
+                })
+            }
+            
+            if (device === "browser") {
+                return res.redirect(`${process.env.FRONT_URL}${browserAppleReturnPath(returnTo, "/dashboard/profile")}`)
+            }
+            
+            return res
+                .status(StatusCodes.OK)
+                .header("sess", JSON.stringify(returnedObject))
+                .json({
+                    status: "success",
+                    message: userData.message
+                })
+        })
+    })
+}
+
+async function appleAuth(req, res, next) {
+    const { code, id_token, error, state } = req.body
+    const { device, platform, returnTo } = state
+
+    logger.info(`Logging a user using Apple Auth Service from device: ${device} platform: ${platform}`)
+
+    if (error) {
+        if (error === "user_cancelled_authorize") {
+            return device === "browser" ?
+                res.redirect(`${process.env.FRONT_URL}${browserAppleReturnPath(returnTo, "/")}`) :
+                res.status(StatusCodes.OK).json({
+                    status: "success",
+                    message: "User cancelled authorization"
+                })
+        }
+    }
+
+    const decodedToken = await authService.extractUserInfoFromAppleToken(
+        id_token,
+        platform === "web" ? process.env.APPLE_SERVICE_ID : process.env.APPLE_APP_ID
+    )
+
+    const clientUpdatedAt = state.updated_at.toISOString()
+    
+    const userData = await authService.verifyUserByAppleSubOrEmail(decodedToken, code, platform, clientUpdatedAt)
+    
+    if (userData === "Apple email is unavailable") {
+        return device === "browser" ? 
+        res.redirect(`${process.env.FRONT_URL}${browserAppleReturnPath(returnTo, "/")}`) : 
+        res.status(StatusCodes.CONFLICT).json({
+            status: "error",
+            message: "Apple email is unavailable"
+        })
+    }
+
+    if (!userData.data.length) {
+        const pendingId = randomUUID()
+
+        const pendingUserData = {
+            appleCode: code,
+            decodedToken: decodedToken,
+            device: device,
+            platform: platform,
+            updated_at: clientUpdatedAt
+        }
+
+        await Cache.setEx(`pending_signup:${pendingId}`, 900, JSON.stringify(pendingUserData)).catch(err => {
+            logger.error("[Redis Cache] Error writing pending user signup data")
+            throw err
+        })
+        
+        return device === "browser" ? 
+            res.redirect(`${process.env.FRONT_URL}/verifyEmail/${pendingId}`) :
+            res.status(StatusCodes.OK)
+                .json({
+                    status: "success",
+                    message: userData.message,
+                    data: {
+                        uuid: pendingId
+                    }
+                })
+    }
+
+    clearCacheFields([
+        `dashboard:${userData.data[0]["id_user"]}:/api/authMe`
+    ])
+
+    const trackerKey = `active_session:user_${userData.data[0]["id_user"]}`
+    
+    const existingSession = JSON.parse(await Cache.get(trackerKey).catch(err => {
+        logger.error(`[Redis Cache] Error extracting existing session from cache by trackerKey ${trackerKey}`)
+        throw err
+    })) || {mobile: "", browser: ""}
+
+    const returnedObject = {
+        status: "success",
+        message: ""
+    }
+        
+    if (device === "mobile") {
+        const del = await Cache.del(existingSession[device]).catch(err => {
+            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            throw err
+        })
+
+        if (del) {
+            returnedObject["message"] = `Session ${existingSession[device]} was closed. Only one session available on mobile!`
+        }
+    } else if (device === "browser") {
+        const del = await Cache.del(existingSession[device]).catch(err => {
+            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            throw err
+        })
+        
+        if (del) {
+            returnedObject["message"] = `Session ${existingSession[device]} was closed. Only one session available in browser!`
+        }
+    }
+
+    req.session.regenerate(async err => {
+        if (err) {
+            return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                status: "success",
+                message: "Something went wrong"
+            })
+        }
+
+        req.session.user = {
+            id: userData.data[0]["id_user"],
+            device: device,
+            is_admin: userData.data[0]["is_admin"]
+        }
+
+        if (device === "mobile") {
+            existingSession[device] = "sess:" + req.sessionID
+            
+            await Cache.set(
+                trackerKey,
+                JSON.stringify(existingSession)
+            ).catch(err => {
+                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error("", { stack: err.stack })
+            })
+        } else {
+            existingSession[device] = "sess:" + req.sessionID
+
+            await Cache.set(
+                trackerKey,
+                JSON.stringify(existingSession)
+            ).catch(err => {
+                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error("", { stack: err.stack })
+            })
+        }
+
+        req.session.save(err => {
+            if (err) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                    status: "success",
+                    message: "Something went wrong"
+                })
+            }
+            
+            if (device === "browser") {
+                return res.redirect(`${process.env.FRONT_URL}${browserAppleReturnPath(returnTo, "/dashboard/profile")}`)
+            }
+            
+            return res
+                .status(StatusCodes.OK)
+                .header("sess", JSON.stringify(returnedObject))
+                .json({
+                    status: "success",
+                    message: userData.message
+                })
+        })
+    })
+}
+
+async function appleCallback(req, res) {
+    const { code, id_token, state, error } = req.body
+
+    logger.info("Apple Android callback")
+
+    if (error) {
+        return redirectToAndroidApple(res, {
+            error: error === "user_cancelled_authorize" ? "cancelled" : "access_denied"
+        })
+    }
+
+    if (!code || !id_token) {
+        return redirectToAndroidApple(res, { error: "missing_token" })
+    }
+
+    const decodedToken = await authService.extractUserInfoFromAppleToken(
+        id_token,
+        process.env.APPLE_SERVICE_ID
+    ).catch(err => {
+        logger.error("Apple Android callback rejected the id_token")
+        logger.error("", { stack: err.stack })
+        if (err instanceof AppError) throw err
+        return null
+    })
+
+    if (!decodedToken) {
+        return redirectToAndroidApple(res, { error: "invalid_token" })
+    }
+
+    const email = decodedToken.data.email
+
+    if (typeof email === "string" && email.includes("@")) {
+        await rememberAppleEmail(decodedToken.data.sub, email)
+    }
+
+    return redirectToAndroidApple(res, {
+        code: code,
+        id_token: id_token,
+        state: state
+    })
+}
+
+async function hiddenEmailVerify(req, res, next) {
+    const { uuid } = req.params
+    const { email } = req.body
+
+    const rawData = await Cache.get(`pending_signup:${uuid}`).catch(err => {
+        logger.error("[Redis Cache] Error extracting user pending data from cache by uuid")
+        throw err
+    })
+
+    if (!rawData) throw AppError.conflict("Provided UUID has expired or it's invalid.")
+
+    const pendingUserData = JSON.parse(rawData) 
+    
+    const { decodedToken, device, platform } = pendingUserData
+    
+    logger.info(`Verifying user email hidden in Apple Auth Service from device: ${device} platform: ${platform}`)
+
+    const userData = await authService.verifyUserByAppleSub(decodedToken, email)
+
+    if (!userData.data.length) {
+        return res.status(StatusCodes.OK)
+            .json({
+                status: "success",
+                message: userData.message
+            })
+    }
+
+    await Cache.del(`pending_signup:${uuid}`).catch(err => {
+        logger.error(`[Redis Cache] Error deleting pending user signup data`)
+        throw err
+    })
+
+    const trackerKey = `active_session:user_${userData.data[0]["id_user"]}`
+    
+    const existingSession = JSON.parse(await Cache.get(trackerKey).catch(err => {
+        logger.error(`[Redis Cache] Error extracting existing session from cache by trackerKey ${trackerKey}`)
+        throw err
+    })) || {mobile: "", browser: ""}
+
+    const returnedObject = {
+        status: "success",
+        message: ""
+    }
+        
+    if (device === "mobile") {
+        const del = await Cache.del(existingSession[device]).catch(err => {
+            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            throw err
+        })
+
+        if (del) {
+            returnedObject["message"] = `Session ${existingSession[device]} was closed. Only one session available on mobile!`
+        }
+    } else if (device === "browser") {
+        const del = await Cache.del(existingSession[device]).catch(err => {
+            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            throw err
+        })
+        
+        if (del) {
+            returnedObject["message"] = `Session ${existingSession[device]} was closed. Only one session available in browser!`
+        }
+    }
+
+    req.session.regenerate(async err => {
+        if (err) {
+            return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                status: "success",
+                message: "Something went wrong"
+            })
+        }
+
+        req.session.user = {
+            id: userData.data[0]["id_user"],
+            device: device,
+            is_admin: userData.data[0]["is_admin"]
+        }
+
+        if (device === "mobile") {
+            existingSession[device] = "sess:" + req.sessionID
+            
+            await Cache.set(
+                trackerKey,
+                JSON.stringify(existingSession)
+            ).catch(err => {
+                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error("", { stack: err.stack })
+            })
+        } else {
+            existingSession[device] = "sess:" + req.sessionID
+
+            await Cache.set(
+                trackerKey,
+                JSON.stringify(existingSession)
+            ).catch(err => {
+                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error("", { stack: err.stack })
+            })
+        }
+
+        req.session.save(err => {
+            if (err) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                    status: "success",
+                    message: "Something went wrong"
+                })
+            }
+
+            return res
+                .status(StatusCodes.OK)
+                .header("sess", JSON.stringify(returnedObject))
+                .json({
+                    status: "success",
+                    message: userData.message
+                })
+        })
+    })
+}
+
+async function hiddenEmailCodeVerify(req, res, next) {
+    const { uuid } = req.params
+    const { email, code } = req.body
+    
+    const rawData = await Cache.get(`pending_signup:${uuid}`).catch(err => {
+        logger.error("[Redis Cache] Error extracting user pending data from cache by uuid")
+        throw err
+    })
+
+    if (!rawData) throw AppError.conflict("Provided UUID has expired or it's invalid.")
+    
+    const pendingUserData = JSON.parse(rawData)
+
+    const { appleCode, decodedToken, device, platform, updated_at } = pendingUserData
+
+    logger.info(`Verifying user code for hidden email in Apple Auth Service from device: ${device} platform: ${platform}`)
+
+    const userData = await authService.verifyUserByEmailAndCode(email, code, decodedToken, appleCode, platform, updated_at)
+    
+    await Cache.del(`pending_signup:${uuid}`).catch(err => {
+        logger.error(`[Redis Cache] Error deleting pending user signup data`)
+        throw err
+    })
+
+    const trackerKey = `active_session:user_${userData.data[0]["id_user"]}`
+    
+    const existingSession = JSON.parse(await Cache.get(trackerKey).catch(err => {
+        logger.error(`[Redis Cache] Error extracting existing session from cache by trackerKey ${trackerKey}`)
+        throw err
+    })) || {mobile: "", browser: ""}
+
+    const returnedObject = {
+        status: "success",
+        message: ""
+    }
+        
+    if (device === "mobile") {
+        const del = await Cache.del(existingSession[device]).catch(err => {
+            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            throw err
+        })
+
+        if (del) {
+            returnedObject["message"] = `Session ${existingSession[device]} was closed. Only one session available on mobile!`
+        }
+    } else if (device === "browser") {
+        const del = await Cache.del(existingSession[device]).catch(err => {
+            logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
+            throw err
+        })
+        
+        if (del) {
+            returnedObject["message"] = `Session ${existingSession[device]} was closed. Only one session available in browser!`
+        }
+    }
+
+    req.session.regenerate(async err => {
+        if (err) {
+            return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                status: "success",
+                message: "Something went wrong"
+            })
+        }
+
+        req.session.user = {
+            id: userData.data[0]["id_user"],
+            device: device,
+            is_admin: userData.data[0]["is_admin"]
+        }
+
+        if (device === "mobile") {
+            existingSession[device] = "sess:" + req.sessionID
+            
+            await Cache.set(
+                trackerKey,
+                JSON.stringify(existingSession)
+            ).catch(err => {
+                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error("", { stack: err.stack })
+            })
+        } else {
+            existingSession[device] = "sess:" + req.sessionID
+
+            await Cache.set(
+                trackerKey,
+                JSON.stringify(existingSession)
+            ).catch(err => {
+                logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
+                logger.error("", { stack: err.stack })
+            })
+        }
+
+        req.session.save(err => {
+            if (err) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                    status: "success",
+                    message: "Something went wrong"
+                })
+            }
+            
+            return res
+                .status(StatusCodes.OK)
+                .header("sess", JSON.stringify(returnedObject))
+                .json({
+                    status: "success",
+                    message: userData.message
+                })
+        })
+    })
+}
+
+async function hiddenEmailCodeReset(req, res, next) {
+    const { uuid } = req.params
+    const { email } = req.body
+
+    const rawData = await Cache.get(`pending_signup:${uuid}`).catch(err => {
+        logger.error("[Redis Cache] Error extracting user pending data from cache by uuid")
+        throw err
+    })
+
+    if (!rawData) throw AppError.conflict("Provided UUID has expired or it's invalid.")
+    
+    const pendingUserData = JSON.parse(rawData)
+
+    const { device, platform } = pendingUserData
+
+    logger.info(`Resetting user code for hidden email in Apple Auth Service from device: ${device} platform: ${platform}`)
+    
+    const result = await authService.resetCodeForHiddenEmail(email)
+
+    return res.status(StatusCodes.OK).json({
+        status: "success",
+        message: result.message
     })
 }
 
@@ -50,8 +627,13 @@ async function logout(req, res, next) {
 
     logger.info(`Logging out a user: ${id} from device: ${device}`)
 
-    req.session.destroy(async err => {
-        if (err) throw err
+    req.session.destroy(err => {
+        if (err) {
+            return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                status: "success",
+                message: "Something went wrong"
+            })
+        }
 
         return res.status(StatusCodes.OK).json({
             status: "success",
@@ -63,33 +645,29 @@ async function logout(req, res, next) {
 async function resetCode(req, res, next) {
     const { email, password } = req.body
 
-    const code = randomInt(100000, 999999) // vremenno
-
     logger.info(`Resetting code for a user`)
 
     const result = await authService.resetCode(
         email,
-        password,
-        String(code) // vremenno
+        password
     )
     
     return res.status(StatusCodes.OK).json({
         status: "success",
-        message: result.message,
-        code: code
+        message: result.message
     })
 }
 
 async function verifyCode(req, res, next) {
-    const {device, code} = req.body
+    const { device, code, email, password } = req.body
 
-    logger.info(`Verifying a user code: ${code} for device: ${device}`)
+    logger.info(`Verifying a user code for device: ${device}`)
 
-    const result = await authService.verifyUserByCode(code)
+    const result = await authService.verifyUserByCode(email, password, code)
     
     const trackerKey = `active_session:user_${result.data[0]["id_user"]}`
     
-    const existingSession = JSON.parse(await Cache.GET(trackerKey).catch(err => {
+    const existingSession = JSON.parse(await Cache.get(trackerKey).catch(err => {
         logger.error(`[Redis Cache] Error extracting existing session from cache by trackerKey ${trackerKey}`)
         throw err
     })) || {mobile: "", browser: ""}
@@ -100,7 +678,7 @@ async function verifyCode(req, res, next) {
     }
         
     if (device === "mobile") {
-        const del = await Cache.DEL(existingSession[device]).catch(err => {
+        const del = await Cache.del(existingSession[device]).catch(err => {
             logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
             throw err
         })
@@ -109,7 +687,7 @@ async function verifyCode(req, res, next) {
             returnedObject["message"] = `Session ${existingSession[device]} was closed. Only one session available on mobile!`
         }
     } else if (device === "browser") {
-        const del = await Cache.DEL(existingSession[device]).catch(err => {
+        const del = await Cache.del(existingSession[device]).catch(err => {
             logger.error(`[Redis Cache] Error deleting existing session: ${existingSession[device]} device: ${device}`)
             throw err
         })
@@ -120,7 +698,12 @@ async function verifyCode(req, res, next) {
     }
 
     req.session.regenerate(async err => {
-        if (err) throw err
+        if (err) {
+            return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                status: "success",
+                message: "Something went wrong"
+            })
+        }
 
         req.session.user = {
             id: result.data[0]["id_user"],
@@ -136,7 +719,7 @@ async function verifyCode(req, res, next) {
                 JSON.stringify(existingSession)
             ).catch(err => {
                 logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
-                throw err
+                logger.error("", { stack: err.stack })
             })
         } else {
             existingSession[device] = "sess:" + req.sessionID
@@ -146,12 +729,17 @@ async function verifyCode(req, res, next) {
                 JSON.stringify(existingSession)
             ).catch(err => {
                 logger.error(`[Redis Cache] Error setting existing session: ${existingSession[device]} device: ${device}`)
-                throw err
+                logger.error("", { stack: err.stack })
             })
         }
 
         req.session.save(err => {
-            if (err) throw err
+            if (err) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                    status: "success",
+                    message: "Something went wrong"
+                })
+            }
 
             return res
                 .status(StatusCodes.OK)
@@ -162,12 +750,17 @@ async function verifyCode(req, res, next) {
                 })
         })
     })
-
 }
 
 export default {
     registration: registration,
     login: login,
+    googleAuth: googleAuth,
+    appleAuth: appleAuth,
+    appleCallback: appleCallback,
+    hiddenEmailVerify: hiddenEmailVerify,
+    hiddenEmailCodeVerify: hiddenEmailCodeVerify,
+    hiddenEmailCodeReset: hiddenEmailCodeReset,
     logout: logout,
     resetCode: resetCode,
     verifyCode: verifyCode

@@ -1,0 +1,14 @@
+prometheus:
+  server:
+    global:
+      external_labels:
+        cluster: bible-prod
+        replica: a
+
+loki:
+  config:
+    storage_config:
+      aws:
+        bucketnames: bible-app-logs-prod
+        endpoint: lon1.digitaloceanspaces.com
+        region: lon1

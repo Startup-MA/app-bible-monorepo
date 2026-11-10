@@ -1,5 +1,4 @@
-import { initializePaddle } from "@paddle/paddle-js"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Link  } from "react-router"
 import { useNavigate, useLocation } from "react-router-dom"
 
@@ -19,7 +18,7 @@ import Planet from "../assets/Planet.svg"
 import Free from "../assets/Free.svg"
 import Noads from "../assets/No ads.svg"
 import PaidColors from "../assets/PaidColors.svg"
-import CustomContent from "../assets/CustomContent.svg"
+import PersonalContent from "../assets/PersonalContent.svg"
 import SectionArrow from "../assets/SectionArrow.svg"
 
 import "../styles/Pricing.css"
@@ -41,16 +40,18 @@ function Pricing() {
     const [isSubscriptionLoadingError, setIsSubscriptionLoadingError] = useState(false)
     const [error, setError] = useState({})
     const [isError, setIsError] = useState(false)
-    const [monthlyChecked, setMonthlyChecked] = useState(true)
-    const [billingCycle, setBillingCycle] = useState("month")
-    const [thematicalPriceLabel, setThematicalPriceLabel] = useState("")
-    const [advancedPriceLabel, setAdvancedPriceLabel] = useState("")
+    const [monthlyChecked, setMonthlyChecked] = useState(false)
+    const [billingCycle, setBillingCycle] = useState("year")
+    // const [thematicalPriceLabel, setThematicalPriceLabel] = useState("")
+    // const [advancedPriceLabel, setAdvancedPriceLabel] = useState("")
     const [premiumPriceLabel, setPremiumPriceLabel] = useState("")
     const [isPopUp, setIsPopUp] = useState(false)
     const [selectedPlanForUpgrade, setSelectedPlanForUpgrade] = useState("")
 
     const [cachedMonthly, setCachedMonthly] = useState()
     const [cachedYearly, setCachedYearly] = useState()
+    const trialUsedRef = useRef(false)
+    trialUsedRef.current = Boolean(userData.is_free_trial_used)
     const [isSignUp, setIsSignUp] = useState(false)
     const [isLogin, setIsLogin] = useState(false)
     const [isReset, setIsReset] = useState(false)
@@ -63,43 +64,26 @@ function Pricing() {
     }
 
     let customerInfo = {
-        email: userData.email
+        email: userData.email,
+        uuid: userData.uuid
     }
 
-    let thematical = "pro_01kkyrw1pbs6hqkasknt9p91tf"
-    let advanced = "pro_01kkyrwmqtykq8anvwvjj5czmk"
-    let premium = "pro_01kkyrx63shwv0wc514bm8g5w2"
+    let premium = process.env.REACT_APP_PREMIUM_PRODUCT_ID
 
     let monthItems = [
         {
             quantity: 1,
-            priceId: "pri_01kkyrzk5rddjgp6hzzq644cbe"
-        },
-        {
-            quantity: 1,
-            priceId: "pri_01kkys314de4bmqgkry01740nq"
-        },
-        userData.is_free_trial_used ? {
-            quantity: 1,
-            priceId: "pri_01kr3vqqdn977tt215q90nebjg"
-        } : {
-            quantity: 1,
-            priceId: "pri_01kkys5430kkr8cxv02pmrak44",
+            priceId: process.env.REACT_APP_MONTHLY_PRICE_ID
         }
     ]
 
     let yearItems = [
-        {
+        userData.is_free_trial_used ? {
             quantity: 1,
-            priceId: "pri_01kkys1sdd64pt19r083a4y796"
-        },
-        {
+            priceId: process.env.REACT_APP_YEARLY_PRICE_ID
+        } : {
             quantity: 1,
-            priceId: "pri_01kkys462vap4x56ne0q8hg4mv"
-        },
-        {
-            quantity: 1,
-            priceId: "pri_01kkys6e2jw7j7brjka23jg9ms"
+            priceId: process.env.REACT_APP_FREE_TRIAL_YEARLY_PRICE_ID
         }
     ]
 
@@ -134,7 +118,7 @@ function Pricing() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -160,7 +144,6 @@ function Pricing() {
             setIsUserLoggedIn(true)
             setUserData(data.data.data[0])
             setIsLoaded(true)
-            console.log(data)
         }).catch(error => {
             setIsLoaded(true)
 
@@ -168,7 +151,7 @@ function Pricing() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -196,7 +179,9 @@ function Pricing() {
                 setSubscriptionStatus(data.data.data.data.status)
                 setIsNoSubscription(false)
                 
-                if (data.data.data.data.scheduled_change) {
+                const storeManaged = data.data.data.data.billing_provider === "google" || data.data.data.data.billing_provider === "apple"
+
+                if (data.data.data.data.scheduled_change || (storeManaged && data.data.data.data.status !== "canceled")) {
                     setIsScheduledChange(true)
                 } else {
                     setIsScheduledChange(false)
@@ -211,7 +196,7 @@ function Pricing() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -228,20 +213,18 @@ function Pricing() {
         })
     }
 
-    const upgradePlan = async (event = "") => {
+    const upgradePlan = async () => {
         window.scroll(0, 0)
         setIsLoaded(false)
-        const index = event ? +event.target.value : selectedPlanForUpgrade
 
         axios.patch(`${process.env.REACT_APP_BACKEND_URL}/api/customer/upgradePlan`, 
             {
                 proration_billing_mode: "prorated_immediately",
-                items: [monthlyChecked ? {
+                items: [{
                     quantity: 1,
-                    price_id: monthItems[index].priceId
-                } : {
-                    quantity: 1,
-                    price_id: yearItems[index].priceId
+                    price_id: monthlyChecked ?
+                        process.env.REACT_APP_MONTHLY_PRICE_ID :
+                        process.env.REACT_APP_YEARLY_PRICE_ID
                 }],
                 on_payment_failure: "prevent_change"
             },
@@ -249,7 +232,6 @@ function Pricing() {
                 withCredentials: true
             },
         ).then(data => {
-            console.log(data)
             setTimeout(() => {
                 updater.updateData()
                 setIsLoaded(true)
@@ -261,7 +243,7 @@ function Pricing() {
 
             if (error.response) {
                 if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Server error: ${error.response.status} ${error.response.statusText}`)
+                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
                     setIsError(true)
                 }
             } else if (error.request) {
@@ -307,33 +289,42 @@ function Pricing() {
     }
 
     const setPrices = (items) => items.forEach(item => {
-        if (item.product.id === thematical) {
-            setThematicalPriceLabel(item.formattedTotals.subtotal)
-        } else if (item.product.id === advanced) {
-            setAdvancedPriceLabel(item.formattedTotals.subtotal)
-        } else if (item.product.id === premium) {
-            setPremiumPriceLabel(item.formattedTotals.subtotal)
+        // if (item.product.id === thematical) {
+        //     setThematicalPriceLabel(item.formattedTotals.total)
+        // } else if (item.product.id === advanced) {
+        //     setAdvancedPriceLabel(item.formattedTotals.total)
+        // } else 
+        if (item.product.id === premium) {
+            setPremiumPriceLabel(item.totals.tax > 0 ?
+                item.formattedTotals.total : 
+                item.formattedTotals.subtotal
+            )
         }
     })
 
-    const getPrices = async (billingCycle) => {
+    const getPrices = async (billingCycle, ignoreCache) => {
         const cycle = billingCycle ? billingCycle : (monthlyChecked ? "month" : "year")
-        if (cycle === "month" && cachedMonthly) {
+        if (!ignoreCache && cycle === "month" && cachedMonthly) {
             setPrices(cachedMonthly)
             return
-        } else if (cycle === "year" && cachedYearly) {
+        } else if (!ignoreCache && cycle === "year" && cachedYearly) {
             setPrices(cachedYearly)
             return
         }
         const itemsList = cycle === "month" ? monthItems : yearItems
+        const trialUsedAtRequest = Boolean(userData.is_free_trial_used)
         
         const request = {
             items: itemsList,
         }
 
+        if (!paddle) return
+
         paddle
         .PricePreview(request)
         .then(result => {
+            if (trialUsedAtRequest !== trialUsedRef.current) return
+
             let items = result.data.details.lineItems
 
             setPrices(items)
@@ -344,7 +335,21 @@ function Pricing() {
         })
     }
 
+    useEffect(() => {
+        if (!userData.uuid) return
+        getPrices(monthlyChecked ? "month" : "year", true)
+    }, [userData.is_free_trial_used, userData.uuid])
+
     const openCheckout = (event) => {
+        if (
+            (subscriptionData.billing_provider === "google" || subscriptionData.billing_provider === "apple")
+            && subscriptionStatus !== "canceled"
+        ) {
+            return
+        }
+
+        if (!paddle) return
+
         const index = +event.target.value
         
         if (monthlyChecked) {
@@ -353,8 +358,8 @@ function Pricing() {
                     allowLogout: false
                 },
                 items: [monthItems[index]],
-                customer: customerInfo,
-                customData: {email: customerInfo.email}
+                customer: {email: customerInfo.email},
+                customData: {uuid: customerInfo.uuid}
             })
 
         } else if (!monthlyChecked) {
@@ -363,8 +368,8 @@ function Pricing() {
                     allowLogout: false
                 },
                 items: [yearItems[index]],
-                customer: customerInfo,
-                customData: {email: customerInfo.email}
+                customer: {email: customerInfo.email},
+                customData: {uuid: customerInfo.uuid}
             })
 
         }
@@ -373,11 +378,11 @@ function Pricing() {
 
     return (
         <>
-            <PersonalInfo isOpen={isPersonalInfo} onClose={() => setIsPersonalInfo(false)} />
+            <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
             <Login isOpen={isLogin} setIsLogin={setIsLogin} setIsSignUp={setIsSignUp} setIsReset={setIsReset} onClose={() => setIsLogin(false)}/>
-            <PopUp isOpen={isPopUp} onClose={() => setIsPopUp(false)} actionHandler={handlePopUpAction} title={"Update"} content={"Your subscription will be updated and your account will be charged/credited immediately. These changes are irreversible. Are you sure?"}/>
+            <PopUp isOpen={isPopUp} onClose={() => setIsPopUp(false)} actionHandler={handlePopUpAction} title={"Update"} content={"Your subscription will be updated and your account will be charged/credited immediately. These changes are irreversible. \n\n Are you sure you want to proceed?"}/>
             <Header isAdmin={isAdmin} isUserLoggedIn={isUserLoggedIn} currentPage={"pricing"} hideElement={"signup"} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin}/>
             {isError ? (
                 <Error message={error} cancelMessage={setIsError}/>
@@ -434,7 +439,7 @@ function Pricing() {
                                 </div>
                             </div>
                         </div>
-                        <div className="plan thematical">
+                        {/* <div className="plan thematical">
                             <div className="plan-name">
                                 <h3>Thematical</h3>
                             </div>
@@ -578,10 +583,10 @@ function Pricing() {
                                     <h1>+</h1>
                                 </div>
                                 <div>
-                                    <img src={CustomContent} alt="Custom"/>
+                                    <img src={PersonalContent} alt="Custom"/>
                                 </div>   
                             </div>
-                        </div>
+                        </div> */}
                         <div className="plan premium" id="FreeTrial">
                             <div className="plan-name">
                                 <h3>Premium</h3>
@@ -595,28 +600,28 @@ function Pricing() {
                             </div>
                             {isUserLoggedIn ? (
                                 isNoSubscription || subscriptionStatus === "canceled"  ? (
-                                    <button  className="plan-buy" style={isSubscriptionLoadingError ? {visibility: "hidden"} : {}}  onClick={openCheckout} value="2">
-                                        {!userData.is_free_trial_used && monthlyChecked ? "Free trial" : "Buy now"}
+                                    <button  className="plan-buy" style={isSubscriptionLoadingError || !premiumPriceLabel ? {visibility: "hidden"} : {}}  onClick={openCheckout} value="0">
+                                        {!userData.is_free_trial_used && !monthlyChecked ? "7-day free trial" : "Buy now"}
                                     </button>
                                 ) : (
                                     subscriptionData.items[0].product.name === "Premium" ? (
                                         subscriptionData.billing_cycle.interval === "month" ? (
                                             monthlyChecked ? (
-                                                <button  className="plan-buy">
+                                                <button  className="plan-buy" style={!premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                     Current
                                                 </button>
                                             ) : (
-                                                <button  className="plan-buy" onClick={askPopUp} value="2" style={isScheduledChange || subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" ? {visibility: "hidden"} : {}}>
+                                                <button  className="plan-buy" onClick={askPopUp} value="0" style={isScheduledChange || subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || !premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                     Upgrade
                                                 </button>
                                             )
                                         ) : (
                                             monthlyChecked ? (
-                                                <button  className="plan-buy" onClick={askPopUp} value="2" style={isScheduledChange || subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" ? {visibility: "hidden"} : {}}>
+                                                <button  className="plan-buy" onClick={askPopUp} value="0" style={isScheduledChange || subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || !premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                     Downgrade
                                                 </button>
                                             ) : (
-                                                <button  className="plan-buy">
+                                                <button  className="plan-buy" style={!premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                     Current
                                                 </button>
                                             )
@@ -624,16 +629,16 @@ function Pricing() {
                                         )
                                     ) : (
                                         subscriptionData.billing_cycle.interval === "month" ? (
-                                            <button  className="plan-buy" onClick={askPopUp} value="2" style={subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || isScheduledChange ? {visibility: "hidden"} : {}}>
+                                            <button  className="plan-buy" onClick={askPopUp} value="0" style={subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || isScheduledChange || !premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                 Upgrade
                                             </button>
                                         ) : (
                                             monthlyChecked ? (
-                                                <button  className="plan-buy" onClick={askPopUp} value="2" style={subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || isScheduledChange ? {visibility: "hidden"} : {}}>
+                                                <button  className="plan-buy" onClick={askPopUp} value="0" style={subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || isScheduledChange || !premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                     Downgrade
                                                 </button>
                                             ) : (
-                                                <button  className="plan-buy" onClick={askPopUp} value="2" style={subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || isScheduledChange ? {visibility: "hidden"} : {}}>
+                                                <button  className="plan-buy" onClick={askPopUp} value="0" style={subscriptionStatus === "paused" || subscriptionStatus === "past_due" || subscriptionStatus === "trialing" || isScheduledChange || !premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                                     Upgrade
                                                 </button>
                                             )
@@ -641,16 +646,16 @@ function Pricing() {
                                     )
                                 )
                             ) : (
-                                <button onClick={handleSignUp} className="plan-buy">
+                                <button onClick={handleSignUp} className="plan-buy" style={!premiumPriceLabel ? {visibility: "hidden"} : {}}>
                                     Sign up
                                 </button>
                             )}
                             <div className="features">
                                 <div>
-                                    <h3>Advanced</h3>
+                                    <p>+ 7 Themes</p>
                                 </div>
                                 <div>
-                                    <h1>+</h1>
+                                    <img src={PersonalContent} alt="Custom content"/>
                                 </div>
                                 <div>
                                     <h1>Frescoes</h1>
@@ -689,7 +694,7 @@ function Pricing() {
                                 </label>
                             </div>
                             <div className="answer">
-                                <p>We offer all new subscribers a 1-week trial period to experience The Bible services.</p>
+                                <p>We offer all new subscribers a 1-week free trial of the yearly Premium plan. When the trial ends, the yearly subscription starts.</p>
                             </div>
                         </div>
                         <div className="section">

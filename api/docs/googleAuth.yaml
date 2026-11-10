@@ -1,0 +1,102 @@
+paths:
+  /api/auth/google:
+    get:
+      tags:
+        - Auth
+      summary: You need to provide this exact url as redirect URI in Google Cloud Console. Verifies user via Google Auth service and logs in giving a newly created session.
+      parameters:
+        - in: query
+          name: state
+          required: true
+          schema:
+            type: string
+            example: '{"device":"browser","returnTo":"/pricing","updated_at":"2026-11-09T12:00:00.000Z"}'
+          description: The website sends a JSON string with device "browser", returnTo, and updated_at. returnTo is the page path the user came from, including query and hash. It must start with a single "/". A browser session is sent back to that path after sign-in succeeds or the user cancels. Success falls back to /dashboard/profile. Cancellation falls back to /. updated_at is the client time of this sign-in in ISO format. The server stores that time and does not replace it with its own clock. A time in the future is stored as the current time. Mobile sends device "mobile" and updated_at, and does not send returnTo. A cancelled authorization may still send the plain value "mobile" or "browser".
+        - in: query
+          name: error
+          required: false
+          schema:
+            type: string
+            example: access_denied
+          description: Set by Google when the user cancels or authorization fails. A browser session is redirected to returnTo. A mobile session receives JSON instead.
+        - in: query
+          name: code
+          required: false
+          schema:
+            type: string
+            example: 4/0ATsMZqCN3qUivDzaa39tBIchD7y1hJoJlcJ7bPW198bbimG9AHkC3sjBJUGqX1hf4aFJzg
+          description: Access code provided by Google.
+      responses:
+
+        200:
+          description: Mobile session. User verification was successful and a newly created session was set and sent in the headers field "Set-Cookie". A cancelled mobile authorization returns message "User cancelled authorization".
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Logged in successfully
+        302:
+          description: Browser session only. The Location path is returnTo from state. Sign-in success falls back to /dashboard/profile. Cancellation falls back to /. A mobile session receives 200 instead.
+          headers:
+            Location:
+              schema:
+                type: string
+                example: https://app-bible.com/pricing
+              description: "{FRONT_URL}{returnTo}"
+        400:
+          description: Validation for the given input did not passed (Unprocessible format of the entity).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Validation error
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                          description: Body field that did not passed the validation process.
+                          example: device
+                        message:
+                          type: string
+                          example: device must contain mobile or browser
+        403:
+          description: Client tries to login using unverified email.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: The email address attached to this Google account is unverified. Please verify your email with Google.
+        500:
+          description: If internal server error occurs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message: 
+                    type: string
+                    example: Internal Server Error

@@ -1,3 +1,6 @@
 node_modules
 .env
 .env.*
+bible-deployment-dev
+apple_pk
+./consumers/emperor-consumer

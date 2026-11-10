@@ -4,7 +4,6 @@ import {
 } from "./bookmark.schema.js"
 
 import { bibleBooksNames } from "../assets/bibleBooksNames.js"
-import { bibleVersions } from "../assets/bibleVersions.js"
 
 const updated_at = Joi.date()
     .iso()
@@ -47,7 +46,7 @@ const book = Joi.object()
 
 const userReadingHistoryJson = Joi.object()
     .pattern(
-        Joi.string().valid(...bibleVersions),
+        Joi.string(),
         book
     ).min(1).max(66)
     .messages({
