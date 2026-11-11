@@ -118,6 +118,7 @@ async function verifyUserByGoogleSubOrEmail(googleSub, email, updated_at) {
 
         return {
             message: "Logged in successfully",
+            created: false,
             data: userData
         }
     }
@@ -141,6 +142,7 @@ async function verifyUserByGoogleSubOrEmail(googleSub, email, updated_at) {
 
         return {
             message: "Logged in successfully",
+            created: false,
             data: userData
         }
     }
@@ -149,6 +151,7 @@ async function verifyUserByGoogleSubOrEmail(googleSub, email, updated_at) {
 
     return {
         message: "Logged in successfully",
+        created: true,
         data: userData
     }
 }
@@ -213,6 +216,7 @@ async function verifyUserByAppleSubOrEmail(decodedToken, code, platform, updated
 
         return {
             message: "Logged in successfully",
+            created: false,
             data: userData
         }
     } else if (!decodedToken.data.email) {
@@ -250,6 +254,7 @@ async function verifyUserByAppleSubOrEmail(decodedToken, code, platform, updated
 
         return {
             message: "Logged in successfully",
+            created: false,
             data: userData
         }
     }
@@ -260,6 +265,7 @@ async function verifyUserByAppleSubOrEmail(decodedToken, code, platform, updated
 
     return {
         message: "Logged in successfully",
+        created: true,
         data: userData
     }
 }
@@ -336,6 +342,7 @@ async function verifyUserByEmailAndCode(email, verCode, decodedToken, code, plat
 
         return {
             message: "Logged in successfully",
+            created: false,
             data: userData
         }
     }
@@ -346,6 +353,7 @@ async function verifyUserByEmailAndCode(email, verCode, decodedToken, code, plat
 
     return {
         message: "Logged in successfully",
+        created: true,
         data: userData
     }
 }

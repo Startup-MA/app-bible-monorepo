@@ -43,12 +43,12 @@ function Header({isAdmin, isUserLoggedIn, currentPage, hideElement, setIsSignUp,
         <div className={`Header ${isVisible ? "show" : "hide"}`}>
             <input type="checkbox" id="Hamburger" className="Hamburger"/>
             <label htmlFor="Hamburger">
-                <img src={Hamburger} alt="Hamburger" id="Hamburger"/>
-                <img src={Close} alt="Close" id="Close"/>
+                <img src={Hamburger} alt="Open menu" id="Hamburger"/>
+                <img src={Close} alt="Close menu" id="Close"/>
             </label>
             <div>
                 <Link to="/" >
-                    <img src={Logo} alt="Logo" className="Logo"/>
+                    <img src={Logo} alt="The Bible — home" className="Logo"/>
                 </Link>
             </div>
             <nav className="menu" >

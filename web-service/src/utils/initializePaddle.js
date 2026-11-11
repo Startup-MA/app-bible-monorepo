@@ -6,14 +6,99 @@ export let updater = {
 
 export let paddle = null
 
+let checkoutPurpose = ""
+let checkoutOpenReported = false
+const reportedTransactions = new Set()
+
+export function markCheckout(purpose) {
+    checkoutPurpose = purpose
+}
+
+function amount(value) {
+    const number = Number(value)
+    return Number.isFinite(number) ? number : 0
+}
+
+function checkoutMoney(checkout) {
+    const total = amount(checkout?.totals?.total)
+    const tax = amount(checkout?.totals?.tax)
+
+    return {
+        revenue: Math.max(0, total - tax),
+        tax
+    }
+}
+
+function checkoutItems(checkout) {
+    if (!Array.isArray(checkout?.items)) return undefined
+
+    return checkout.items.map(item => {
+        const total = amount(item.totals?.total)
+        const tax = amount(item.totals?.tax)
+
+        return {
+            item_id: item.price_id,
+            item_name: item.product?.name,
+            item_category: item.billing_cycle?.interval,
+            item_variant: item.trial_period ? "trial" : "paid",
+            price: Math.max(0, total - tax),
+            quantity: item.quantity
+        }
+    })
+}
+
+function reportCheckoutOpened(checkout) {
+    if (checkoutOpenReported) return
+    checkoutOpenReported = true
+
+    const { revenue, tax } = checkoutMoney(checkout)
+
+    window.gtag?.("event", "begin_checkout", {
+        currency: checkout?.currency_code,
+        value: revenue,
+        tax,
+        provider: "paddle",
+        items: checkoutItems(checkout)
+    })
+}
+
+function reportPurchase(checkout) {
+    const transactionId = checkout?.transaction_id
+    const currency = checkout?.currency_code
+    const { revenue, tax } = checkoutMoney(checkout)
+
+    if (!transactionId || !currency) return
+    if (reportedTransactions.has(transactionId)) return
+    reportedTransactions.add(transactionId)
+
+    window.gtag?.("event", "purchase", {
+        transaction_id: transactionId,
+        value: revenue,
+        tax,
+        currency,
+        provider: "paddle",
+        items: checkoutItems(checkout)
+    })
+}
+
 const paddleReady = initializePaddle({
     token: process.env.REACT_APP_PADDLE_INITIALIZE_TOKEN,
     environment: process.env.REACT_APP_PADDLE_ENVIRONMENT,
     eventCallback: (data) => {
+        if (data.name === "checkout.loaded" && checkoutPurpose === "subscription") {
+            reportCheckoutOpened(data.data)
+        }
+
         if (data.name === "checkout.completed") {
+            if (checkoutPurpose === "subscription") reportPurchase(data.data)
             console.log("checkout.completed")
             setTimeout(updater.updateData, 3000)
             setTimeout(updater.updateData, 5000)
+        }
+
+        if (data.name === "checkout.closed") {
+            checkoutPurpose = ""
+            checkoutOpenReported = false
         }
     }
 }).then(instance => {

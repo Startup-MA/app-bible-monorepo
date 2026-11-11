@@ -3,6 +3,7 @@ import { Link, useAsyncError } from "react-router"
 import { useNavigate } from "react-router-dom"
 
 import Header from "../components/Header.js"
+import Seo from "../components/Seo.js"
 import Footer from "../components/Footer.js"
 import Error from "../components/Error.js"
 import Loader from "../components/Loader.js"
@@ -382,6 +383,7 @@ function Profile() {
 
     return (
         <>
+            <Seo title="Account — The Bible" description="This page is not part of the public site." index={false} />
             <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>

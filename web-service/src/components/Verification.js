@@ -10,7 +10,7 @@ import axios from "axios"
 
 import "../styles/Verification.css"
 
-function Verification({email, password, onClose, setAllowVerification, setError, setIsError}) {
+function Verification({email, password, onClose, setAllowVerification, setError, setIsError, analyticsEvent}) {
     const [isLoaded, setIsLoaded] = useState(true)
     const [code, setCode] = useState(new Array(6).fill(""))
     const [validationError, setValidationError] = useState("")
@@ -54,7 +54,7 @@ function Verification({email, password, onClose, setAllowVerification, setError,
             })
             .then(data => {
                 setIsLoaded(true)
-                onClose()
+                if (analyticsEvent) window.gtag?.("event", analyticsEvent, { method: "email", transport_type: "beacon" })
                 return navigate(0)
             })
             .catch(error => {

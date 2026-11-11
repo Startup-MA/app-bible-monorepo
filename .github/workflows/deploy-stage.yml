@@ -385,8 +385,6 @@ jobs:
           # Apply your configs and databases first
           kubectl apply -f ./k8s/stage/configmaps/
           kubectl apply -f ./k8s/stage/database/
-          kubectl delete deployment task-broker -n app-bible-backend --ignore-not-found
-          kubectl delete pvc task-broker-pvc -n app-bible-backend --ignore-not-found
           kubectl apply -f ./k8s/stage/task-broker/
           kubectl apply -f ./k8s/stage/email-broker/
           kubectl apply -f ./k8s/stage/cache/

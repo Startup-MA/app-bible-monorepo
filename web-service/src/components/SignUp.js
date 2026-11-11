@@ -193,6 +193,7 @@ function SignUp({isOpen, setIsSignUp, setIsLogin, onClose}) {
                             setAllowVerification={setAllowVerification} 
                             setError={setError}
                             setIsError={setIsError}
+                            analyticsEvent="sign_up"
                         />
                     ) : (
                         isLoaded ? (

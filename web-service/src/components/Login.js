@@ -188,6 +188,7 @@ function Login({isOpen, setIsLogin, setIsSignUp, setIsReset, onClose}) {
                             setAllowVerification={setAllowVerification} 
                             setError={setError}
                             setIsError={setIsError}
+                            analyticsEvent="login"
                         />
                     ) : (
                         isLoaded ? (

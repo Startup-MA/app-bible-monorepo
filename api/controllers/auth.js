@@ -8,7 +8,7 @@ import AppError from "../errors/AppError.js"
 import { clearCacheFields } from "../utils/clearCacheFields.js"
 import { redirectToAndroidApple } from "../utils/redirectToAndroidApple.js"
 import { rememberAppleEmail } from "../utils/rememberAppleEmail.js"
-import { browserAppleReturnPath } from "../utils/browserAppleReturnPath.js"
+import { browserAppleReturnPath, withAuthResult } from "../utils/browserAppleReturnPath.js"
 
 const { Cache } = redisClient
 
@@ -311,7 +311,7 @@ async function appleAuth(req, res, next) {
             }
             
             if (device === "browser") {
-                return res.redirect(`${process.env.FRONT_URL}${browserAppleReturnPath(returnTo, "/dashboard/profile")}`)
+                return res.redirect(`${process.env.FRONT_URL}${withAuthResult(browserAppleReturnPath(returnTo, "/dashboard/profile"), "apple", userData.created ? "sign_up" : "login")}`)
             }
             
             return res
@@ -591,7 +591,8 @@ async function hiddenEmailCodeVerify(req, res, next) {
                 .header("sess", JSON.stringify(returnedObject))
                 .json({
                     status: "success",
-                    message: userData.message
+                    message: userData.message,
+                    created: Boolean(userData.created)
                 })
         })
     })
