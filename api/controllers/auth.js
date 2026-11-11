@@ -153,7 +153,7 @@ async function googleAuth(req, res, next) {
             }
             
             if (device === "browser") {
-                return res.redirect(`${process.env.FRONT_URL}${browserAppleReturnPath(returnTo, "/dashboard/profile")}`)
+                return res.redirect(`${process.env.FRONT_URL}${withAuthResult(browserAppleReturnPath(returnTo, "/dashboard/profile"), "google", userData.created ? "sign_up" : "login")}`)
             }
             
             return res

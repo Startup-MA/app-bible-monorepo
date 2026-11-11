@@ -50,13 +50,15 @@ function checkoutItems(checkout) {
 function planFields(checkout) {
     const items = checkoutItems(checkout) || []
     const first = items[0] || {}
+    const planName = items.map(item => item.item_name).filter(Boolean).join(", ")
+    const fields = {}
 
-    return {
-        items,
-        item_name: items.map(item => item.item_name).filter(Boolean).join(", ") || undefined,
-        item_category: first.item_category,
-        item_variant: first.item_variant
-    }
+    if (items.length) fields.items = items
+    if (planName) fields.plan_name = planName
+    if (first.item_category) fields.plan_interval = first.item_category
+    if (first.item_variant) fields.plan_type = first.item_variant
+
+    return fields
 }
 
 function reportCheckoutOpened(checkout) {
