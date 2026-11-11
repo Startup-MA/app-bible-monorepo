@@ -110,6 +110,7 @@ function Contact() {
                 }
             ).then(data => {
                 setIsSuccess(true)
+                window.gtag?.("event", "form_submit", { form_name: "contact" })
                 clearTicket()
                 setIsLoaded(true)
                 window.scroll(0, 0)

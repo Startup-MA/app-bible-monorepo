@@ -65,7 +65,10 @@ function VerifyEmailPage() {
             })
             .then(data => {
 
-                if (data.data.message === "Logged in successfully") return navigate("/dashboard/profile")
+                if (data.data.message === "Logged in successfully") {
+                    window.gtag?.("event", "login", { method: "apple" })
+                    return navigate("/dashboard/profile")
+                }
                 
                 setValidationError("")
                 setAllowVerification(true)

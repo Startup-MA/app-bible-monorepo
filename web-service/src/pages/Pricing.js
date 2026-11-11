@@ -26,7 +26,7 @@ import "../styles/Pricing.css"
 
 import axios from "axios"
 
-import { updater, paddle } from "../utils/initializePaddle.js"
+import { updater, paddle, markCheckout } from "../utils/initializePaddle.js"
 
 function Pricing() {
     const locationHash = useLocation().hash
@@ -351,6 +351,7 @@ function Pricing() {
 
         if (!paddle) return
 
+        markCheckout("subscription")
         const index = +event.target.value
         
         if (monthlyChecked) {

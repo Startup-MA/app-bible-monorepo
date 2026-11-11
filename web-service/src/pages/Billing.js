@@ -21,7 +21,7 @@ import Info from "../assets/Info.svg"
 import axios from "axios"
 
 import { datePrettify } from "../utils/datePrettify.js"
-import { updater, paddle } from "../utils/initializePaddle.js"
+import { updater, paddle, markCheckout } from "../utils/initializePaddle.js"
 
 import "../styles/Billing.css"
 
@@ -323,6 +323,7 @@ function Billing() {
             
             if (data.data.data && paddle) {
 
+                markCheckout("payment_method")
                 paddle.Checkout.open({
                     transactionId: data.data.data.data.id,
 
