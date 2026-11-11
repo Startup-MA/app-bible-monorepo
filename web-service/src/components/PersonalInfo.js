@@ -121,6 +121,7 @@ function PersonalInfo({isOpen, setIsSignUp, setIsLogin, setIsUserLoggedIn, onClo
                 withCredentials: true
             }
         ).then(data => {
+            window.gtag?.("event", "form_skip", { form_name: "personal" })
             handleClose()
             setIsLoaded(true)
         }).catch(error => {
@@ -176,6 +177,7 @@ function PersonalInfo({isOpen, setIsSignUp, setIsLogin, setIsUserLoggedIn, onClo
                     withCredentials: true
                 }
             ).then(data => {
+                window.gtag?.("event", "form_submit", { form_name: "personal", transport_type: "beacon" })
                 setIsLoaded(true)
                 handleClose()
                 return navigate(0)

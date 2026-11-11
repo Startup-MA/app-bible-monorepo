@@ -24,6 +24,7 @@ const root = createRoot(rootElement)
 root.render(
     <StrictMode>
             <BrowserRouter>
+                <AuthAnalytics />
                 <Routes>
                     <Route path="*" element={<NotFound />} />
                     <Route path="/" element={<App />}/>

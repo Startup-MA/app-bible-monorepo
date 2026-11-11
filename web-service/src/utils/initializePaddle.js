@@ -47,6 +47,18 @@ function checkoutItems(checkout) {
     })
 }
 
+function planFields(checkout) {
+    const items = checkoutItems(checkout) || []
+    const first = items[0] || {}
+
+    return {
+        items,
+        item_name: items.map(item => item.item_name).filter(Boolean).join(", ") || undefined,
+        item_category: first.item_category,
+        item_variant: first.item_variant
+    }
+}
+
 function reportCheckoutOpened(checkout) {
     if (checkoutOpenReported) return
     checkoutOpenReported = true
@@ -58,7 +70,7 @@ function reportCheckoutOpened(checkout) {
         value: revenue,
         tax,
         provider: "paddle",
-        items: checkoutItems(checkout)
+        ...planFields(checkout)
     })
 }
 
@@ -77,7 +89,7 @@ function reportPurchase(checkout) {
         tax,
         currency,
         provider: "paddle",
-        items: checkoutItems(checkout)
+        ...planFields(checkout)
     })
 }
 
