@@ -55,6 +55,7 @@ function HiddenEmailVerification({email, setAllowVerification, setError, setIsEr
             })
             .then(data => {
                 setIsLoaded(true)
+                window.gtag?.("event", data.data.created ? "sign_up" : "login", { method: "apple" })
                 return navigate("/dashboard/profile")
             })
             .catch(error => {

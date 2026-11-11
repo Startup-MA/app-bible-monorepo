@@ -5,6 +5,7 @@ import { HashLink } from "react-router-hash-link"
 import axios from "axios"
 
 import Header from "../components/Header.js"
+import Seo, { contactSeo } from "../components/Seo.js"
 import Footer from "../components/Footer.js"
 import Loader from "../components/Loader.js"
 import Error from "../components/Error.js"
@@ -30,7 +31,7 @@ function Contact() {
     const [isSignUp, setIsSignUp] = useState(false)
     const [isLogin, setIsLogin] = useState(false)
     const [isReset, setIsReset] = useState(false)
-    const [isLoaded, setIsLoaded] = useState(false)
+    const [isLoaded, setIsLoaded] = useState(true)
     const [isPersonalInfo, setIsPersonalInfo] = useState(false)
 
     const [name, setName] = useState("")
@@ -46,6 +47,7 @@ function Contact() {
 
 
     const [isSuccess, setIsSuccess] = useState(false)
+    const [emailCopied, setEmailCopied] = useState(false)
 
     const clearTicket = () => {
         setName("")
@@ -89,6 +91,25 @@ function Contact() {
         return 1
     }
 
+    const copySupportEmail = async () => {
+        const supportEmail = process.env.REACT_APP_SUPPORT_EMAIL
+        try {
+            await navigator.clipboard.writeText(supportEmail)
+        } catch {
+            const field = document.createElement("textarea")
+            field.value = supportEmail
+            field.setAttribute("readonly", "")
+            field.style.position = "fixed"
+            field.style.left = "-9999px"
+            document.body.appendChild(field)
+            field.select()
+            document.execCommand("copy")
+            field.remove()
+        }
+        setEmailCopied(true)
+        setTimeout(() => setEmailCopied(false), 2000)
+    }
+
     const createTicket = () => {
         setNameInvalid(false)
         setEmailInvalid(false)
@@ -109,6 +130,7 @@ function Contact() {
                 }
             ).then(data => {
                 setIsSuccess(true)
+                window.gtag?.("event", "form_submit", { form_name: "contact" })
                 clearTicket()
                 setIsLoaded(true)
                 window.scroll(0, 0)
@@ -203,6 +225,7 @@ function Contact() {
 
     return (
         <>
+            <Seo title={contactSeo.title} description={contactSeo.description} path={contactSeo.path} />
             <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
@@ -219,7 +242,21 @@ function Contact() {
                         <div className="support">
                             <div>
                                 <p>Prefer email?</p>
-                                <p>{process.env.REACT_APP_SUPPORT_EMAIL}</p>
+                                <p className="support-email">
+                                    <span>{process.env.REACT_APP_SUPPORT_EMAIL}</span>
+                                    <button type="button" onClick={copySupportEmail} aria-label={emailCopied ? "Email copied" : "Copy email address"}>
+                                        {emailCopied ? (
+                                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                                <path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            </svg>
+                                        ) : (
+                                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                                <rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" strokeWidth="2"/>
+                                                <path d="M6 16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                                            </svg>
+                                        )}
+                                    </button>
+                                </p>
                             </div>
                             <div>
                                 <p>Need a quick answer?</p>
@@ -228,7 +265,7 @@ function Contact() {
                         </div>
                         <div className="contact">
                             <div className="contact-section" ref={targetRef}>
-                                <p>Leave us your request</p>
+                                <h1>Leave us your request</h1>
                                 <p>No bots here — just a few developers and a lot of tea. We promise a human will read your message as soon as possible!</p>
                                 { validationError ? (
                                     <p className="ticket-validation-error">{validationError}</p>

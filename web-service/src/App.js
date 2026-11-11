@@ -5,8 +5,8 @@ import { HashLink } from "react-router-hash-link"
 import axios from "axios"
 
 import Header from "./components/Header.js"
+import Seo, { homeSeo } from "./components/Seo.js"
 import Error from "./components/Error.js"
-import Loader from "./components/Loader.js"
 import SignUp from "./components/SignUp.js"
 import Login from "./components/Login.js"
 import Reset from "./components/Reset.js"
@@ -18,13 +18,10 @@ import Noads from "./assets/No ads.svg"
 import Thunder from "./assets/Thunder.svg"
 import Audio from "./assets/Audio.svg"
 import Planet from "./assets/Planet.svg"
+import Offline from "./assets/Offline.svg"
 import Free from "./assets/Free.svg"
 import ArtGallery from "./assets/ArtGallery.svg"
-import MarriageOfTheVirgine from "./assets/Marriage of the Virgin.png"
-import Question from "./assets/Question.svg"
 import Logo from "./assets/Logo.svg"
-import GooglePlay from "./assets/GooglePlay.svg"
-import Apple from "./assets/Apple.svg"
 
 import "./styles/Home.css"
 
@@ -36,7 +33,6 @@ function App() {
     const [isLogin, setIsLogin] = useState(false)
     const [isReset, setIsReset] = useState(false)
     const [isPersonalInfo, setIsPersonalInfo] = useState(false)
-    const [isLoaded, setIsLoaded] = useState(false)
     const [isAdmin, setIsAdmin] = useState(false)
 
     const getProfile = async (controller = {}) => {
@@ -48,10 +44,7 @@ function App() {
             setIsUserLoggedIn(true)
             setIsPersonalInfo(!data.data.data[0].personal_info)
             setIsAdmin(data.data.data[0].is_admin)
-            setIsLoaded(true)
         }).catch(error => {
-            setIsLoaded(true)
-
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
@@ -83,6 +76,7 @@ function App() {
 
     return (
         <>
+            <Seo title={homeSeo.title} description={homeSeo.description} path={homeSeo.path} />
             <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
@@ -93,14 +87,13 @@ function App() {
             ) : (
                 <></>
             )}
-            { isLoaded ? (
-                <>
+            <main>
                 <div className="content">
                     <div className="section-1">
                         <div className="part">
-                            <p className="title">
+                            <h1 className="title">
                                 Welcome to The Bible!
-                            </p>
+                            </h1>
                             <p className="plot">
                                 &emsp;We are an independent group of passionate developers whose aim is to provide the world with a <u>new</u>, <u>free</u>, <u>high-quality</u> Bible mobile app.
                             </p>
@@ -129,36 +122,40 @@ function App() {
                             </div>
                         </div>
                         <div className="part-img">
-                            <img src={GenesisHome} alt="Bible Home Page" id="GenesisHome"/>
+                            <img src={GenesisHome} alt="The Bible app open at the book of Genesis" id="GenesisHome" fetchpriority="high"/>
                         </div>
                     </div>
                     <div className="section-2">
                         <div className="part-img">
-                            <img src={BibleInterface} alt="Bible Interface" id="BibleInterface" />
+                            <img src={BibleInterface} alt="The Bible app reading screen without ads" id="BibleInterface" loading="lazy" decoding="async"/>
                         </div>
                         <div className="part">
-                            <p className="title">
+                            <h2 className="title">
                                 Tired of intrusive ads and clunky design? Try The Bible
-                            </p>
+                            </h2>
                             <div id="features">
                                 <div>
-                                    <img src={Noads} alt="No ads"/>
+                                    <img src={Noads} alt=""/>
                                     <p>No ads</p>
                                 </div>
                                 <div>
-                                    <img src={Thunder} alt="Thunder"/>
+                                    <img src={Thunder} alt=""/>
                                     <p>Intuitive design</p>
                                 </div>
                                 <div>
-                                    <img src={Audio} alt="Audio"/>
+                                    <img src={Audio} alt=""/>
                                     <p>Audio<br/> Bible</p>
                                 </div>
                                 <div>
-                                    <img src={Planet} alt="Planet"/>
-                                    <p>35 languages</p>
+                                    <img src={Offline} alt=""/>
+                                    <p>Offline reading<br/> & audio</p>
                                 </div>
                                 <div>
-                                    <img src={Free} alt="Free"/>
+                                    <img src={Planet} alt=""/>
+                                    <p>33 languages</p>
+                                </div>
+                                <div>
+                                    <img src={Free} alt=""/>
                                     <p>Free</p>
                                 </div>
                             </div>
@@ -167,15 +164,15 @@ function App() {
                     </div>
                     <div className="section-3">
                         <div className="part">
-                            <p className="title">
-                                Transform your Bible into Art Gallery
-                            </p>
+                            <h2 className="title">
+                                Transform your Bible into an art gallery
+                            </h2>
                             <p className="plot">
                                 &emsp;     Experience the Bible through the eyes of history’s greatest artists. Featuring curated works from Raphael to Rembrandt, we invite you to explore the Word through a gallery of timeless art.
                             </p>
                         </div>
                         <div className="part-img">
-                            <img src={ArtGallery} alt="Bible as Art Gallery" id="ArtGallery" />
+                            <img src={ArtGallery} alt="Classical paintings shown alongside scripture in The Bible app" id="ArtGallery" loading="lazy" decoding="async"/>
                         </div>
                     </div>
                 </div>
@@ -204,14 +201,11 @@ function App() {
                             <Link  to="/contact"><button >Contact us</button></Link>
                         </div>
                         <div>
-                            <img src={Logo} alt="Logo"/>
+                            <img src={Logo} alt="The Bible" loading="lazy" decoding="async"/>
                         </div>
                     </div>
                 </div>
-                </>
-            ) : (
-                <Loader />
-            )}
+            </main>
         </>
     )
 }

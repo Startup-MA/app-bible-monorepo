@@ -14,6 +14,7 @@ import AppleEmailUnavailable from "./pages/AppleEmailUnavailable.js"
 import Versions from "./pages/Versions.js"
 
 import App from "./App"
+import AuthAnalytics from "./components/AuthAnalytics.js"
 
 import "./styles/General.css"
 

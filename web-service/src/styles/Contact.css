@@ -34,9 +34,34 @@
     text-decoration-line: underline;
 }
 
+.support-email {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    color: black;
+}
+
+.support-email button {
+    all: unset;
+    display: inline-flex;
+    cursor: pointer;
+    color: black;
+}
+
+.support-email button svg {
+    width: 0.8em;
+    height: 0.8em;
+}
+
 .support, .contact {
     display: flex;
     justify-content: space-between;
+}
+
+.contact-section h1 {
+    font-size: 2em;
+    font-weight: inherit;
+    margin: 1em 0;
 }
 
 .contact-section p:not(:first-child) {
