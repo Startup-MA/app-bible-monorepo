@@ -47,6 +47,7 @@ function Contact() {
 
 
     const [isSuccess, setIsSuccess] = useState(false)
+    const [emailCopied, setEmailCopied] = useState(false)
 
     const clearTicket = () => {
         setName("")
@@ -88,6 +89,25 @@ function Contact() {
         }
 
         return 1
+    }
+
+    const copySupportEmail = async () => {
+        const supportEmail = process.env.REACT_APP_SUPPORT_EMAIL
+        try {
+            await navigator.clipboard.writeText(supportEmail)
+        } catch {
+            const field = document.createElement("textarea")
+            field.value = supportEmail
+            field.setAttribute("readonly", "")
+            field.style.position = "fixed"
+            field.style.left = "-9999px"
+            document.body.appendChild(field)
+            field.select()
+            document.execCommand("copy")
+            field.remove()
+        }
+        setEmailCopied(true)
+        setTimeout(() => setEmailCopied(false), 2000)
     }
 
     const createTicket = () => {
@@ -222,7 +242,21 @@ function Contact() {
                         <div className="support">
                             <div>
                                 <p>Prefer email?</p>
-                                <p><a href={`mailto:${process.env.REACT_APP_SUPPORT_EMAIL}`}>{process.env.REACT_APP_SUPPORT_EMAIL}</a></p>
+                                <p className="support-email">
+                                    <span>{process.env.REACT_APP_SUPPORT_EMAIL}</span>
+                                    <button type="button" onClick={copySupportEmail} aria-label={emailCopied ? "Email copied" : "Copy email address"}>
+                                        {emailCopied ? (
+                                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                                <path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                            </svg>
+                                        ) : (
+                                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                                <rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" strokeWidth="2"/>
+                                                <path d="M6 16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                                            </svg>
+                                        )}
+                                    </button>
+                                </p>
                             </div>
                             <div>
                                 <p>Need a quick answer?</p>

@@ -184,6 +184,7 @@
 	padding-left: 5em;
 	padding-right: 5em;
 	background-color: transparent;
+	cursor: pointer;
 }
 
 .section-4 #Freemium button:hover {
@@ -241,6 +242,7 @@
 	padding-left: 2.5em;
 	padding-right: 2.5em;
 	background-color: transparent;
+	cursor: pointer;
 }
 
 .section-5 #ContactUs button:hover {
