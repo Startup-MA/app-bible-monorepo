@@ -61,8 +61,9 @@
 
 .section-1 .title {
 	font-size: 3em;
+	font-weight: inherit;
 	margin-top: 0em;
-
+	margin-bottom: 1em;
 }
 
 .section-1 .plot {
@@ -87,6 +88,7 @@
 
 .section-2 .title {
 	font-size: 3em;
+	font-weight: inherit;
 	margin-top: 0em;
 	margin-bottom: 1em;
 }
@@ -129,8 +131,9 @@
 
 .section-3 .title {
 	font-size: 3em;
+	font-weight: inherit;
 	margin-top: 0em;
-
+	margin-bottom: 1em;
 }
 
 .section-3 .plot {
@@ -145,7 +148,7 @@
 	justify-content: space-evenly;
 	margin-top: 15em;
 	height: 140vh;
-	background-image: url("../assets/Marriage\ of\ the\ Virgin.png");
+	background-image: url("../assets/Marriage\ of\ the\ Virgin.jpg");
 	background-position: center;
 	background-size: cover;
 	background-repeat: no-repeat;

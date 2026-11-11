@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router"
 import { useNavigate } from "react-router-dom"
 
 import Header from "../components/Header.js"
+import Seo from "../components/Seo.js"
 import Footer from "../components/Footer.js"
 import Error from "../components/Error.js"
 import Loader from "../components/Loader.js"
@@ -174,6 +175,7 @@ function VerifyEmailPage() {
 
     return (
         <>
+            <Seo title="Verify your email — The Bible" description="This page is not part of the public site." index={false} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
             <Login isOpen={isLogin} setIsLogin={setIsLogin} setIsSignUp={setIsSignUp} setIsReset={setIsReset} onClose={() => setIsLogin(false)}/>

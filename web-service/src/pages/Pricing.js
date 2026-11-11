@@ -3,6 +3,7 @@ import { Link  } from "react-router"
 import { useNavigate, useLocation } from "react-router-dom"
 
 import Header from "../components/Header.js"
+import Seo, { pricingSeo } from "../components/Seo.js"
 import Footer from "../components/Footer.js"
 import Error from "../components/Error.js"
 import Loader from "../components/Loader.js"
@@ -378,6 +379,7 @@ function Pricing() {
 
     return (
         <>
+            <Seo title={pricingSeo.title} description={pricingSeo.description} path={pricingSeo.path} />
             <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
@@ -391,7 +393,7 @@ function Pricing() {
             )}
             <div className="pricing-content">
                 <div className="title">
-                    <p>Choose your plan</p>
+                    <h1>Choose your plan</h1>
                 </div>
                 <div className="pricing-toggle">
                     <input type="radio" name="plan" value="month" onChange={changeBillingCycle} checked={monthlyChecked} id="Monthly"/><label htmlFor="Monthly">Monthly</label>
@@ -404,7 +406,7 @@ function Pricing() {
                                 <h3>Basic</h3>
                             </div>
                             <div className="plan-price">
-                                <h1 id="basic-price">Free</h1>
+                                <p className="price-figure" id="basic-price">Free</p>
                             </div>
                             {isUserLoggedIn ? (
                                 <button  className="plan-buy" style={(!isNoSubscription && subscriptionStatus !== "canceled") || isSubscriptionLoadingError ? {visibility: "hidden"} : {}}>
@@ -435,7 +437,7 @@ function Pricing() {
                                 </div>
                                 <div>
                                     <img src={Planet} alt="Planet"/>
-                                    <p>35 languages</p>
+                                    <p>33 languages</p>
                                 </div>
                             </div>
                         </div>
@@ -596,7 +598,7 @@ function Pricing() {
                                 <input type="radio" name="premium-plan" value="premium-year" onChange={changeBillingCycle} checked={!monthlyChecked} id="PremiumYearly"/><label htmlFor="PremiumYearly">Yearly</label>
                             </div>
                             <div className="plan-price">
-                                <h1 id="premium-price">{premiumPriceLabel || "Unavailable"}</h1>
+                                <p className="price-figure" id="premium-price">{premiumPriceLabel || "Unavailable"}</p>
                             </div>
                             {isUserLoggedIn ? (
                                 isNoSubscription || subscriptionStatus === "canceled"  ? (
@@ -658,7 +660,7 @@ function Pricing() {
                                     <img src={PersonalContent} alt="Custom content"/>
                                 </div>
                                 <div>
-                                    <h1>Frescoes</h1>
+                                    <p className="fresco-label">Frescoes</p>
                                 </div>
                             </div>
                         </div>
@@ -668,7 +670,7 @@ function Pricing() {
                 )}
                 <div className="FAQ-section" id="FAQs">
                     <div className="title">
-                        <h4>FAQs</h4>
+                        <h2>FAQs</h2>
                     </div>
                     <div className="questions">
                         <div className="section">
@@ -718,7 +720,7 @@ function Pricing() {
                                 </label>
                             </div>
                             <div className="answer">
-                                <p>By wisdom</p>
+                                <p>Paid plans are not refundable. If you cancel, you keep Premium until the end of the period you have already paid for. If you were charged by mistake, <Link to="/contact">contact us</Link>.</p>
                             </div>
                         </div>
                         <div className="section">

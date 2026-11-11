@@ -39,6 +39,12 @@
     justify-content: space-between;
 }
 
+.contact-section h1 {
+    font-size: 1em;
+    font-weight: inherit;
+    margin: 1em 0;
+}
+
 .contact-section p:not(:first-child) {
     color: #868686;
 }

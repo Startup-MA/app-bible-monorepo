@@ -5,6 +5,7 @@ import { HashLink } from "react-router-hash-link"
 import axios from "axios"
 
 import Header from "../components/Header.js"
+import Seo, { contactSeo } from "../components/Seo.js"
 import Footer from "../components/Footer.js"
 import Loader from "../components/Loader.js"
 import Error from "../components/Error.js"
@@ -30,7 +31,7 @@ function Contact() {
     const [isSignUp, setIsSignUp] = useState(false)
     const [isLogin, setIsLogin] = useState(false)
     const [isReset, setIsReset] = useState(false)
-    const [isLoaded, setIsLoaded] = useState(false)
+    const [isLoaded, setIsLoaded] = useState(true)
     const [isPersonalInfo, setIsPersonalInfo] = useState(false)
 
     const [name, setName] = useState("")
@@ -203,6 +204,7 @@ function Contact() {
 
     return (
         <>
+            <Seo title={contactSeo.title} description={contactSeo.description} path={contactSeo.path} />
             <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
@@ -219,7 +221,7 @@ function Contact() {
                         <div className="support">
                             <div>
                                 <p>Prefer email?</p>
-                                <p>{process.env.REACT_APP_SUPPORT_EMAIL}</p>
+                                <p><a href={`mailto:${process.env.REACT_APP_SUPPORT_EMAIL}`}>{process.env.REACT_APP_SUPPORT_EMAIL}</a></p>
                             </div>
                             <div>
                                 <p>Need a quick answer?</p>
@@ -228,7 +230,7 @@ function Contact() {
                         </div>
                         <div className="contact">
                             <div className="contact-section" ref={targetRef}>
-                                <p>Leave us your request</p>
+                                <h1>Leave us your request</h1>
                                 <p>No bots here — just a few developers and a lot of tea. We promise a human will read your message as soon as possible!</p>
                                 { validationError ? (
                                     <p className="ticket-validation-error">{validationError}</p>

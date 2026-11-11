@@ -5,9 +5,9 @@ import "../styles/Footer.css"
 function Footer() {
     return (
         <>
-            <div className="footer">
-                <img src={Logo} alt="Logo"/>
-            </div>
+            <footer className="footer">
+                <img src={Logo} alt="The Bible" loading="lazy" decoding="async"/>
+            </footer>
         </>
     )
 }

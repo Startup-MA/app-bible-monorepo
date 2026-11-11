@@ -1,8 +1,8 @@
-import { initializePaddle } from "@paddle/paddle-js"
 import { useState, useEffect } from "react"
 import { Link } from "react-router"
 
 import Header from "../components/Header.js"
+import Seo from "../components/Seo.js"
 import Footer from "../components/Footer.js"
 import Error from "../components/Error.js"
 import Loader from "../components/Loader.js"
@@ -369,7 +369,8 @@ function Billing() {
     }, [])
 
     return (
-        <>    
+        <>
+            <Seo title="Billing — The Bible" description="This page is not part of the public site." index={false} />
             <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
