@@ -143,7 +143,7 @@
 }
 
 .premium .features img {
-    width: 150px;
+    width: 180px;
 }
 
 .premium .features {
@@ -310,68 +310,84 @@ input[value="premium-year"]:checked + label[for="PremiumYearly"] {
 
 .question p {
     font-size: 1.5em;
+    margin-top: 24px;
+    margin-bottom: 24px;
 }
 
 .question img {
     width: 14px;
     margin-top: 2em;
+    transition: transform 0.35s ease;
+}
+
+.section input:checked ~ .question img {
+    transform: rotate(180deg);
 }
 
 .answer {
     width: 90%;
-    display: none;
+    display: grid;
+    grid-template-rows: 0fr;
+    align-items: start;
+    overflow: hidden;
+    transition: grid-template-rows 0.35s ease;
 }
 
-#arrow-1:checked ~ div[class="answer"] {
-    display: flex;
+.section input:checked ~ .answer {
+    grid-template-rows: 1fr;
 }
 
-#arrow-1:checked ~ div[class="question"] p {
-    margin-bottom: 0;
+.answer > div {
+    min-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: visibility 0.35s;
 }
 
-#arrow-2:checked ~ div[class="answer"] {
-    display: flex;
-}
-
-#arrow-2:checked ~ div[class="question"] p {
-    margin-bottom: 0;
-}
-
-#arrow-3:checked ~ div[class="answer"] {
-    display: flex;
-}
-
-#arrow-3:checked ~ div[class="question"] p {
-    margin-bottom: 0;
-}
-
-#arrow-4:checked ~ div[class="answer"] {
-    display: flex;
-}
-
-#arrow-4:checked ~ div[class="question"] p {
-    margin-bottom: 0;
-}
-
-#arrow-5:checked ~ div[class="answer"] {
-    display: flex;
-}
-
-#arrow-5:checked ~ div[class="question"] p {
-    margin-bottom: 0;
+.section input:checked ~ .answer > div {
+    visibility: visible;
+    transition: visibility 0s;
 }
 
 .answer p {
     color: #868686;
-    margin-top: 2em;
-    margin-bottom: 2em;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 24px;
     font-size: 1rem;
 }
 
-.answer a {
-    margin-top: 2em;
-    margin-bottom: 2em;
+.answer > div > a {
+    display: block;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .answer,
+    .answer > div,
+    .question img {
+        transition: none;
+    }
+}
+
+.answer .contact-button {
+    font-family: 'Inria Serif', serif;
+    border: 1px solid #868686;
+    border-radius: 10px;
+    font-size: 1.1em;
+    color: #868686;
+    padding: 0.35em 1.6em;
+    background-color: white;
+    cursor: pointer;
+}
+
+.answer .contact-button:hover {
+    background-color: white;
+    border-color: #6e6e6e;
+    color: #6e6e6e;
+    transition: linear 0.1s;
 }
 
 @media screen and (max-width: 1300px) {

@@ -24,6 +24,18 @@ export const contactSeo = {
     path: "/contact"
 }
 
+export const privacySeo = {
+    title: "Privacy Policy | The Bible",
+    description: "How The Bible collects, uses, and shares personal information on the website and in the apps.",
+    path: "/privacy"
+}
+
+export const termsSeo = {
+    title: "Terms and Conditions | The Bible",
+    description: "The terms for using The Bible on the website and Bible on iOS and Android, including subscriptions and refunds.",
+    path: "/terms"
+}
+
 const homeStructuredData = {
     "@context": "https://schema.org",
     "@graph": [

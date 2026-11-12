@@ -443,7 +443,7 @@ function Profile() {
                                             </select>
                                             <select value={age} style={ageInvalid ? {border: "1px solid #E04343"} : {}} name="age" onChange={event => onInputChange(event, setAge)} required>
                                                 <option value="" disabled defaultValue hidden>age</option>
-                                                {[...Array(121).keys()].slice(1).map((item, index) => 
+                                                {[...Array(121).keys()].slice(16).map((item, index) => 
                                                     <option key={index} value={item}>{item}</option>
                                                 )}
                                             </select>

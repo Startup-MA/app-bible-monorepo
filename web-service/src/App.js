@@ -24,6 +24,7 @@ import ArtGallery from "./assets/ArtGallery.svg"
 import Logo from "./assets/Logo.svg"
 
 import "./styles/Home.css"
+import "./styles/Footer.css"
 
 function App() {
     const [isUserLoggedIn, setIsUserLoggedIn] = useState(false)
@@ -200,8 +201,13 @@ function App() {
                             <p>Do you have any <br/>questions?</p>
                             <Link  to="/contact"><button >Contact us</button></Link>
                         </div>
-                        <div>
+                        <div className="home-brand">
                             <img src={Logo} alt="The Bible" loading="lazy" decoding="async"/>
+                            <nav className="policy-links">
+                                <Link to="/terms">Terms and Conditions</Link>
+                                <span className="footer-divider" aria-hidden="true"></span>
+                                <Link to="/privacy">Privacy Policy</Link>
+                            </nav>
                         </div>
                     </div>
                 </div>

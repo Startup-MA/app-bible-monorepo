@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
+import { Link } from "react-router"
 
 import Error from "../components/Error.js"
 import Loader from "../components/Loader.js"
@@ -225,6 +226,7 @@ function SignUp({isOpen, setIsSignUp, setIsLogin, onClose}) {
                                         </div>
                                     <p>Have an account? <span onClick={goToLogin}><u>Log in</u></span></p>
                                 </div>
+                                <p className="auth-terms">By continuing, you agree to the <Link to="/terms">Terms and Conditions</Link> and the <Link to="/privacy">Privacy Policy</Link>.</p>
                             </>
                         ) : (
                             <Loader height={"50vh"}/>
