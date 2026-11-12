@@ -45,7 +45,7 @@ const legalPages = [
         source: path.join(__dirname, "..", "src", "pages", "Privacy.js"),
         title: "Privacy Policy | The Bible",
         description: "How The Bible collects, uses, and shares personal information on the website and in the apps.",
-        path: "/privacy",
+        path: "/privacy.html",
         requiredText: "Personal Data"
     },
     {
@@ -53,7 +53,7 @@ const legalPages = [
         source: path.join(__dirname, "..", "src", "pages", "Terms.js"),
         title: "Terms and Conditions | The Bible",
         description: "The terms for using The Bible on the website and Bible on iOS and Android, including subscriptions and refunds.",
-        path: "/terms",
+        path: "/terms.html",
         requiredText: "Terms and Conditions"
     }
 ]
@@ -134,6 +134,17 @@ for (const page of legalPages) {
         "</head>",
         `    <link rel="canonical" href="${origin}${page.path}" />\n    </head>`
     )
+
+    const appScript = /<script defer(?:="defer")? src="\/static\/js\/[^"]+"><\/script>/g
+    if (!appScript.test(pageHtml)) {
+        throw new Error(`${page.file} is missing the app script`)
+    }
+    appScript.lastIndex = 0
+    pageHtml = pageHtml.replace(appScript, "")
+
+    if (pageHtml.includes("/static/js/")) {
+        throw new Error(`${page.file} still loads the app, which would replace the policy`)
+    }
 
     fs.writeFileSync(path.join(buildDir, page.file), pageHtml)
 }
