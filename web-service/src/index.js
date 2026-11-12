@@ -5,6 +5,8 @@ import { BrowserRouter, Routes, Route  } from "react-router"
 import ResetPage from "./pages/ResetPage.js"
 import Pricing from "./pages/Pricing.js"
 import Contact from "./pages/Contact.js"
+import Privacy from "./pages/Privacy.js"
+import Terms from "./pages/Terms.js"
 import Profile from "./pages/Profile.js"
 import Billing from "./pages/Billing.js"
 import Tickets from "./pages/Tickets.js"
@@ -34,6 +36,8 @@ root.render(
                     <Route path="/dashboard/billing" element={<Billing />}/>
                     <Route path="/pricing" element={<Pricing/>}/>
                     <Route path="/contact" element={<Contact/>}/>
+                    <Route path="/privacy" element={<Privacy/>}/>
+                    <Route path="/terms" element={<Terms/>}/>
                     <Route path="/verifyEmail/:uuid" element={<VerifyEmailPage/>}/>
                     <Route path="/apple-email-unavailable" element={<AppleEmailUnavailable/>}/>
                     <Route path="/reset/:uuid" element={<ResetPage/>}/>

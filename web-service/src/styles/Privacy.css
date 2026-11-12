@@ -1,0 +1,84 @@
+body {
+    background-color: #fff;
+    color: #111;
+}
+
+body:has(.legal-content) {
+    scrollbar-width: thin;
+    scrollbar-color: #c4c4c4 #fff;
+}
+
+body:has(.legal-content)::-webkit-scrollbar {
+    display: block;
+    width: 10px;
+}
+
+body:has(.legal-content)::-webkit-scrollbar-track {
+    background: #fff;
+}
+
+body:has(.legal-content)::-webkit-scrollbar-thumb {
+    background: #c4c4c4;
+    border-radius: 10px;
+}
+
+.legal-content {
+    max-width: 42rem;
+    margin: 3em auto 0;
+    padding: 0 1.5rem 4rem;
+    background-color: #fff;
+    color: #111;
+}
+
+.legal-content h1 {
+    font-size: 2.5em;
+    font-weight: 400;
+    margin: 0 0 0.4em;
+    color: #111;
+}
+
+.legal-content .updated {
+    color: #868686;
+    margin-top: 0;
+}
+
+.legal-content h2 {
+    font-size: 1.5em;
+    font-weight: 400;
+    margin: 2.2em 0 0.6em;
+}
+
+.legal-content h3 {
+    font-size: 1.15em;
+    font-weight: 400;
+    margin: 1.6em 0 0.4em;
+}
+
+.legal-content h4 {
+    font-size: 1em;
+    font-weight: 400;
+    margin: 1.4em 0 0.4em;
+}
+
+.legal-content p,
+.legal-content li {
+    line-height: 1.65;
+}
+
+.legal-content a {
+    color: black;
+}
+
+.legal-content ul {
+    padding-left: 1.2em;
+}
+
+.legal-content li + li {
+    margin-top: 0.45em;
+}
+
+@media screen and (max-width: 600px) {
+    .legal-content h1 {
+        font-size: 2em;
+    }
+}
