@@ -7,12 +7,15 @@
     justify-content: safe center;
     align-items: center;
     align-items: safe center;
+    overflow-x: hidden;
     overflow-y: auto;
     border: 0px solid black;
     border-radius: 10px;
     margin:auto;
     padding: 0!important;
+    max-width: 100%;
     max-height: 100dvh;
+    box-sizing: border-box;
 }
 
 .pop-up-background::backdrop {

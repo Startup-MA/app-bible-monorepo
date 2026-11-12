@@ -107,11 +107,11 @@
     }
     
     .menu { 
-        width: 100vw;
         position: absolute;
-        left: 0px;
-        top: -16px;
-        height: 105vh;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 100dvh;
         z-index: 2;
         background-color: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(4px);
@@ -122,6 +122,7 @@
         justify-content: start;
         align-items: center;
         min-width: 300px;
+        height: 100%;
         padding-left: 0;
         background: white;
         margin-bottom: 0;
