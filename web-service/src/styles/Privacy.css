@@ -67,6 +67,7 @@ body:has(.legal-content)::-webkit-scrollbar-thumb {
 
 .legal-content a {
     color: black;
+    overflow-wrap: anywhere;
 }
 
 .legal-content ul {
