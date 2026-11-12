@@ -214,6 +214,11 @@
         padding: 0;
     }
 
+    .auth-form-close img {
+        margin-top: 1.25em;
+        margin-right: 1.25em;
+    }
+
     .auth-form-inputs, .auth-form-controlls {
         width: 80%;
     }

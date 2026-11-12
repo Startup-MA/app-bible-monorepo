@@ -37,7 +37,9 @@ root.render(
                     <Route path="/pricing" element={<Pricing/>}/>
                     <Route path="/contact" element={<Contact/>}/>
                     <Route path="/privacy" element={<Privacy/>}/>
+                    <Route path="/privacy.html" element={<Privacy/>}/>
                     <Route path="/terms" element={<Terms/>}/>
+                    <Route path="/terms.html" element={<Terms/>}/>
                     <Route path="/verifyEmail/:uuid" element={<VerifyEmailPage/>}/>
                     <Route path="/apple-email-unavailable" element={<AppleEmailUnavailable/>}/>
                     <Route path="/reset/:uuid" element={<ResetPage/>}/>
