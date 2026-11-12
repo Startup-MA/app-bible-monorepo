@@ -152,8 +152,8 @@ for (const page of legalPages) {
         .replace(/<script>function gtag\(\)\{[\s\S]*?<\/script>/, "")
         .replace(/<noscript>[\s\S]*?<\/noscript>/, "")
 
-    if (pageHtml.includes("Cookiebot") || pageHtml.includes("googletagmanager") || pageHtml.includes("<noscript>")) {
-        throw new Error(`${page.file} still includes scripts or the home-page notice`)
+    if (pageHtml.includes('id="Cookiebot"') || pageHtml.includes("googletagmanager.com/gtag") || pageHtml.includes("<noscript>")) {
+        throw new Error(`${page.file} still includes the cookie banner, analytics, or the home-page notice`)
     }
 
     if (!pageHtml.includes("Google user data") && page.file === "privacy.html") {
