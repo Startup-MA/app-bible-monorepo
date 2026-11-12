@@ -146,5 +146,19 @@ for (const page of legalPages) {
         throw new Error(`${page.file} still loads the app, which would replace the policy`)
     }
 
+    pageHtml = pageHtml
+        .replace(/<script id="Cookiebot"[\s\S]*?<\/script>/, "")
+        .replace(/<script async src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-0H1HBZ3M8E"><\/script>/, "")
+        .replace(/<script>function gtag\(\)\{[\s\S]*?<\/script>/, "")
+        .replace(/<noscript>[\s\S]*?<\/noscript>/, "")
+
+    if (pageHtml.includes('id="Cookiebot"') || pageHtml.includes("googletagmanager.com/gtag") || pageHtml.includes("<noscript>")) {
+        throw new Error(`${page.file} still includes the cookie banner, analytics, or the home-page notice`)
+    }
+
+    if (!pageHtml.includes("Google user data") && page.file === "privacy.html") {
+        throw new Error("privacy.html is missing the Google user data section")
+    }
+
     fs.writeFileSync(path.join(buildDir, page.file), pageHtml)
 }

@@ -115,6 +115,9 @@ function Privacy() {
                     <p>This Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your information when You use the Service and tells You about Your privacy rights and how the law protects You.</p>
                     <p>We use Your Personal Data to provide and improve the Service. We collect, use, and disclose Your information as described in this Privacy Policy and, where required by applicable law, only where We have a valid legal basis to do so, including Your consent (where consent is required).</p>
 
+                    <h2>Google user data</h2>
+                    <p>If You sign in with Google, We access two pieces of Google user data: Your email address and Your Google account identifier. We use them only to create Your account and to sign You in. We store them with Your account until You delete the account. We do not use Google user data for advertising, and We do not sell it. We do not share it except with the service providers and in the situations described in this Privacy Policy. We do not use Google user data for any other purpose.</p>
+
                     <h2>Interpretation and Definitions</h2>
                     <h3>Interpretation</h3>
                     <p>The words whose initial letters are capitalized have meanings defined under the following conditions. The following definitions shall have the same meaning regardless of whether they appear in singular or in plural.</p>
