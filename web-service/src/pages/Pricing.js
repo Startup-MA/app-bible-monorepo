@@ -745,7 +745,7 @@ function Pricing() {
                             </div>
                             <div className="answer">
                                 <div>
-                                <p>If you would like your money back, the store that charged you is the one that can approve it. On the website, ask <a href="https://paddle.net">Paddle</a>. On iPhone, ask <a href="https://reportaproblem.apple.com">Apple</a>. On Android, ask <a href="https://support.google.com/googleplay/answer/15574897">Google Play</a>. Cancelling stops the next charge, but it does not return money you have already paid.<br /><br />The details are in the <Link to="/terms">Terms and Conditions</Link>.</p>
+                                <p>If you would like your money back, the store that charged you is the one that can approve it. On the website, ask <a href="https://paddle.net">Paddle</a>. On iPhone, ask <a href="https://reportaproblem.apple.com">Apple</a>. On Android, ask <a href="https://support.google.com/googleplay/answer/15574897">Google Play</a>. Cancelling stops the next charge, but it does not return money you have already paid.<br /><br />The details are in the <Link to="/terms.html">Terms and Conditions</Link>.</p>
                                 </div>
                             </div>
                         </div>

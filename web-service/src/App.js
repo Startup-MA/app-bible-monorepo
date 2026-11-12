@@ -204,9 +204,9 @@ function App() {
                         <div className="home-brand">
                             <img src={Logo} alt="The Bible" loading="lazy" decoding="async"/>
                             <nav className="policy-links">
-                                <Link to="/terms">Terms and Conditions</Link>
+                                <Link to="/terms.html">Terms and Conditions</Link>
                                 <span className="footer-divider" aria-hidden="true"></span>
-                                <Link to="/privacy">Privacy Policy</Link>
+                                <Link to="/privacy.html">Privacy Policy</Link>
                             </nav>
                         </div>
                     </div>

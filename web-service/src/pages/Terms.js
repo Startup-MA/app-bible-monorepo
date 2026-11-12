@@ -136,7 +136,7 @@ function Terms() {
                     <p>Your access to and use of the Service is conditioned on Your acceptance of and compliance with these Terms and Conditions. These Terms and Conditions apply to all visitors, users and others who access or use the Service.</p>
                     <p>By accessing or using the Service You agree to be bound by these Terms and Conditions. If You disagree with any part of these Terms and Conditions then You may not access the Service.</p>
                     <p>Anyone may read and listen to the Bible in the Service. An account, a profile, and a contact message are not intended for anyone under 16. If You are under 16, do not create an account and do not send Us a contact message.</p>
-                    <p>Your access to and use of the Service is also subject to Our <Link to="/privacy">Privacy Policy</Link>, which describes how We collect, use, and disclose personal information. Please read Our Privacy Policy carefully before using Our Service.</p>
+                    <p>Your access to and use of the Service is also subject to Our <Link to="/privacy.html">Privacy Policy</Link>, which describes how We collect, use, and disclose personal information. Please read Our Privacy Policy carefully before using Our Service.</p>
 
                     <h2>Accounts</h2>
                     <p>You can create an account with an email address, or by signing in with Google or Apple. The name, age, sex, and country fields can be skipped. The account can be created with an email address alone.</p>
