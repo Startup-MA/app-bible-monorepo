@@ -105,17 +105,16 @@
 }
 
 .auth-terms {
-    width: calc(100% + 2.5em);
+    width: 100%;
+    max-width: 100%;
     box-sizing: border-box;
-    margin-top: auto;
-    margin-bottom: 0;
-    margin-left: -1.25em;
-    margin-right: -1.25em;
-    padding: 1.5em 0 0;
+    margin: auto 0 0;
+    padding: 1.5em 1.25em 0;
     color: #868686;
     font-size: 0.8em;
     line-height: 1.45;
     text-align: center;
+    overflow-wrap: anywhere;
 }
 
 .auth-terms a {
@@ -220,11 +219,6 @@
     }
 
     .auth-terms {
-        width: 100%;
-        margin-left: 0;
-        margin-right: 0;
-        padding-left: 1.25em;
-        padding-right: 1.25em;
         padding-bottom: 1.5em;
     }
     

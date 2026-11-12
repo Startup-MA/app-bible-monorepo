@@ -38,3 +38,102 @@ const nextHtml = html.replace(
 )
 
 fs.writeFileSync(indexPath, nextHtml)
+
+const legalPages = [
+    {
+        file: "privacy.html",
+        source: path.join(__dirname, "..", "src", "pages", "Privacy.js"),
+        title: "Privacy Policy | The Bible",
+        description: "How The Bible collects, uses, and shares personal information on the website and in the apps.",
+        path: "/privacy",
+        requiredText: "Personal Data"
+    },
+    {
+        file: "terms.html",
+        source: path.join(__dirname, "..", "src", "pages", "Terms.js"),
+        title: "Terms and Conditions | The Bible",
+        description: "The terms for using The Bible on the website and Bible on iOS and Android, including subscriptions and refunds.",
+        path: "/terms",
+        requiredText: "Terms and Conditions"
+    }
+]
+
+function legalArticle(sourcePath) {
+    const source = fs.readFileSync(sourcePath, "utf8")
+    const start = source.indexOf('<article className="legal-content">')
+    const end = source.indexOf("</article>", start)
+
+    if (start === -1 || end === -1) {
+        throw new Error(`${sourcePath} is missing the legal article`)
+    }
+
+    return source.slice(start, end + "</article>".length)
+        .replaceAll("className=", "class=")
+        .replace(/<Link to="([^"]+)">/g, '<a href="$1">')
+        .replaceAll("</Link>", "</a>")
+}
+
+function withTag(html, pattern, replacement, label) {
+    if (!pattern.test(html)) {
+        throw new Error(`index.html is missing ${label}`)
+    }
+
+    pattern.lastIndex = 0
+    return html.replace(pattern, replacement)
+}
+
+for (const page of legalPages) {
+    const article = legalArticle(page.source)
+
+    if (article.includes("className=") || article.includes("<Link") || !article.includes(page.requiredText)) {
+        throw new Error(`${page.file} was not converted into readable HTML`)
+    }
+
+    let pageHtml = nextHtml
+    pageHtml = withTag(pageHtml, /<title>[^<]*<\/title>/, `<title>${page.title}</title>`, "the title")
+    pageHtml = withTag(
+        pageHtml,
+        /<meta name="description" content="[^"]*"\s*\/?>/,
+        `<meta name="description" content="${page.description}" />`,
+        "the description"
+    )
+    pageHtml = withTag(
+        pageHtml,
+        /<meta property="og:title" content="[^"]*"\s*\/?>/,
+        `<meta property="og:title" content="${page.title}" />`,
+        "the Open Graph title"
+    )
+    pageHtml = withTag(
+        pageHtml,
+        /<meta property="og:description" content="[^"]*"\s*\/?>/,
+        `<meta property="og:description" content="${page.description}" />`,
+        "the Open Graph description"
+    )
+    pageHtml = withTag(
+        pageHtml,
+        /<meta name="twitter:title" content="[^"]*"\s*\/?>/,
+        `<meta name="twitter:title" content="${page.title}" />`,
+        "the Twitter title"
+    )
+    pageHtml = withTag(
+        pageHtml,
+        /<meta name="twitter:description" content="[^"]*"\s*\/?>/,
+        `<meta name="twitter:description" content="${page.description}" />`,
+        "the Twitter description"
+    )
+    pageHtml = pageHtml.replace(
+        '<div id="root"></div>',
+        `<div id="root">${article}</div>`
+    )
+
+    if (!pageHtml.includes(page.requiredText) || pageHtml.includes('<div id="root"></div>')) {
+        throw new Error(`${page.file} does not include the policy text`)
+    }
+
+    pageHtml = pageHtml.replace(
+        "</head>",
+        `    <link rel="canonical" href="${origin}${page.path}" />\n    </head>`
+    )
+
+    fs.writeFileSync(path.join(buildDir, page.file), pageHtml)
+}
