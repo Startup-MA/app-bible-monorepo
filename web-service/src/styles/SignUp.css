@@ -104,6 +104,29 @@
     margin-top: 0;
 }
 
+.auth-terms {
+    width: calc(100% + 2.5em);
+    box-sizing: border-box;
+    margin-top: auto;
+    margin-bottom: 0;
+    margin-left: -1.25em;
+    margin-right: -1.25em;
+    padding: 1.5em 0 0;
+    color: #868686;
+    font-size: 0.8em;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.auth-terms a {
+    color: #868686;
+    text-decoration: underline;
+}
+
+.auth-terms a:hover {
+    color: black;
+}
+
 .auth-form-controlls button:first-child img {
     width: 30px;
 }
@@ -194,6 +217,15 @@
 
     .auth-form-inputs, .auth-form-controlls {
         width: 80%;
+    }
+
+    .auth-terms {
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+        padding-left: 1.25em;
+        padding-right: 1.25em;
+        padding-bottom: 1.5em;
     }
     
 }

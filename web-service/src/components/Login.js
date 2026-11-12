@@ -222,6 +222,7 @@ function Login({isOpen, setIsLogin, setIsSignUp, setIsReset, onClose}) {
                                     </div>
                                     <p>Forgot your password? <span onClick={goToReset}>Reset</span></p>
                                 </div>
+                                <p className="auth-terms">By continuing, you agree to the <Link to="/terms">Terms and Conditions</Link> and the <Link to="/privacy">Privacy Policy</Link>.</p>
                             </>
                         ) : (
                             <Loader height={"50vh"}/>

@@ -288,7 +288,7 @@ function PersonalInfo({isOpen, setIsSignUp, setIsLogin, setIsUserLoggedIn, onClo
                                     </select>
                                     <select value={age} style={ageInvalid ? {border: "1px solid #E04343"} : {}} name="age" onChange={handleInputChange(setAge)} required>
                                         <option value="" disabled defaultValue hidden>age</option>
-                                        {[...Array(121).keys()].slice(1).map((item, index) => 
+                                        {[...Array(121).keys()].slice(16).map((item, index) => 
                                             <option key={index} value={item}>{item}</option>
                                         )}
                                     </select>

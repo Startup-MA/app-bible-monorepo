@@ -38,12 +38,12 @@ const ageSchema = Joi.number()
     .positive()
     .integer()
     .required()
-    .min(1)
+    .min(16)
     .max(122)
     .messages({
         "number.base": "Age must be a number",
         "number.empty": "Age connot be empty",
-        "number.min": "Age must be minimum 1",
+        "number.min": "Age must be minimum 16",
         "number.max": "Age must be maximum 122",
         "any.required": "Age is required"
     })
