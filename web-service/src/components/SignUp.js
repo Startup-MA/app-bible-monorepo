@@ -226,7 +226,7 @@ function SignUp({isOpen, setIsSignUp, setIsLogin, onClose}) {
                                         </div>
                                     <p>Have an account? <span onClick={goToLogin}><u>Log in</u></span></p>
                                 </div>
-                                <p className="auth-terms">By continuing, you agree to the <Link to="/terms">Terms and Conditions</Link> and the <Link to="/privacy">Privacy Policy</Link>.</p>
+                                <p className="auth-terms">By continuing, you agree to the <Link to="/terms.html">Terms and Conditions</Link> and the <Link to="/privacy.html">Privacy Policy</Link>.</p>
                             </>
                         ) : (
                             <Loader height={"50vh"}/>
