@@ -33,6 +33,10 @@ body:has(.legal-content)::-webkit-scrollbar-thumb {
     height: auto;
 }
 
+.legal-home + .legal-content {
+    margin-top: 5em;
+}
+
 .legal-content {
     max-width: 42rem;
     margin: 3em auto 0;
@@ -89,16 +93,20 @@ body:has(.legal-content)::-webkit-scrollbar-thumb {
     margin-top: 0.45em;
 }
 
-.legal-home + .legal-content {
-    margin-top: 2em;
+@media screen and (max-width: 1050px) {
+    .legal-home img {
+        width: 230px;
+    }
 }
 
 @media screen and (max-width: 600px) {
-    .legal-home img {
-        width: 175px;
-    }
-
     .legal-content h1 {
         font-size: 2em;
+    }
+}
+
+@media screen and (max-width: 500px) {
+    .legal-home img {
+        width: 175px;
     }
 }
