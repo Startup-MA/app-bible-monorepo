@@ -697,13 +697,13 @@ function Pricing() {
                             <input type="checkbox" id="arrow-2" checked={openFaq === "arrow-2"} onChange={() => toggleFaq("arrow-2")}/>
                             <div className="question">
                                 <label htmlFor="arrow-2">
-                                    <p>Do you have a free trial?</p>
+                                    <p>Do I need an account?</p>
                                     <img src={SectionArrow} alt="Arrow"/>
                                 </label>
                             </div>
                             <div className="answer">
                                 <div>
-                                <p>A new subscriber gets one 7-day free trial of the yearly Premium plan. The monthly plan has no trial. When the 7 days end, the yearly subscription starts and the payment method is charged, unless you cancel before the trial ends.</p>
+                                <p>No. Anyone can read and listen to the Bible without an account. An account keeps your notes, highlights, bookmarks, and prayers in sync across your devices, and you need one for Premium.</p>
                                 </div>
                             </div>
                         </div>
@@ -711,13 +711,13 @@ function Pricing() {
                             <input type="checkbox" id="arrow-3" checked={openFaq === "arrow-3"} onChange={() => toggleFaq("arrow-3")}/>
                             <div className="question">
                                 <label htmlFor="arrow-3">
-                                    <p>How do I change my subscription plan?</p>
+                                    <p>Does Premium work on the website and in the apps?</p>
                                     <img src={SectionArrow} alt="Arrow"/>
                                 </label>
                             </div>
                             <div className="answer">
                                 <div>
-                                <p>On the website, switch between the monthly and yearly Premium plan on this page. On iPhone, change the plan in your Apple ID subscription settings. On Android, change it in Google Play subscriptions.</p>
+                                <p>Yes. Premium belongs to your account, so it works on the website and in the iOS and Android apps when you sign in with the same account. Subscribe in one place only. While an App Store or Google Play subscription is active, the website does not offer a second checkout.</p>
                                 </div>
                             </div>
                         </div>
@@ -725,13 +725,13 @@ function Pricing() {
                             <input type="checkbox" id="arrow-4" checked={openFaq === "arrow-4"} onChange={() => toggleFaq("arrow-4")}/>
                             <div className="question">
                                 <label htmlFor="arrow-4">
-                                    <p>How do I cancel my subscription?</p>
+                                    <p>How is the daily verse and prayer created?</p>
                                     <img src={SectionArrow} alt="Arrow"/>
                                 </label>
                             </div>
                             <div className="answer">
                                 <div>
-                                <p>You can cancel at any time. On the website, use the Cancel button on the billing page. That subscription is billed by Paddle. On iPhone, cancel in your Apple ID subscription settings. On Android, cancel in Google Play subscriptions. You keep Premium until the end of the period you have already paid for.</p>
+                                <p>Premium gives you a verse and a prayer each day based on the topics you choose in the app. They are generated automatically from those topics and the language you read in. Your name, email, notes, and prayers are not used.<br /><br />The details are in the <Link to="/privacy.html">Privacy Policy</Link>.</p>
                                 </div>
                             </div>
                         </div>
@@ -739,13 +739,13 @@ function Pricing() {
                             <input type="checkbox" id="arrow-5" checked={openFaq === "arrow-5"} onChange={() => toggleFaq("arrow-5")}/>
                             <div className="question">
                                 <label htmlFor="arrow-5">
-                                    <p>How do I get a refund?</p>
+                                    <p>Do you have a free trial?</p>
                                     <img src={SectionArrow} alt="Arrow"/>
                                 </label>
                             </div>
                             <div className="answer">
                                 <div>
-                                <p>If you would like your money back, the store that charged you is the one that can approve it. On the website, ask <a href="https://paddle.net">Paddle</a>. On iPhone, ask <a href="https://reportaproblem.apple.com">Apple</a>. On Android, ask <a href="https://support.google.com/googleplay/answer/15574897">Google Play</a>. Cancelling stops the next charge, but it does not return money you have already paid.<br /><br />The details are in the <Link to="/terms.html">Terms and Conditions</Link>.</p>
+                                <p>A new subscriber gets one 7-day free trial of the yearly Premium plan. The monthly plan has no trial. When the 7 days end, the yearly subscription starts and the payment method is charged, unless you cancel before the trial ends. On iPhone, cancel at least 24 hours before the trial ends.</p>
                                 </div>
                             </div>
                         </div>
@@ -753,6 +753,48 @@ function Pricing() {
                             <input type="checkbox" id="arrow-6" checked={openFaq === "arrow-6"} onChange={() => toggleFaq("arrow-6")}/>
                             <div className="question">
                                 <label htmlFor="arrow-6">
+                                    <p>How do I change my subscription plan?</p>
+                                    <img src={SectionArrow} alt="Arrow"/>
+                                </label>
+                            </div>
+                            <div className="answer">
+                                <div>
+                                <p>On the website, switch between the monthly and yearly Premium plan on this page. The change takes effect right away, and the price difference is charged or credited immediately. Switching is not available during the free trial, while a cancellation is scheduled, after a failed payment, or while the subscription is paused. On iPhone, change the plan in your Apple ID subscription settings. On Android, change it in Google Play subscriptions.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="section">
+                            <input type="checkbox" id="arrow-7" checked={openFaq === "arrow-7"} onChange={() => toggleFaq("arrow-7")}/>
+                            <div className="question">
+                                <label htmlFor="arrow-7">
+                                    <p>How do I cancel my subscription?</p>
+                                    <img src={SectionArrow} alt="Arrow"/>
+                                </label>
+                            </div>
+                            <div className="answer">
+                                <div>
+                                <p>You can cancel at any time. On the website, use the Cancel button on the billing page. That subscription is billed by Paddle. Until the period ends, you can undo the cancellation with Don’t cancel on the same page. On iPhone, cancel in your Apple ID subscription settings. On Android, cancel in Google Play subscriptions. Deleting the app does not cancel an App Store or Google Play subscription.<br /><br />You keep Premium until the end of the period you have already paid for, or until the trial ends if you cancel during the trial.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="section">
+                            <input type="checkbox" id="arrow-8" checked={openFaq === "arrow-8"} onChange={() => toggleFaq("arrow-8")}/>
+                            <div className="question">
+                                <label htmlFor="arrow-8">
+                                    <p>How do I get a refund?</p>
+                                    <img src={SectionArrow} alt="Arrow"/>
+                                </label>
+                            </div>
+                            <div className="answer">
+                                <div>
+                                <p>If you would like your money back, the store that charged you is the one that can approve it. On the website, refunds follow the <a href="https://www.paddle.com/legal/refund-policy">Paddle refund policy</a>. Ask for one at <a href="https://paddle.net">paddle.net</a>. If you are a consumer in the European Union or the United Kingdom, you may also have a 14-day right to withdraw. On iPhone, ask <a href="https://reportaproblem.apple.com">Apple</a>. On Android, ask <a href="https://support.google.com/googleplay/answer/15574897">Google Play</a>. Cancelling stops the next charge, but it does not return money you have already paid.<br /><br />The details are in the <Link to="/terms.html">Terms and Conditions</Link>.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="section">
+                            <input type="checkbox" id="arrow-9" checked={openFaq === "arrow-9"} onChange={() => toggleFaq("arrow-9")}/>
+                            <div className="question">
+                                <label htmlFor="arrow-9">
                                     <p>What happens if I delete my account?</p>
                                     <img src={SectionArrow} alt="Arrow"/>
                                 </label>
@@ -763,20 +805,10 @@ function Pricing() {
                                 </div>
                             </div>
                         </div>
-                        <div className="section">
-                            <input type="checkbox" id="arrow-7" checked={openFaq === "arrow-7"} onChange={() => toggleFaq("arrow-7")}/>
-                            <div className="question">
-                                <label htmlFor="arrow-7">
-                                    <p>Can’t find your question?</p>
-                                    <img src={SectionArrow} alt="Arrow"/>
-                                </label>
-                            </div>
-                            <div className="answer">
-                                <div>
-                                <Link to="/contact"><button type="button" className="contact-button">Contact us</button></Link>
-                                </div>
-                            </div>
-                        </div>
+                    </div>
+                    <div className="faq-contact">
+                        <p>Can’t find your question?</p>
+                        <Link to="/contact"><button type="button" className="contact-button">Contact us</button></Link>
                     </div>
                 </div>
                 <Footer />

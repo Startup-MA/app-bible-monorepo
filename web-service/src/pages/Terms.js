@@ -111,7 +111,7 @@ function Terms() {
             {isLoaded ? (
                 <article className="legal-content">
                     <h1>Terms and Conditions</h1>
-                    <p className="updated">Last updated: November 12, 2026</p>
+                    <p className="updated">Last updated: November 13, 2026</p>
                     <p>Please read these terms and conditions carefully before using Our Service.</p>
 
                     <h2>Interpretation and Definitions</h2>
@@ -126,7 +126,7 @@ function Terms() {
                         <li><p><strong>Company</strong> (referred to as either "the Company", "We", "Us" or "Our" in these Terms and Conditions) means Maksim Rymasheuski, the individual developer who operates the Service. The Service is not operated by a company or other organization. The operator lives in Poland.</p></li>
                         <li><p><strong>Device</strong> means any device that can access the Service, such as a computer, a cell phone or a digital tablet.</p></li>
                         <li><p><strong>Service</strong> refers to the Application or the Website or both.</p></li>
-                        <li><p><strong>Terms and Conditions</strong> (also referred to as "Terms") means these Terms and Conditions, which govern Your access to and use of the Service and form the agreement between You and the Company regarding the Service. These Terms are the end user license agreement for the Application.</p></li>
+                        <li><p><strong>Terms and Conditions</strong> (also referred to as "Terms") means these Terms and Conditions, which govern Your access to and use of the Service and form the agreement between You and the Company regarding the Service. If You downloaded the Application from the App Store, Apple's <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Standard End User License Agreement</a> grants the license to use it, and these Terms also apply. If they conflict about that license, the Standard End User License Agreement applies.</p></li>
                         <li><p><strong>Website</strong> refers to The Bible, accessible from <a href="https://app-bible.com">https://app-bible.com</a>.</p></li>
                         <li><p><strong>You</strong> means the individual accessing or using the Service, or the company, or other legal entity on behalf of which such individual is accessing or using the Service, as applicable.</p></li>
                     </ul>
@@ -156,7 +156,7 @@ function Terms() {
                     <p>A new subscriber who has not used a trial can start a 7-day free trial of the yearly Premium plan. When the trial ends, the yearly subscription starts and the payment method is charged, unless You cancel before the trial ends. If a store requires it, any unused part of a free trial is forfeited when a paid subscription starts.</p>
                     <p>A subscription renews automatically until You cancel it. Cancellation stops the next renewal. You keep Premium until the end of the period that has already been paid for, or until the end of the trial if You cancel during the trial.</p>
                     <ul>
-                        <li><p><strong>Website.</strong> Paddle is the merchant of record and processes the payment. You can cancel on the billing page.</p></li>
+                        <li><p><strong>Website.</strong> Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. You can cancel on the billing page.</p></li>
                         <li><p><strong>iPhone.</strong> Apple bills the Apple ID. Payment is charged to the Apple ID at confirmation of purchase. The subscription renews unless You cancel at least 24 hours before the end of the current period. The Apple ID may be charged for renewal within 24 hours before the end of the current period. You can manage and cancel the subscription in the Apple ID subscription settings.</p></li>
                         <li><p><strong>Android.</strong> Google Play bills the payment. The subscription renews until You cancel it in the Google Play subscription settings.</p></li>
                     </ul>
@@ -164,13 +164,25 @@ function Terms() {
                     <h2>Refunds</h2>
                     <p>Cancelling a subscription is not by itself a refund. A refund is decided by the store that billed You.</p>
                     <ul>
-                        <li><p><strong>Website.</strong> Ask Paddle for a refund at <a href="https://paddle.net">https://paddle.net</a> and choose “Request refund”. If You are a consumer in the European Union or the United Kingdom, You may have a 14-day right to withdraw. If You agreed at checkout that Premium starts immediately, and You acknowledged that this ends the withdrawal right, that right ends when the subscription starts. A duplicate or mistaken charge can still be refunded.</p></li>
+                        <li><p><strong>Website.</strong> Refunds for purchases on the Website follow the <a href="https://www.paddle.com/legal/refund-policy">Paddle refund policy</a>. To ask for a refund, go to <a href="https://paddle.net">https://paddle.net</a> and choose “Request refund”. If You are a consumer in the European Union or the United Kingdom, You may also have a 14-day right to withdraw, as described in that policy.</p></li>
                         <li><p><strong>iPhone.</strong> Ask Apple for a refund at <a href="https://reportaproblem.apple.com">https://reportaproblem.apple.com</a>. Apple decides the request.</p></li>
                         <li><p><strong>Android.</strong> Ask Google Play for a refund at <a href="https://support.google.com/googleplay/answer/15574897">https://support.google.com/googleplay/answer/15574897</a>. Google decides the request.</p></li>
                     </ul>
 
                     <h2>Intellectual property</h2>
                     <p>The software, the design of the Service, the logo, and the original text We write are owned by the operator or used under license. The scripture and the historical artworks shown in the Service are not owned by the operator. You may not copy the software or the design of the Service except as the law allows.</p>
+
+                    <h2>Acceptable use</h2>
+                    <p>When You use the Service, You agree not to:</p>
+                    <ul>
+                        <li>use it for anything unlawful or fraudulent</li>
+                        <li>send spam, abuse, or threats through the contact form</li>
+                        <li>infringe the intellectual property or other rights of anyone</li>
+                        <li>copy, scrape, or bulk download the Service or its content by automated means</li>
+                        <li>reverse engineer or decompile the software, except as the law allows</li>
+                        <li>interfere with the security or operation of the Service, including by uploading malware, probing for vulnerabilities, or overloading it</li>
+                        <li>share Your Account or Premium access with others, or get around the limits of a plan</li>
+                    </ul>
 
                     <h2>Links to Other Websites</h2>
                     <p>Our Service may contain links to third-party websites or services that are not owned or controlled by the Company.</p>
@@ -179,8 +191,9 @@ function Terms() {
                     <p>Sign-in and payments are provided by Google, Apple, or Paddle. Your use of those services is governed by their own terms and privacy policies.</p>
 
                     <h2>Termination</h2>
-                    <p>We may terminate or suspend Your access immediately, without prior notice or liability, for any reason whatsoever, including without limitation if You breach these Terms and Conditions.</p>
-                    <p>Upon termination, Your right to use the Service will cease immediately. If a paid period has already been paid for, You keep access until that period ends, unless We close the account because You breached these Terms.</p>
+                    <p>We may suspend or close Your Account if You seriously or repeatedly breach these Terms and Conditions, if You use the Service fraudulently or in a way that puts its security or other users at risk, or if the law requires it. Where the law and the situation allow it, We tell You the reason by email first.</p>
+                    <p>If We close Your Account for any other reason, or We stop offering the Service, We will tell You at least 30 days in advance.</p>
+                    <p>Upon termination, Your right to use the Service will cease. If a paid period has already been paid for, You keep access until that period ends, unless We close the account because You breached these Terms.</p>
 
                     <h2>Limitation of Liability</h2>
                     <p>Notwithstanding any damages that You might incur, the entire liability of the Company and any of its suppliers under any provision of these Terms and Your exclusive remedy for all of the foregoing shall be limited to the amount actually paid by You through the Service or 100 USD if You haven't purchased anything through the Service.</p>
@@ -194,6 +207,10 @@ function Terms() {
 
                     <h2>Governing Law</h2>
                     <p>The laws of Poland, excluding its conflicts of law rules, shall govern these Terms and Your use of the Service. Your use of the Application may also be subject to other local, state, national, or international laws.</p>
+
+                    <h2>Complaints</h2>
+                    <p>If the Service does not work as described, or You want to complain about it, write to <a href="mailto:support@app-bible.com">support@app-bible.com</a> or use the <Link to="/contact">contact page</Link>. Describe the problem and include the email address of Your Account. We reply within 14 days of receiving the complaint.</p>
+                    <p>Complaints about a payment or a refund are handled by the store that billed You: Paddle on the Website, Apple on iPhone, and Google Play on Android.</p>
 
                     <h2>Disputes Resolution</h2>
                     <p>If You have any concern or dispute about the Service, You agree to first try to resolve the dispute informally by contacting the Company.</p>
