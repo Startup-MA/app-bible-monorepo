@@ -22,6 +22,17 @@ body:has(.legal-content)::-webkit-scrollbar-thumb {
     border-radius: 10px;
 }
 
+.legal-home {
+    display: flex;
+    justify-content: center;
+    margin-top: 2em;
+}
+
+.legal-home img {
+    width: 200px;
+    height: auto;
+}
+
 .legal-content {
     max-width: 42rem;
     margin: 3em auto 0;
@@ -78,7 +89,15 @@ body:has(.legal-content)::-webkit-scrollbar-thumb {
     margin-top: 0.45em;
 }
 
+.legal-home + .legal-content {
+    margin-top: 2em;
+}
+
 @media screen and (max-width: 600px) {
+    .legal-home img {
+        width: 175px;
+    }
+
     .legal-content h1 {
         font-size: 2em;
     }
