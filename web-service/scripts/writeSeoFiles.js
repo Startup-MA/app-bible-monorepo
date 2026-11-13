@@ -82,6 +82,11 @@ function withTag(html, pattern, replacement, label) {
     return html.replace(pattern, replacement)
 }
 
+fs.copyFileSync(path.join(__dirname, "..", "src", "assets", "Logo.svg"), path.join(buildDir, "logo.svg"))
+
+const legalHome = `<a class="legal-home" href="/"><img src="/logo.svg" alt="The Bible — home"></a>`
+const legalFooter = `<footer class="footer"><img src="/logo.svg" alt="The Bible"></footer>`
+
 for (const page of legalPages) {
     const article = legalArticle(page.source)
 
@@ -121,18 +126,13 @@ for (const page of legalPages) {
         `<meta name="twitter:description" content="${page.description}" />`,
         "the Twitter description"
     )
-    const logoSource = path.join(__dirname, "..", "src", "assets", "Logo.svg")
-    const logoDest = path.join(buildDir, "logo.svg")
-    fs.copyFileSync(logoSource, logoDest)
-
-    const homeLink = `<a class="legal-home" href="/"><img src="/logo.svg" alt="The Bible — home" width="200"></a>`
     pageHtml = pageHtml.replace(
         '<div id="root"></div>',
-        `<div id="root">${homeLink}${article}</div>`
+        `<div id="root">${legalHome}${article}${legalFooter}</div>`
     )
 
-    if (!pageHtml.includes('class="legal-home"') || !pageHtml.includes('href="/"')) {
-        throw new Error(`${page.file} is missing the link back to the home page`)
+    if (!pageHtml.includes('class="legal-home"') || !pageHtml.includes('class="footer"') || !pageHtml.includes('href="/"')) {
+        throw new Error(`${page.file} is missing the logo link or the footer`)
     }
 
     if (!pageHtml.includes(page.requiredText) || pageHtml.includes('<div id="root"></div>')) {
