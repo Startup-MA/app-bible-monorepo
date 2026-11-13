@@ -372,21 +372,33 @@ input[value="premium-year"]:checked + label[for="PremiumYearly"] {
     }
 }
 
-.answer .contact-button {
+.faq-contact {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 5em;
+}
+
+.faq-contact p {
+    font-size: 1.85em;
+    margin: 0 0 1.25em;
+}
+
+.faq-contact .contact-button {
     font-family: 'Inria Serif', serif;
-    border: 1px solid #868686;
+    border: 1px solid black;
     border-radius: 10px;
-    font-size: 1.1em;
-    color: #868686;
-    padding: 0.35em 1.6em;
+    font-size: 1.35em;
+    color: black;
+    padding: 0.7em 2.4em;
     background-color: white;
     cursor: pointer;
 }
 
-.answer .contact-button:hover {
-    background-color: white;
-    border-color: #6e6e6e;
-    color: #6e6e6e;
+.faq-contact .contact-button:hover {
+    background-color: black;
+    border-color: black;
+    color: white;
     transition: linear 0.1s;
 }
 

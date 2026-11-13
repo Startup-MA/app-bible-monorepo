@@ -21,11 +21,14 @@ function AuthAnalytics() {
 
         if (!allowedMethod || !allowedEvent || !id || reportedAuthIds.has(id)) return
 
+        const sendEvent = () => window.gtag?.("event", eventName, { method, transport_type: "beacon" })
+
         const finish = (send) => {
             if (reportedAuthIds.has(id)) return
             reportedAuthIds.add(id)
 
-            if (send) window.gtag?.("event", eventName, { method, transport_type: "beacon" })
+            if (send && window.gtag) sendEvent()
+            else if (send) window.addEventListener("gtagready", sendEvent, { once: true })
 
             const next = new URLSearchParams(searchParams)
             next.delete("auth")

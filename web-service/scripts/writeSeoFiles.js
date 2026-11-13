@@ -148,11 +148,11 @@ for (const page of legalPages) {
 
     pageHtml = pageHtml
         .replace(/<script id="Cookiebot"[\s\S]*?<\/script>/, "")
-        .replace(/<script async src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-0H1HBZ3M8E"><\/script>/, "")
-        .replace(/<script>function gtag\(\)\{[\s\S]*?<\/script>/, "")
+        .replace(/<script>[^<]*CookiebotOnAccept[^<]*<\/script>/, "")
+        .replace(/<script[^>]*data-cookieconsent="statistics"[^>]*>[\s\S]*?<\/script>/g, "")
         .replace(/<noscript>[\s\S]*?<\/noscript>/, "")
 
-    if (pageHtml.includes('id="Cookiebot"') || pageHtml.includes("googletagmanager.com/gtag") || pageHtml.includes("<noscript>")) {
+    if (pageHtml.includes('id="Cookiebot"') || pageHtml.includes("CookiebotOnAccept") || pageHtml.includes("googletagmanager.com/gtag") || pageHtml.includes("gtag(") || pageHtml.includes("<noscript>")) {
         throw new Error(`${page.file} still includes the cookie banner, analytics, or the home-page notice`)
     }
 
