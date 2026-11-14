@@ -12,7 +12,6 @@ function PopUp({isOpen, onClose, actionHandler, title, content}) {
         if (!dialogNode) return
 
         if (isOpen) {
-            // window.scroll(0, 0)
             dialogNode.showModal()
         } else {
             dialogNode.close()

@@ -25,6 +25,7 @@ import SectionArrow from "../assets/SectionArrow.svg"
 import "../styles/Pricing.css"
 
 import axios from "axios"
+import { requestErrorMessage } from "../utils/requestErrorMessage.js"
 
 import { updater, paddle, markCheckout } from "../utils/initializePaddle.js"
 
@@ -123,16 +124,17 @@ function Pricing() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                const message = requestErrorMessage(error)
+                if (message) {
+                    setError(message)
                     setIsError(true)
                 }
             } else if (error.request) {
-                setError("Network error: no response from server")
+                setError(requestErrorMessage(error))
                 setIsError(true)
             } else {
                 if (process.env.REACT_APP_NODE_ENV === "development") {
-                    setError(`Request error: ${error.message}`)
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 }
             }
@@ -156,16 +158,17 @@ function Pricing() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                const message = requestErrorMessage(error)
+                if (message) {
+                    setError(message)
                     setIsError(true)
                 }
             } else if (error.request) {
-                setError("Network error: no response from server")
+                setError(requestErrorMessage(error))
                 setIsError(true)
             } else {
                 if (process.env.REACT_APP_NODE_ENV === "development") {
-                    setError(`Request error: ${error.message}`)
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 }
             }
@@ -201,16 +204,17 @@ function Pricing() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                const message = requestErrorMessage(error)
+                if (message) {
+                    setError(message)
                     setIsError(true)
                 }
             } else if (error.request) {
-                setError("Network error: no response from server")
+                setError(requestErrorMessage(error))
                 setIsError(true)
             } else {
                 if (process.env.REACT_APP_NODE_ENV === "development") {
-                    setError(`Request error: ${error.message}`)
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 }
             }
@@ -248,16 +252,17 @@ function Pricing() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                const message = requestErrorMessage(error)
+                if (message) {
+                    setError(message)
                     setIsError(true)
                 }
             } else if (error.request) {
-                setError("Network error: no response from server")
+                setError(requestErrorMessage(error))
                 setIsError(true)
             } else {
                 if (process.env.REACT_APP_NODE_ENV === "development") {
-                    setError(`Request error: ${error.message}`)
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 }
             }
@@ -385,7 +390,7 @@ function Pricing() {
 
     return (
         <>
-            <Seo title={pricingSeo.title} description={pricingSeo.description} path={pricingSeo.path} />
+            <Seo title={pricingSeo.title} description={pricingSeo.description} path={pricingSeo.path} image={pricingSeo.image} imageAlt={pricingSeo.imageAlt} />
             <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
@@ -674,6 +679,11 @@ function Pricing() {
                 ) : (
                     <Loader />
                 )}
+                {isLoaded ? (
+                    <p className="pricing-agreement">By subscribing, you agree to the <Link to="/terms">Terms and Conditions</Link> and the <Link to="/refund">Refund Policy</Link>.</p>
+                ) : (
+                    <></>
+                )}
                 <div className="FAQ-section" id="FAQs">
                     <div className="title">
                         <h2>FAQs</h2>
@@ -731,7 +741,7 @@ function Pricing() {
                             </div>
                             <div className="answer">
                                 <div>
-                                <p>Premium gives you a verse and a prayer each day based on the topics you choose in the app. They are generated automatically from those topics and the language you read in. Your name, email, notes, and prayers are not used.<br /><br />The details are in the <Link to="/privacy.html">Privacy Policy</Link>.</p>
+                                <p>Premium gives you a verse and a prayer each day based on the topics you choose in the app. They are generated automatically from those topics and the language you read in. Your name, email, notes, and prayers are not used.<br /><br />The details are in the <Link to="/privacy">Privacy Policy</Link>.</p>
                                 </div>
                             </div>
                         </div>
@@ -745,7 +755,7 @@ function Pricing() {
                             </div>
                             <div className="answer">
                                 <div>
-                                <p>A new subscriber gets one 7-day free trial of the yearly Premium plan. The monthly plan has no trial. When the 7 days end, the yearly subscription starts and the payment method is charged, unless you cancel before the trial ends. On iPhone, cancel at least 24 hours before the trial ends.</p>
+                                <p>A new subscriber gets one 7-day free trial of the yearly Premium plan. The monthly plan has no trial. When the 7 days end, the yearly subscription starts and the payment method is charged, unless you cancel before the trial ends. On the website, cancel at least 30 minutes before the trial ends, because Paddle does not accept changes in the last 30 minutes. On iPhone, cancel at least 24 hours before the trial ends.</p>
                                 </div>
                             </div>
                         </div>
@@ -759,7 +769,7 @@ function Pricing() {
                             </div>
                             <div className="answer">
                                 <div>
-                                <p>On the website, switch between the monthly and yearly Premium plan on this page. The change takes effect right away, and the price difference is charged or credited immediately. Switching is not available during the free trial, while a cancellation is scheduled, after a failed payment, or while the subscription is paused. On iPhone, change the plan in your Apple ID subscription settings. On Android, change it in Google Play subscriptions.</p>
+                                <p>On the website, switch between the monthly and yearly Premium plan on this page. The change takes effect right away, and the price difference is charged or credited immediately. Switching is not available during the free trial, while a cancellation is scheduled, after a failed payment, while the subscription is paused, or in the last 30 minutes before a renewal. On iPhone, change the plan in your Apple ID subscription settings. On Android, change it in Google Play subscriptions.</p>
                                 </div>
                             </div>
                         </div>
@@ -773,7 +783,7 @@ function Pricing() {
                             </div>
                             <div className="answer">
                                 <div>
-                                <p>You can cancel at any time. On the website, use the Cancel button on the billing page. That subscription is billed by Paddle. Until the period ends, you can undo the cancellation with Don’t cancel on the same page. On iPhone, cancel in your Apple ID subscription settings. On Android, cancel in Google Play subscriptions. Deleting the app does not cancel an App Store or Google Play subscription.<br /><br />You keep Premium until the end of the period you have already paid for, or until the trial ends if you cancel during the trial.</p>
+                                <p>You can cancel at any time. On the website, use the Cancel button on the billing page. That subscription is billed by Paddle. Until the period ends, you can undo the cancellation with Don’t cancel on the same page. Paddle does not accept a cancellation or any other change in the last 30 minutes before a renewal or before the trial ends, so cancel earlier than that. On iPhone, cancel in your Apple ID subscription settings. On Android, cancel in Google Play subscriptions. Deleting the app does not cancel an App Store or Google Play subscription.<br /><br />You keep Premium until the end of the period you have already paid for, or until the trial ends if you cancel during the trial.</p>
                                 </div>
                             </div>
                         </div>
@@ -787,7 +797,7 @@ function Pricing() {
                             </div>
                             <div className="answer">
                                 <div>
-                                <p>If you would like your money back, the store that charged you is the one that can approve it. On the website, refunds follow the <a href="https://www.paddle.com/legal/refund-policy">Paddle refund policy</a>. Ask for one at <a href="https://paddle.net">paddle.net</a>. If you are a consumer in the European Union or the United Kingdom, you may also have a 14-day right to withdraw. On iPhone, ask <a href="https://reportaproblem.apple.com">Apple</a>. On Android, ask <a href="https://support.google.com/googleplay/answer/15574897">Google Play</a>. Cancelling stops the next charge, but it does not return money you have already paid.<br /><br />The details are in the <Link to="/terms.html">Terms and Conditions</Link>.</p>
+                                <p>If you would like your money back, the store that charged you is the one that can approve it. On the website, refunds follow the <a href="https://www.paddle.com/legal/refund-policy">Paddle refund policy</a>. Ask for one at <a href="https://paddle.net">paddle.net</a>. If you are a consumer in the European Union or the United Kingdom, you may also have a 14-day right to withdraw. On iPhone, ask <a href="https://reportaproblem.apple.com">Apple</a>. On Android, ask <a href="https://support.google.com/googleplay/answer/15574897">Google Play</a>. Cancelling stops the next charge, but it does not return money you have already paid.<br /><br />The details are in the <Link to="/refund">Refund Policy</Link>.</p>
                                 </div>
                             </div>
                         </div>

@@ -20,9 +20,13 @@
     background-color: #868686;
 }
 
-.policy-links a {
+.policy-links a,
+.policy-links a:link,
+.policy-links a:visited {
     color: #868686;
+    font-weight: 300;
     text-decoration: none;
+    white-space: nowrap;
 }
 
 .policy-links a:hover {
@@ -36,5 +40,16 @@
 @media screen and (max-width: 600px) {
     .footer img {
         width: 200px;
+    }
+}
+
+@media screen and (max-width: 500px) {
+    .policy-links {
+        flex-direction: column;
+        gap: 1em;
+    }
+
+    .footer-divider {
+        display: none;
     }
 }
