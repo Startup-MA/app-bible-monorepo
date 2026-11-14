@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import { HashLink } from "react-router-hash-link"
 
 import axios from "axios"
+import { requestErrorMessage } from "./utils/requestErrorMessage.js"
 
 import Header from "./components/Header.js"
 import Seo, { homeSeo } from "./components/Seo.js"
@@ -49,16 +50,17 @@ function App() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                const message = requestErrorMessage(error)
+                if (message) {
+                    setError(message)
                     setIsError(true)
                 }
             } else if (error.request) {
-                    setError("Network error: no response from server")
+                    setError(requestErrorMessage(error))
                     setIsError(true)
             } else {
                 if (process.env.REACT_APP_NODE_ENV === "development") {
-                    setError(`Request error: ${error.message}`)
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 }
             }
@@ -77,7 +79,7 @@ function App() {
 
     return (
         <>
-            <Seo title={homeSeo.title} description={homeSeo.description} path={homeSeo.path} />
+            <Seo title={homeSeo.title} description={homeSeo.description} path={homeSeo.path} image={homeSeo.image} imageAlt={homeSeo.imageAlt} />
             <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
@@ -204,9 +206,11 @@ function App() {
                         <div className="home-brand">
                             <img src={Logo} alt="The Bible" loading="lazy" decoding="async"/>
                             <nav className="policy-links">
-                                <Link to="/terms.html">Terms and Conditions</Link>
+                                <Link to="/terms">Terms and Conditions</Link>
                                 <span className="footer-divider" aria-hidden="true"></span>
-                                <Link to="/privacy.html">Privacy Policy</Link>
+                                <Link to="/privacy">Privacy Policy</Link>
+                                <span className="footer-divider" aria-hidden="true"></span>
+                                <Link to="/refund">Refund Policy</Link>
                             </nav>
                         </div>
                     </div>

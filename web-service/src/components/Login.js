@@ -17,6 +17,7 @@ import OpenedEye from "../assets/OpenedEye.svg"
 import ClosedEye from "../assets/ClosedEye.svg"
 
 import axios from "axios"
+import { requestErrorMessage } from "../utils/requestErrorMessage.js"
 
 import { handleInputChange } from "../utils/handleInputChange"
 
@@ -121,27 +122,28 @@ function Login({isOpen, setIsLogin, setIsSignUp, setIsReset, onClose}) {
                 if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
                 if (error.response) {
-                    if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                        setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                    const message = requestErrorMessage(error)
+                    if (message) {
+                        setError(message)
                         setIsError(true)
                     }
 
                     if (error.response.data.errors) {
-                        setValidationError(error.response.data.errors[0].message)
+                        setValidationError(requestErrorMessage(error))
                         if (error.response.data.errors[0].path === "email") {
                             setEmailInvalid(true)
                         } else {
                             setPasswordInvalid(true)
                         }
                     } else {
-                        setValidationError(error.response.data.message)
+                        setValidationError(requestErrorMessage(error))
                     }
                 } else if (error.request) {
-                    setError("Network error: no response from server")
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 } else {
                     if (process.env.REACT_APP_NODE_ENV === "development") {
-                        setError(`Request error: ${error.message}`)
+                        setError(requestErrorMessage(error))
                         setIsError(true)
                     }
                 }
@@ -222,7 +224,7 @@ function Login({isOpen, setIsLogin, setIsSignUp, setIsReset, onClose}) {
                                     </div>
                                     <p>Forgot your password? <span onClick={goToReset}>Reset</span></p>
                                 </div>
-                                <p className="auth-terms">By continuing, you agree to the <Link to="/terms.html">Terms and Conditions</Link> and the <Link to="/privacy.html">Privacy Policy</Link>.</p>
+                                <p className="auth-terms">By continuing, you agree to the <Link to="/terms">Terms and Conditions</Link> and the <Link to="/privacy">Privacy Policy</Link>.</p>
                             </>
                         ) : (
                             <Loader height={"50vh"}/>

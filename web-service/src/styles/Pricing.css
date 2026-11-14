@@ -268,6 +268,24 @@ input[value="premium-year"]:checked + label[for="PremiumYearly"] {
     background-color: white;
 }
 
+.pricing-agreement {
+    max-width: 32em;
+    margin: 1.5em 0 0;
+    color: #868686;
+    font-size: 0.9em;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.pricing-agreement a {
+    color: #868686;
+    text-decoration: underline;
+}
+
+.pricing-agreement a:hover {
+    color: black;
+}
+
 .FAQ-section {
     display: flex;
     flex-direction: column;
@@ -431,6 +449,10 @@ input[value="premium-year"]:checked + label[for="PremiumYearly"] {
 
     .plan:not(.free) .plan-name {
         margin-bottom: 3rem;
+    }
+
+    .plan:last-child {
+        margin-bottom: 0;
     }
 
     .FAQ-section {

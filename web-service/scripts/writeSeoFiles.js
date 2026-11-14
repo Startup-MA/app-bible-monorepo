@@ -16,7 +16,7 @@ if (!indexable) {
 }
 
 if (indexable) {
-    const pages = ["/", "/pricing", "/contact", "/privacy", "/terms"]
+    const pages = ["/", "/pricing", "/contact", "/privacy", "/terms", "/refund"]
     const urls = pages.map((page) => `  <url><loc>${origin}${page}</loc></url>`).join("\n")
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
     fs.writeFileSync(path.join(buildDir, "sitemap.xml"), sitemap)
@@ -46,6 +46,8 @@ const legalPages = [
         title: "Privacy Policy | The Bible",
         description: "How The Bible collects, uses, and shares personal information on the website and in the apps.",
         path: "/privacy.html",
+        image: `${origin}/og-privacy.jpg`,
+        imageAlt: "The Bible — Privacy Policy",
         requiredText: "Personal Data"
     },
     {
@@ -54,7 +56,19 @@ const legalPages = [
         title: "Terms and Conditions | The Bible",
         description: "The terms for using The Bible on the website and Bible on iOS and Android, including subscriptions and refunds.",
         path: "/terms.html",
+        image: `${origin}/og-terms.jpg`,
+        imageAlt: "The Bible — Terms and Conditions",
         requiredText: "Terms and Conditions"
+    },
+    {
+        file: "refund.html",
+        source: path.join(__dirname, "..", "src", "pages", "Refund.js"),
+        title: "Refund Policy | The Bible",
+        description: "How refunds work for Premium on The Bible website and in the iOS and Android apps, and where to request one.",
+        path: "/refund.html",
+        image: `${origin}/og-refund.jpg`,
+        imageAlt: "The Bible — Refund Policy",
+        requiredText: "Merchant of Record"
     }
 ]
 
@@ -125,6 +139,30 @@ for (const page of legalPages) {
         /<meta name="twitter:description" content="[^"]*"\s*\/?>/,
         `<meta name="twitter:description" content="${page.description}" />`,
         "the Twitter description"
+    )
+    pageHtml = withTag(
+        pageHtml,
+        /<meta property="og:image" content="[^"]*"\s*\/?>/,
+        `<meta property="og:image" content="${page.image}" />`,
+        "the Open Graph image"
+    )
+    pageHtml = withTag(
+        pageHtml,
+        /<meta property="og:image:alt" content="[^"]*"\s*\/?>/,
+        `<meta property="og:image:alt" content="${page.imageAlt}" />`,
+        "the Open Graph image description"
+    )
+    pageHtml = withTag(
+        pageHtml,
+        /<meta name="twitter:image" content="[^"]*"\s*\/?>/,
+        `<meta name="twitter:image" content="${page.image}" />`,
+        "the Twitter image"
+    )
+    pageHtml = withTag(
+        pageHtml,
+        /<meta name="twitter:image:alt" content="[^"]*"\s*\/?>/,
+        `<meta name="twitter:image:alt" content="${page.imageAlt}" />`,
+        "the Twitter image description"
     )
     pageHtml = pageHtml.replace(
         '<div id="root"></div>',

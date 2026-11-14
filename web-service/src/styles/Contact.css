@@ -196,12 +196,6 @@ input:focus, select:focus, textarea:focus {
     margin-top: 2em;
 }
 
-.create-ticket-success {
-    text-align: center!important;
-    color: #3ada0e!important;
-    margin-top: 2em;
-}
-
 @media screen and (max-width: 1050px) {
     .support, .contact {
         flex-direction: column;

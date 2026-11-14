@@ -3,12 +3,14 @@ import { Link } from "react-router"
 import { HashLink } from "react-router-hash-link"
 
 import axios from "axios"
+import { requestErrorMessage } from "../utils/requestErrorMessage.js"
 
 import Header from "../components/Header.js"
 import Seo, { contactSeo } from "../components/Seo.js"
 import Footer from "../components/Footer.js"
 import Loader from "../components/Loader.js"
 import Error from "../components/Error.js"
+import Success from "../components/Success.js"
 import SignUp from "../components/SignUp.js"
 import Login from "../components/Login.js"
 import Reset from "../components/Reset.js"
@@ -133,7 +135,6 @@ function Contact() {
                 window.gtag?.("event", "form_submit", { form_name: "contact" })
                 clearTicket()
                 setIsLoaded(true)
-                window.scroll(0, 0)
             }).catch(error => {
 
                 setIsLoaded(true)
@@ -141,13 +142,14 @@ function Contact() {
                 if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
                 if (error.response) {
-                    if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                        setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                    const message = requestErrorMessage(error)
+                    if (message) {
+                        setError(message)
                         setIsError(true)
                     }
 
                     if (error.response.data.errors) {
-                        setValidationError(error.response.data.errors[0].message)
+                        setValidationError(requestErrorMessage(error))
 
                         switch (error.response.data.errors[0].path) {
                             case "name": 
@@ -166,14 +168,14 @@ function Contact() {
                         }
 
                     } else {
-                        setValidationError(error.response.data.message)
+                        setValidationError(requestErrorMessage(error))
                     }
                 } else if (error.request) {
-                    setError("Network error: no response from server")
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 } else {
                     if (process.env.REACT_APP_NODE_ENV === "development") {
-                        setError(`Request error: ${error.message}`)
+                        setError(requestErrorMessage(error))
                         setIsError(true)
                     }
                 }
@@ -197,16 +199,17 @@ function Contact() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                const message = requestErrorMessage(error)
+                if (message) {
+                    setError(message)
                     setIsError(true)
                 }
             } else if (error.request) {
-                setError("Network error: no response from server")
+                setError(requestErrorMessage(error))
                 setIsError(true)
             } else {
                 if (process.env.REACT_APP_NODE_ENV === "development") {
-                    setError(`Request error: ${error.message}`)
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 }
             }
@@ -225,7 +228,7 @@ function Contact() {
 
     return (
         <>
-            <Seo title={contactSeo.title} description={contactSeo.description} path={contactSeo.path} />
+            <Seo title={contactSeo.title} description={contactSeo.description} path={contactSeo.path} image={contactSeo.image} imageAlt={contactSeo.imageAlt} />
             <PersonalInfo isOpen={isPersonalInfo} setIsLogin={setIsLogin} setIsUserLoggedIn={setIsUserLoggedIn} onClose={() => setIsPersonalInfo(false)} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
@@ -233,6 +236,11 @@ function Contact() {
             <Header isAdmin={isAdmin} isUserLoggedIn={isUserLoggedIn} currentPage={"contact"} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin}/>
             {isError ? (
                 <Error message={error} cancelMessage={setIsError}/>
+            ) : (
+                <></>
+            )}
+            {isSuccess ? (
+                <Success message="Thank you! Your message has been sent, and we'll reply to your email soon." cancelMessage={setIsSuccess}/>
             ) : (
                 <></>
             )}
@@ -269,11 +277,6 @@ function Contact() {
                                 <p>No bots here — just a few developers and a lot of tea. We promise a human will read your message as soon as possible!</p>
                                 { validationError ? (
                                     <p className="ticket-validation-error">{validationError}</p>
-                                ) : (
-                                    <></>
-                                ) }
-                                { isSuccess ? (
-                                    <p className="create-ticket-success">Your message is accepted!</p>
                                 ) : (
                                     <></>
                                 ) }
