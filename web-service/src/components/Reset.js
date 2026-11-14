@@ -16,6 +16,7 @@ import OpenedEye from "../assets/OpenedEye.svg"
 import ClosedEye from "../assets/ClosedEye.svg"
 
 import axios from "axios"
+import { requestErrorMessage } from "../utils/requestErrorMessage.js"
 
 import { handleInputChange } from "../utils/handleInputChange"
 
@@ -75,25 +76,26 @@ function Reset({isOpen, onClose}) {
                 if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
                 if (error.response) {
-                    if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                        setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                    const message = requestErrorMessage(error)
+                    if (message) {
+                        setError(message)
                         setIsError(true)
                     }
 
                     if (error.response.data.errors) {
-                        setValidationError(error.response.data.errors[0].message)
+                        setValidationError(requestErrorMessage(error))
                         if (error.response.data.errors[0].path === "email") {
                             setEmailInvalid(true)
                         }
                     } else {
-                        setValidationError(error.response.data.message)
+                        setValidationError(requestErrorMessage(error))
                     }
                 } else if (error.request) {
-                    setError("Network error: no response from server")
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 } else {
                     if (process.env.REACT_APP_NODE_ENV === "development") {
-                        setError(`Request error: ${error.message}`)
+                        setError(requestErrorMessage(error))
                         setIsError(true)
                     }
                 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router"
 
 import axios from "axios"
+import { requestErrorMessage } from "../utils/requestErrorMessage.js"
 
 import Header from "../components/Header.js"
 import Seo, { termsSeo } from "../components/Seo.js"
@@ -38,16 +39,17 @@ function Terms() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                const message = requestErrorMessage(error)
+                if (message) {
+                    setError(message)
                     setIsError(true)
                 }
             } else if (error.request) {
-                setError("Network error: no response from server")
+                setError(requestErrorMessage(error))
                 setIsError(true)
             } else {
                 if (process.env.REACT_APP_NODE_ENV === "development") {
-                    setError(`Request error: ${error.message}`)
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 }
             }
@@ -69,16 +71,17 @@ function Terms() {
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                const message = requestErrorMessage(error)
+                if (message) {
+                    setError(message)
                     setIsError(true)
                 }
             } else if (error.request) {
-                setError("Network error: no response from server")
+                setError(requestErrorMessage(error))
                 setIsError(true)
             } else {
                 if (process.env.REACT_APP_NODE_ENV === "development") {
-                    setError(`Request error: ${error.message}`)
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 }
             }
@@ -98,7 +101,7 @@ function Terms() {
 
     return (
         <>
-            <Seo title={termsSeo.title} description={termsSeo.description} path={termsSeo.path} />
+            <Seo title={termsSeo.title} description={termsSeo.description} path={termsSeo.path} image={termsSeo.image} imageAlt={termsSeo.imageAlt} />
             <Reset isOpen={isReset} onClose={() => setIsReset(false)}/>
             <SignUp isOpen={isSignUp} setIsSignUp={setIsSignUp} setIsLogin={setIsLogin} onClose={() => setIsSignUp(false)}/>
             <Login isOpen={isLogin} setIsLogin={setIsLogin} setIsSignUp={setIsSignUp} setIsReset={setIsReset} onClose={() => setIsLogin(false)}/>
@@ -111,7 +114,7 @@ function Terms() {
             {isLoaded ? (
                 <article className="legal-content">
                     <h1>Terms and Conditions</h1>
-                    <p className="updated">Last updated: November 13, 2026</p>
+                    <p className="updated">Last updated: November 14, 2026</p>
                     <p>Please read these terms and conditions carefully before using Our Service.</p>
 
                     <h2>Interpretation and Definitions</h2>
@@ -136,7 +139,7 @@ function Terms() {
                     <p>Your access to and use of the Service is conditioned on Your acceptance of and compliance with these Terms and Conditions. These Terms and Conditions apply to all visitors, users and others who access or use the Service.</p>
                     <p>By accessing or using the Service You agree to be bound by these Terms and Conditions. If You disagree with any part of these Terms and Conditions then You may not access the Service.</p>
                     <p>Anyone may read and listen to the Bible in the Service. An account, a profile, and a contact message are not intended for anyone under 16. If You are under 16, do not create an account and do not send Us a contact message.</p>
-                    <p>Your access to and use of the Service is also subject to Our <Link to="/privacy.html">Privacy Policy</Link>, which describes how We collect, use, and disclose personal information. Please read Our Privacy Policy carefully before using Our Service.</p>
+                    <p>Your access to and use of the Service is also subject to Our <Link to="/privacy">Privacy Policy</Link>, which describes how We collect, use, and disclose personal information. Please read Our Privacy Policy carefully before using Our Service.</p>
 
                     <h2>Accounts</h2>
                     <p>You can create an account with an email address, or by signing in with Google or Apple. The name, age, sex, and country fields can be skipped. The account can be created with an email address alone.</p>
@@ -156,13 +159,13 @@ function Terms() {
                     <p>A new subscriber who has not used a trial can start a 7-day free trial of the yearly Premium plan. When the trial ends, the yearly subscription starts and the payment method is charged, unless You cancel before the trial ends. If a store requires it, any unused part of a free trial is forfeited when a paid subscription starts.</p>
                     <p>A subscription renews automatically until You cancel it. Cancellation stops the next renewal. You keep Premium until the end of the period that has already been paid for, or until the end of the trial if You cancel during the trial.</p>
                     <ul>
-                        <li><p><strong>Website.</strong> Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. You can cancel on the billing page.</p></li>
+                        <li><p><strong>Website.</strong> Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. You can cancel on the billing page. Paddle does not accept a cancellation, a plan change, or any other change to a subscription in the last 30 minutes before it renews or before the trial ends, so make any change before then.</p></li>
                         <li><p><strong>iPhone.</strong> Apple bills the Apple ID. Payment is charged to the Apple ID at confirmation of purchase. The subscription renews unless You cancel at least 24 hours before the end of the current period. The Apple ID may be charged for renewal within 24 hours before the end of the current period. You can manage and cancel the subscription in the Apple ID subscription settings.</p></li>
                         <li><p><strong>Android.</strong> Google Play bills the payment. The subscription renews until You cancel it in the Google Play subscription settings.</p></li>
                     </ul>
 
                     <h2>Refunds</h2>
-                    <p>Cancelling a subscription is not by itself a refund. A refund is decided by the store that billed You.</p>
+                    <p>Cancelling a subscription is not by itself a refund. A refund is decided by the store that billed You. The details are in the <Link to="/refund">Refund Policy</Link>.</p>
                     <ul>
                         <li><p><strong>Website.</strong> Refunds for purchases on the Website follow the <a href="https://www.paddle.com/legal/refund-policy">Paddle refund policy</a>. To ask for a refund, go to <a href="https://paddle.net">https://paddle.net</a> and choose “Request refund”. If You are a consumer in the European Union or the United Kingdom, You may also have a 14-day right to withdraw, as described in that policy.</p></li>
                         <li><p><strong>iPhone.</strong> Ask Apple for a refund at <a href="https://reportaproblem.apple.com">https://reportaproblem.apple.com</a>. Apple decides the request.</p></li>

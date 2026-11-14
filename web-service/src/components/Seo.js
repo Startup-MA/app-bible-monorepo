@@ -3,37 +3,55 @@ import { useEffect } from "react"
 export const SITE_ORIGIN = "https://app-bible.com"
 
 const SITE_NAME = "The Bible"
-const OG_IMAGE = `${SITE_ORIGIN}/og-image.jpg`
-const OG_IMAGE_ALT = "Raphael's Marriage of the Virgin, from the art gallery in The Bible app"
+const OG_IMAGE = `${SITE_ORIGIN}/og-home.jpg`
+const OG_IMAGE_ALT = "The Bible — Free Bible app"
 
 export const homeSeo = {
     title: "The Bible — Free Offline Bible App with Audio, No Ads",
     description: "Read and listen to the Bible for free, even offline. No ads, an audio Bible, 33 languages, and scripture paired with art from Raphael to Rembrandt.",
-    path: "/"
+    path: "/",
+    image: OG_IMAGE,
+    imageAlt: OG_IMAGE_ALT
 }
 
 export const pricingSeo = {
     title: "Pricing: Free Bible App and Premium Plan | The Bible",
     description: "The Bible is free to read and listen to in 33 languages. Premium adds frescoes and 7 extra themes, with a 7-day free trial on the yearly plan.",
-    path: "/pricing"
+    path: "/pricing",
+    image: `${SITE_ORIGIN}/og-pricing.jpg`,
+    imageAlt: "The Bible — Pricing"
 }
 
 export const contactSeo = {
     title: "Contact The Bible App Team",
-    description: "Questions about the app or your subscription? Email or message the developers of The Bible. A person reads every request.",
-    path: "/contact"
+    description: "Contact us for help with the Bible app, your account, or your subscription. Reach us at support@app-bible.com or send a message here.",
+    path: "/contact",
+    image: `${SITE_ORIGIN}/og-contact.jpg`,
+    imageAlt: "The Bible — Contact us"
 }
 
 export const privacySeo = {
     title: "Privacy Policy | The Bible",
     description: "How The Bible collects, uses, and shares personal information on the website and in the apps.",
-    path: "/privacy"
+    path: "/privacy",
+    image: `${SITE_ORIGIN}/og-privacy.jpg`,
+    imageAlt: "The Bible — Privacy Policy"
 }
 
 export const termsSeo = {
     title: "Terms and Conditions | The Bible",
     description: "The terms for using The Bible on the website and Bible on iOS and Android, including subscriptions and refunds.",
-    path: "/terms"
+    path: "/terms",
+    image: `${SITE_ORIGIN}/og-terms.jpg`,
+    imageAlt: "The Bible — Terms and Conditions"
+}
+
+export const refundSeo = {
+    title: "Refund Policy | The Bible",
+    description: "How refunds work for Premium on The Bible website and in the iOS and Android apps, and where to request one.",
+    path: "/refund",
+    image: `${SITE_ORIGIN}/og-refund.jpg`,
+    imageAlt: "The Bible — Refund Policy"
 }
 
 const homeStructuredData = {
@@ -104,7 +122,7 @@ function upsertJsonLd(data) {
     if (!element) document.head.appendChild(script)
 }
 
-function Seo({ title, description, path, index = true }) {
+function Seo({ title, description, path, image = OG_IMAGE, imageAlt = OG_IMAGE_ALT, index = true }) {
     useEffect(() => {
         const listed = index && process.env.REACT_APP_NODE_ENV === "production"
         const url = path ? `${SITE_ORIGIN}${path}` : ""
@@ -119,17 +137,17 @@ function Seo({ title, description, path, index = true }) {
         upsertMeta("property", "og:title", title)
         upsertMeta("property", "og:description", description)
         upsertMeta("property", "og:url", listed ? url : "")
-        upsertMeta("property", "og:image", OG_IMAGE)
+        upsertMeta("property", "og:image", image)
         upsertMeta("property", "og:image:width", "1200")
         upsertMeta("property", "og:image:height", "630")
-        upsertMeta("property", "og:image:alt", OG_IMAGE_ALT)
+        upsertMeta("property", "og:image:alt", imageAlt)
         upsertMeta("name", "twitter:card", "summary_large_image")
         upsertMeta("name", "twitter:title", title)
         upsertMeta("name", "twitter:description", description)
-        upsertMeta("name", "twitter:image", OG_IMAGE)
-        upsertMeta("name", "twitter:image:alt", OG_IMAGE_ALT)
+        upsertMeta("name", "twitter:image", image)
+        upsertMeta("name", "twitter:image:alt", imageAlt)
         upsertJsonLd(listed && path === "/" ? homeStructuredData : null)
-    }, [title, description, path, index])
+    }, [title, description, path, image, imageAlt, index])
 
     return null
 }

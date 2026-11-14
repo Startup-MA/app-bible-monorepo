@@ -8,6 +8,7 @@ import BackArrow from "../assets/BackArrow.svg"
 import Paste from "../assets/Paste.png"
 
 import axios from "axios"
+import { requestErrorMessage } from "../utils/requestErrorMessage.js"
 
 import "../styles/Verification.css"
 
@@ -64,18 +65,19 @@ function HiddenEmailVerification({email, setAllowVerification, setError, setIsEr
                 if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
                 if (error.response) {
-                    if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                        setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                    const message = requestErrorMessage(error)
+                    if (message) {
+                        setError(message)
                         setIsError(true)
                     }
 
-                    setValidationError(error.response.data.message)
+                    setValidationError(requestErrorMessage(error))
                 } else if (error.request) {
-                    setError("Network error: no response from server")
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 } else {
                     if (process.env.REACT_APP_NODE_ENV === "development") {
-                        setError(`Request error: ${error.message}`)
+                        setError(requestErrorMessage(error))
                         setIsError(true)
                     }
                 }
@@ -97,18 +99,19 @@ function HiddenEmailVerification({email, setAllowVerification, setError, setIsEr
             if (axios.isCancel?.(error) || error.name === "CanceledError") return
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                const message = requestErrorMessage(error)
+                if (message) {
+                    setError(message)
                     setIsError(true)
                 }
 
-                setValidationError(error.response.data.message)
+                setValidationError(requestErrorMessage(error))
             } else if (error.request) {
-                setError("Network error: no response from server")
+                setError(requestErrorMessage(error))
                 setIsError(true)
             } else {
                 if (process.env.REACT_APP_NODE_ENV === "development") {
-                    setError(`Request error: ${error.message}`)
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 }
             }

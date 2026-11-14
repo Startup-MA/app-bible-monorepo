@@ -8,6 +8,7 @@ import Loader from "../components/Loader.js"
 import "../styles/PersonalInfo.css"
 
 import axios from "axios"
+import { requestErrorMessage } from "../utils/requestErrorMessage.js"
 
 import { handleInputChange } from "../utils/handleInputChange"
 import { countries } from "../utils/countries.js"
@@ -135,18 +136,19 @@ function PersonalInfo({isOpen, setIsSignUp, setIsLogin, setIsUserLoggedIn, onClo
             }
 
             if (error.response) {
-                if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                    setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                const message = requestErrorMessage(error)
+                if (message) {
+                    setError(message)
                     setIsError(true)
                 }
 
-                setValidationError(error.response.data.message)
+                setValidationError(requestErrorMessage(error))
             } else if (error.request) {
-                setError("Network error: no response from server")
+                setError(requestErrorMessage(error))
                 setIsError(true)
             } else {
                 if (process.env.REACT_APP_NODE_ENV === "development") {
-                    setError(`Request error: ${error.message}`)
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 }
             }
@@ -192,13 +194,14 @@ function PersonalInfo({isOpen, setIsSignUp, setIsLogin, setIsUserLoggedIn, onClo
                 }
 
                 if (error.response) {
-                    if (process.env.REACT_APP_NODE_ENV === "development" || error.response.status === 429) {
-                        setError(`Error response: ${error.response.status} ${error.response.statusText}`)
+                    const message = requestErrorMessage(error)
+                    if (message) {
+                        setError(message)
                         setIsError(true)
                     }
 
                     if (error.response.data.errors) {
-                        setValidationError(error.response.data.errors[0].message)
+                        setValidationError(requestErrorMessage(error))
 
                         switch (error.response.data.errors[0].path) {
                             case "name": 
@@ -219,14 +222,14 @@ function PersonalInfo({isOpen, setIsSignUp, setIsLogin, setIsUserLoggedIn, onClo
                             default:
                         }
                     } else {
-                        setValidationError(error.response.data.message)
+                        setValidationError(requestErrorMessage(error))
                     }
                 } else if (error.request) {
-                    setError("Network error: no response from server")
+                    setError(requestErrorMessage(error))
                     setIsError(true)
                 } else {
                     if (process.env.REACT_APP_NODE_ENV === "development") {
-                        setError(`Request error: ${error.message}`)
+                        setError(requestErrorMessage(error))
                         setIsError(true)
                     }
                 }
