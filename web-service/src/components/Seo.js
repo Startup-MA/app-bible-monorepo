@@ -48,7 +48,7 @@ export const termsSeo = {
 
 export const refundSeo = {
     title: "Refund Policy | The Bible",
-    description: "How refunds work for Premium on The Bible website and in the iOS and Android apps, and where to request one.",
+    description: "How do I get a refund for Premium on The Bible website, iOS or Android?",
     path: "/refund",
     image: `${SITE_ORIGIN}/og-refund.jpg`,
     imageAlt: "The Bible — Refund Policy"

@@ -115,7 +115,7 @@ function Refund() {
                 <article className="legal-content">
                     <h1>Refund Policy</h1>
                     <p className="updated">Last updated: November 14, 2026</p>
-                    <p>This policy explains how refunds work for Premium on The Bible website at <a href="https://app-bible.com">https://app-bible.com</a> and in the Bible apps for iOS and Android. The Service is operated by Maksim Rymasheuski, an individual developer in Poland.</p>
+                    <p>How refunds work for Premium on The Bible website at <a href="https://app-bible.com">https://app-bible.com</a> and in the Bible apps for iOS and Android, and where to request one: ask Paddle within 14 days for a website purchase, Apple on iPhone, and Google Play on Android. The Service is operated by Maksim Rymasheuski, an individual developer in Poland.</p>
 
                     <h2>Who decides a refund</h2>
                     <p>A refund is decided by the store that billed You:</p>
