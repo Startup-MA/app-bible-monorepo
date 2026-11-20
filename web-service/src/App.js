@@ -5,6 +5,7 @@ import { HashLink } from "react-router-hash-link"
 import axios from "axios"
 import { requestErrorMessage } from "./utils/requestErrorMessage.js"
 
+import "./utils/initializePaddle.js"
 import Header from "./components/Header.js"
 import Seo, { homeSeo } from "./components/Seo.js"
 import Error from "./components/Error.js"
