@@ -268,6 +268,19 @@ class PaddleService extends BaseApiClient {
             data: data
         })
     }
+
+    getIpAddresses() {
+        const host = process.env.PADDLE_API_URL
+
+        if (host !== "sandbox-api.paddle.com" && host !== "api.paddle.com") {
+            throw AppError.internal("PADDLE_API_URL must be sandbox-api.paddle.com or api.paddle.com")
+        }
+
+        return this.request({
+            method: "GET",
+            url: "/ips"
+        })
+    }
 }
 
 export default PaddleService
