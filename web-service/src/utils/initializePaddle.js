@@ -127,3 +127,24 @@ await Promise.race([
     paddleReady,
     new Promise(resolve => setTimeout(resolve, 8000))
 ])
+
+let retainCustomerId = null
+
+export function identifyRetainCustomer(customerId) {
+    const id = typeof customerId === "string" && customerId.startsWith("ctm_") ? customerId : ""
+
+    if (id === retainCustomerId) return
+
+    retainCustomerId = id
+
+    const apply = () => {
+        if (!window.Paddle?.Initialized || typeof window.Paddle.Update !== "function") return
+
+        window.Paddle.Update({
+            pwCustomer: id ? { id } : {}
+        })
+    }
+
+    if (window.Paddle?.Initialized) apply()
+    else paddleReady.then(apply)
+}

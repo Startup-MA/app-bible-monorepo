@@ -18,6 +18,7 @@ import Versions from "./pages/Versions.js"
 
 import App from "./App"
 import AuthAnalytics from "./components/AuthAnalytics.js"
+import RetainCustomer from "./components/RetainCustomer.js"
 
 import "./styles/General.css"
 
@@ -28,6 +29,7 @@ root.render(
     <StrictMode>
             <BrowserRouter>
                 <AuthAnalytics />
+                <RetainCustomer />
                 <Routes>
                     <Route path="*" element={<NotFound />} />
                     <Route path="/" element={<App />}/>
