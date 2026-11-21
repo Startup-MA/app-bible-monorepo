@@ -150,11 +150,15 @@ async function findUserById(id_user) {
             sex,
             country,
             personal_info,
-            is_admin
+            is_admin,
+            customers.customer_id
             FROM users
             LEFT JOIN
             personal_infos
             ON users.id_user = personal_infos.id_user
+            LEFT JOIN
+            customers
+            ON users.id_user = customers.id_user
             WHERE users.id_user = $1
         `,
         [
