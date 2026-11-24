@@ -118,6 +118,7 @@ class GenAIService extends BaseApiClient {
                         	content: `JSON: ${JSON.stringify(userPrayer)}. Translate into this language ${language}. JSON schema in english.`
                         }
                     ],
+                    reasoning_effort: "none",
                     temperature: 0.7,
                     response_format: { type: "json_object" }
                 }
