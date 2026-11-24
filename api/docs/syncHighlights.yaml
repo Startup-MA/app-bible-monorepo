@@ -38,7 +38,7 @@ paths:
                         format: uuid
                         description: UUID of a highlights_json object
                         example: 89392837-edf0-4683-ab2b-87861220a366
-                      bible_id: 
+                      bible_id:
                         type: integer
                         minimum: 1
                         example: 1
