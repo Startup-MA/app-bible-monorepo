@@ -10,8 +10,8 @@ data:
     appendfsync everysec
     dir /data
     
-    # Protect the Kubernetes Pod from OOMKilled errors (matches 850Mi limit)
-    maxmemory 850mb
+    # Protect the Kubernetes Pod from OOMKilled errors (matches 256Mi limit)
+    maxmemory 200mb
     
     # DO NOT evict data. Reject new tasks if full to prevent silent task loss.
     maxmemory-policy noeviction
@@ -79,11 +79,11 @@ spec:
         # Kubernetes Resources
         resources:
           requests:
-            memory: "512Mi"
+            memory: "128Mi"
             cpu: "100m"
           limits:
-            memory: "1Gi"  # Hard ceiling for the Pod
-            cpu: "500m"      # Half a CPU core max
+            memory: "256Mi"
+            cpu: "250m"
             
         volumeMounts:
         - name: redis-data
@@ -104,4 +104,4 @@ spec:
         - ReadWriteOnce
       resources:
         requests:
-          storage: 5Gi
+          storage: 2Gi

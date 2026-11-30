@@ -82,10 +82,10 @@ spec:
           resources:
             requests:
               cpu: "100m"
-              memory: "256Mi"
+              memory: "128Mi"
             limits:
-              cpu: "500m" # Half a core max per pod
-              memory: "512Mi"
+              cpu: "200m"
+              memory: "256Mi"
 
           # Liveness Probe (Restarts the pod if it freezes or deadlocks)
           livenessProbe:
@@ -116,7 +116,7 @@ spec:
     kind: Deployment
     name: api
   minReplicas: 2 # Minimum pods on low load
-  maxReplicas: 6 # Maximum pods on high load
+  maxReplicas: 4 # Maximum pods on the smaller nodes
   metrics:
     - type: Resource
       resource:
