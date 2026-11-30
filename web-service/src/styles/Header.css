@@ -89,6 +89,21 @@
     border-bottom: 3.5px solid black;
 }
 
+.menu-auth-pending {
+    width: 8em;
+    height: 1.15em;
+    align-self: center;
+    border-radius: 10px;
+    background-color: #ececec;
+    animation: menu-auth-pulse 1s ease-in-out infinite;
+}
+
+@keyframes menu-auth-pulse {
+    50% {
+        opacity: 0.45;
+    }
+}
+
 @media screen and (max-width: 1050px) {
     .Header {
         justify-content: center;

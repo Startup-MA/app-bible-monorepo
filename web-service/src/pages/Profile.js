@@ -15,6 +15,7 @@ import PersonalInfo from "../components/PersonalInfo.js"
 
 import axios from "axios"
 import { requestErrorMessage } from "../utils/requestErrorMessage.js"
+import { clearMenuSession } from "../utils/menuSession.js"
 
 import "../styles/Profile.css"
 
@@ -246,6 +247,7 @@ function Profile() {
             }
         ).then(data => {
             setIsLoaded(true)
+            clearMenuSession()
             return navigate("/")
         }).catch(error => {
             setIsLoaded(true)
@@ -279,6 +281,7 @@ function Profile() {
             }
         ).then(data => {
             setIsLoaded(true)
+            clearMenuSession()
             return navigate("/")
         }).catch(error => {
             setIsLoaded(true)
