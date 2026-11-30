@@ -7,7 +7,7 @@ spec:
   cluster:
     name: bible-pg-cluster
 
-  instances: 2
+  instances: 1
 
   type: ro
 
@@ -23,11 +23,11 @@ spec:
         - name: pgbouncer
           resources:
             requests:
-              cpu: 100m
-              memory: 128Mi
+              cpu: 50m
+              memory: 64Mi
             limits:
-              cpu: 200m
-              memory: 256Mi
+              cpu: 150m
+              memory: 128Mi
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:

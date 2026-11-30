@@ -6,7 +6,7 @@ metadata:
 spec:
   instances: 3
   storage:
-    size: 50Gi
+    size: 10Gi
     storageClass: do-block-storage
 
   bootstrap:
@@ -42,11 +42,11 @@ spec:
 
   resources:
     requests:
-      memory: "1Gi"
-      cpu: "500m"
+      cpu: 150m
+      memory: 512Mi
     limits:
-      memory: "2Gi"
-      cpu: "1"
+      cpu: 500m
+      memory: 768Mi
 ---
 # ---------------------------------------------------------
 # DAILY FULL BACKUP CRON JOB
