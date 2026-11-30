@@ -73,9 +73,10 @@ paths:
                               type: string
                               format: date-time
                               example: "2026-03-24T10:30:00+01:00"
-                            bible_id: 
-                              type: integer
-                              example: 1
+                            bible_code:
+                              type: string
+                              maxLength: 100
+                              example: kjv
         400:
           description: Validation for the given input did not passed (Unprocessible format of the entity).
           content:

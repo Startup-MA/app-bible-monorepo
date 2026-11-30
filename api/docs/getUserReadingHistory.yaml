@@ -28,8 +28,9 @@ paths:
                               example: 1
                             history_json:
                               type: object
+                              description: Keys are bible_code values from /api/sys/getAllBibleTextVersions, such as kjv or ylt.
                               properties:
-                                KJV: 
+                                kjv: 
                                   type: object
                                   properties:
                                     Genesis:
@@ -38,7 +39,7 @@ paths:
                                         "1":
                                           type: string
                                           example: 1
-                                NIV:
+                                ylt:
                                   type: object
                                   properties:
                                     Exodus:

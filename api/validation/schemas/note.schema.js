@@ -3,7 +3,7 @@ import {
     verses_combination,
     date,
     uuid,
-    bible_id,
+    bible_code,
     getUserBookmarksSchema,
     chapter
 } from "./bookmark.schema.js"
@@ -37,7 +37,7 @@ const createNoteSchema = Joi.object({
     content: content,
     date: date,
     uuid: uuid,
-    bible_id: bible_id
+    bible_code: bible_code
 })
 
 const updateNoteSchema = Joi.object({

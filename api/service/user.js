@@ -322,8 +322,8 @@ async function getUserReadingHistory(id_user) {
     }
 }
 
-async function getUserHighlights(book, bible_id, id_user) {
-    const userHighlights = await highlightsDAO.getUserHighlightsByUserId(book, bible_id, id_user)
+async function getUserHighlights(book, bible_code, id_user) {
+    const userHighlights = await highlightsDAO.getUserHighlightsByUserId(book, bible_code, id_user)
     
     return {
         data: userHighlights

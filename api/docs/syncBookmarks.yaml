@@ -40,15 +40,16 @@ paths:
                         type: string
                         format: uuid
                         example: 89392837-edf0-4683-ab2b-87861220a366
-                      bible_id:
-                        type: integer
-                        minimum: 1
-                        example: 1
+                      bible_code:
+                        type: string
+                        maxLength: 100
+                        example: kjv
+                        description: Bible version code from /api/sys/getAllBibleTextVersions
                     required:
                       - verses_combination
                       - date
                       - uuid
-                      - bible_id
+                      - bible_code
                 deleted:
                   type: array
                   minItems: 1

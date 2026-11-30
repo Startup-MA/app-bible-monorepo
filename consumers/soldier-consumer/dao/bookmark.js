@@ -7,7 +7,7 @@ async function syncBookmarks(bookmarks, id_user) {
         verses_combinations: [],
         dates: [],
         uuids: [],
-        bible_ids: []
+        bible_codes: []
     }
 
     if (bookmarks["created"]) {
@@ -17,7 +17,7 @@ async function syncBookmarks(bookmarks, id_user) {
             created.verses_combinations.push(JSON.stringify(bookmark.verses_combination))
             created.dates.push(bookmark.date)
             created.uuids.push(bookmark.uuid)
-            created.bible_ids.push(bookmark.bible_id)
+            created.bible_codes.push(bookmark.bible_code)
         }
     }
     
@@ -33,7 +33,7 @@ async function syncBookmarks(bookmarks, id_user) {
                         date,
                         entity_uuid,
                         id_user,
-                        id_bible_text_version
+                        bible_code
                     ) SELECT * FROM UNNEST(
                         $1::varchar[],
                         $2::int[],
@@ -41,11 +41,11 @@ async function syncBookmarks(bookmarks, id_user) {
                         $4::date[],
                         $5::uuid[],
                         $6::int[],
-                        $7::int[]
-                    ) AS temp(book, chapter, verses_combination, date, uuid, id_user, bible_id)
+                        $7::varchar[]
+                    ) AS temp(book, chapter, verses_combination, date, uuid, id_user, bible_code)
                     WHERE EXISTS (
                         SELECT 1 FROM bible_text_versions
-                        WHERE id_bible_text_version = temp.bible_id 
+                        WHERE bible_text_versions.bible_code = temp.bible_code 
                     )
                     ON CONFLICT (entity_uuid) DO NOTHING
                 `,
@@ -56,7 +56,7 @@ async function syncBookmarks(bookmarks, id_user) {
                     created.dates,
                     created.uuids,
                     Array(created.uuids.length).fill(id_user),
-                    created.bible_ids
+                    created.bible_codes
                 ]
             )
         }

@@ -1,6 +1,6 @@
 import Joi from "joi"
 import {
-    bible_id,
+    bible_code,
     uuid,
     chapter
 } from "./bookmark.schema.js"
@@ -34,13 +34,13 @@ const createHighlightSchema = Joi.object({
     chapter: chapter,
     highlights: colors,
     uuid: uuid,
-    bible_id: bible_id
+    bible_code: bible_code
 }).and(
         "book",
         "chapter",
         "highlights",
         "uuid",
-        "bible_id"
+        "bible_code"
     )
 
 const updateHighlightSchema = Joi.object({

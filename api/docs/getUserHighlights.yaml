@@ -13,13 +13,13 @@ paths:
             example: Genesis
           description: One of the available book names Genesis, Exodus, Mark ...
         - in: query
-          name: bible_id
+          name: bible_code
           required: true
           schema:
-            type: integer
-            minimum: 1
-            example: 1
-          description: available bible text version id
+            type: string
+            maxLength: 100
+            example: kjv
+          description: Bible version code from /api/sys/getAllBibleTextVersions
       responses:
         200:
           description: User highlights object.
@@ -68,10 +68,10 @@ paths:
                               type: string
                               format: date-time
                               example: "2026-04-24T00:30:00+00:00"
-                            bible_id:
-                              type: integer
-                              minimum: 1
-                              example: 1
+                            bible_code:
+                              type: string
+                              maxLength: 100
+                              example: kjv
         400:
           description: Validation for the given input did not passed (Unprocessible format of the entity).
           content:

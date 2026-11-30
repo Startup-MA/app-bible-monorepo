@@ -6,7 +6,7 @@ async function syncHighlights(highlights, id_user) {
         chapters: [],
         highlights: [],
         uuids: [],
-        bible_ids: []
+        bible_codes: []
     }
 
     const updated = {
@@ -21,7 +21,7 @@ async function syncHighlights(highlights, id_user) {
             created.chapters.push(highlight.chapter)
             created.highlights.push(JSON.stringify(highlight.highlights))
             created.uuids.push(highlight.uuid)
-            created.bible_ids.push(highlight.bible_id)
+            created.bible_codes.push(highlight.bible_code)
         }
     }
 
@@ -44,18 +44,18 @@ async function syncHighlights(highlights, id_user) {
                         highlights_json,
                         entity_uuid,
                         id_user,
-                        id_bible_text_version
+                        bible_code
                     ) SELECT * FROM UNNEST (
                         $1::varchar[],
                         $2::int[],
                         $3::jsonb[],
                         $4::uuid[],
                         $5::int[],
-                        $6::int[]
-                    ) AS temp(books, chapter, highlights_json, uuid, id_user, bible_id)
+                        $6::varchar[]
+                    ) AS temp(books, chapter, highlights_json, uuid, id_user, bible_code)
                     WHERE EXISTS (
                         SELECT 1 FROM bible_text_versions
-                        WHERE id_bible_text_version = temp.bible_id 
+                        WHERE bible_text_versions.bible_code = temp.bible_code 
                     )
                     ON CONFLICT (entity_uuid) DO NOTHING
                 `,
@@ -65,7 +65,7 @@ async function syncHighlights(highlights, id_user) {
                     created.highlights,
                     created.uuids,
                     Array(created.uuids.length).fill(id_user),
-                    created.bible_ids,
+                    created.bible_codes,
                 ]
             )
         }   
