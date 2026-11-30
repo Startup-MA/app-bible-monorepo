@@ -78,3 +78,23 @@ export const bibleBooksNames = [
     "3 Maccabees",
     "Epistle of Jeremiah",
 ]
+
+// These books are in the Russian Synodal canon. Protestant English texts such as KJV and YLT do not contain them.
+const booksAbsentFromProtestantCanon = [
+    "1 Esdras",
+    "2 Esdras",
+    "Tobit",
+    "Judith",
+    "Wisdom of Solomon",
+    "Sirach",
+    "Baruch",
+    "Prayer of Manasseh",
+    "1 Maccabees",
+    "2 Maccabees",
+    "3 Maccabees",
+    "Epistle of Jeremiah",
+]
+
+export const generationBibleBooksNames = bibleBooksNames.filter(
+    (book) => !booksAbsentFromProtestantCanon.includes(book)
+)

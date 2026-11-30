@@ -6,6 +6,7 @@
 
 .auth-form-inputs select {
     width: 100%;
+    box-sizing: border-box;
     background-color: #F4F4F4;
     border: 1px solid #b8b8b8;
     border-radius: 10px;
@@ -31,10 +32,4 @@
 .personal-validation-error-message {
     color: #E04343;
     margin-top: 1em;
-}
-
-@media screen and (max-width: 700px) {
-    .personal-form {
-        width: 95%;
-    }
 }

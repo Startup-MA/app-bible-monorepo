@@ -1,5 +1,5 @@
 import BaseApiClient from "./BaseApiClient.js"
-import { bibleBooksNames } from "../validation/assets/bibleBooksNames.js"
+import { generationBibleBooksNames } from "../validation/assets/bibleBooksNames.js"
 import { logger } from "../utils/logger.js"
 
 class GenAIService extends BaseApiClient {
@@ -21,7 +21,7 @@ class GenAIService extends BaseApiClient {
     }
 
     async generateVerseAndPrayer(userTopics, userLanguage) {
-        const randomBook = bibleBooksNames[Math.floor(Math.random() * bibleBooksNames.length)]
+        const randomBook = generationBibleBooksNames[Math.floor(Math.random() * generationBibleBooksNames.length)]
         const randomSetOfTopics = [...new Set(Array.from({ length: 3 }, () => Math.floor(Math.random() * userTopics.split(", ").length)))].map(element => userTopics.split(", ")[element]).join(", ")
 
         const result = await this.request(
@@ -66,7 +66,7 @@ class GenAIService extends BaseApiClient {
             const verseStart = verseParts ? Number(verseParts[1]) : 0
             const verseEnd = verseParts && verseParts[2] !== undefined ? Number(verseParts[2]) : verseStart
 
-            if (!bibleBooksNames.filter((book) => book === json.verse.book).length) {
+            if (!generationBibleBooksNames.includes(json.verse.book)) {
                 logger.error(`Unexpected book name: ${json.verse.book}`)
                 return {noSuccess: true}
             } else if (!wholeNumber.test(json.verse.chapter) || Number(json.verse.chapter) === 0) {
@@ -107,7 +107,7 @@ class GenAIService extends BaseApiClient {
                 method: "POST",
                 url: "/chat/completions",
                 data: {
-                    model: "gpt-4.1-nano",
+                    model: "gpt-6-luna",
                     messages: [
                         {
                         	role: "system",
@@ -118,6 +118,7 @@ class GenAIService extends BaseApiClient {
                         	content: `JSON: ${JSON.stringify(userPrayer)}. Translate into this language ${language}. JSON schema in english.`
                         }
                     ],
+                    reasoning_effort: "none",
                     temperature: 0.7,
                     response_format: { type: "json_object" }
                 }
