@@ -196,6 +196,10 @@ jobs:
             IDLE_TIMEOUT_MILLIS=${{ vars.IDLE_TIMEOUT_MILLIS }}
             ADMIN_EMAILS=${{ secrets.ADMIN_EMAILS }}
             ADMIN_PASSWORDS_HASHES='${{ secrets.ADMIN_PASSWORDS_HASHES }}'
+            REVIEW_ACCOUNT_EMAILS=${{ secrets.REVIEW_ACCOUNT_EMAILS }}
+            REVIEW_ACCOUNT_PASSWORD_HASHES='${{ secrets.REVIEW_ACCOUNT_PASSWORD_HASHES }}'
+            REVIEW_ACCOUNT_CODES=${{ secrets.REVIEW_ACCOUNT_CODES }}
+            REVIEW_ACCOUNT_PREMIUM=${{ secrets.REVIEW_ACCOUNT_PREMIUM }}
             APP_PORT=${{ secrets.API_PORT }}
             REDIS_TASKSQUEUE_URL=${{ vars.REDIS_TASKSQUEUE_URL }}
             REDIS_MAILER_URL=${{ vars.REDIS_MAILER_URL }}

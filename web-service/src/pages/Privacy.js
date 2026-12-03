@@ -121,7 +121,7 @@ function Privacy() {
                     <h2>Google user data</h2>
                     <p>If You sign in with Google, the Service asks Google for Your email address and Your Google account identifier. Those are the only Google user data We access.</p>
                     <p>We use that Google user data only to create Your account and to sign You in.</p>
-                    <p>We store Your email address and Your Google account identifier with Your account. We keep them until You delete the account. You can delete the account on the profile page of the Website or in the account settings of the Application. We then delete this Google user data.</p>
+                    <p>We store Your email address and Your Google account identifier with Your account. We keep them until You delete the account. You can delete the account on the profile page of the Website or in the account settings of the Application. The steps are on the <Link to="/delete-account">delete account</Link> page. We then delete this Google user data.</p>
                     <p>We do not sell Google user data. We do not use it for advertising. We do not share it, except with the service providers named in this Privacy Policy when they help Us run the account, or where the law requires it.</p>
                     <p>The Bible's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
 

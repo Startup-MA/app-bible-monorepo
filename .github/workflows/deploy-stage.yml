@@ -330,6 +330,7 @@ jobs:
         # The --dry-run... part ensures it updates existing secrets safely without throwing an error.
         env:
           ADMIN_PASSWORDS_HASHES: ${{ secrets.ADMIN_PASSWORDS_HASHES }}
+          REVIEW_ACCOUNT_PASSWORD_HASHES: ${{ secrets.REVIEW_ACCOUNT_PASSWORD_HASHES }}
           ACCESS_SECRET_KEY: ${{ secrets.SPACES_SECRET_KEY }}
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_STAGE }}
         run: |
@@ -345,6 +346,10 @@ jobs:
             --from-literal=NODE_ENV="${{ vars.NODE_ENV }}" \
             --from-literal=ADMIN_EMAILS="${{ secrets.ADMIN_EMAILS }}" \
             --from-literal=ADMIN_PASSWORDS_HASHES=$ADMIN_PASSWORDS_HASHES \
+            --from-literal=REVIEW_ACCOUNT_EMAILS="${{ secrets.REVIEW_ACCOUNT_EMAILS }}" \
+            --from-literal=REVIEW_ACCOUNT_PASSWORD_HASHES=$REVIEW_ACCOUNT_PASSWORD_HASHES \
+            --from-literal=REVIEW_ACCOUNT_CODES="${{ secrets.REVIEW_ACCOUNT_CODES }}" \
+            --from-literal=REVIEW_ACCOUNT_PREMIUM="${{ secrets.REVIEW_ACCOUNT_PREMIUM }}" \
             --from-literal=REDIS_SESSION_SECRET="${{ secrets.REDIS_SESSION_SECRET }}" \
             --from-literal=PADDLE_API_KEY="${{ secrets.PADDLE_API_KEY_SANDBOX }}" \
             --from-literal=PADDLE_WEBHOOK_SECRET_KEY="${{ secrets.PADDLE_WEBHOOK_SECRET_KEY_SANDBOX }}" \

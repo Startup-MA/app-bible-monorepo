@@ -2,6 +2,7 @@ import pg from "../utils/pgQueryEngine.js"
 import { logger } from "../utils/logger.js"
 import dotenv from "dotenv"
 import { randomUUID } from "crypto"
+import { reviewAccounts } from "../utils/reviewAccounts.js"
 
 dotenv.config()
 
@@ -259,11 +260,133 @@ async function seedAdmins() {
 }
 
 
+async function seedReviewAccounts() {
+    const accounts = reviewAccounts()
+
+    for (const account of accounts) {
+        logger.warn(`Seeding review account: ${account.email}...`)
+
+        const user = await pg.query(
+            "rw",
+            `
+                INSERT INTO users (email, password, auth_provider, is_admin, entity_uuid)
+                VALUES ($1, $2, 'email_password', FALSE, $3)
+                ON CONFLICT (email) DO UPDATE
+                SET password = EXCLUDED.password
+                RETURNING id_user, entity_uuid
+            `,
+            [
+                account.email,
+                account.passwordHash,
+                randomUUID()
+            ]
+        )
+
+        const idUser = user.rows[0].id_user
+        const entityUuid = user.rows[0].entity_uuid
+
+        await pg.query(
+            "rw",
+            `
+                INSERT INTO personal_infos (personal_info, id_user)
+                VALUES (TRUE, $1)
+                ON CONFLICT (id_user) DO NOTHING
+            `,
+            [
+                idUser
+            ]
+        )
+
+        const codeOwner = await pg.query(
+            "rw",
+            `
+                SELECT users.email
+                FROM verification_codes
+                INNER JOIN users
+                ON users.id_user = verification_codes.id_user
+                WHERE verification_codes.code = $1
+                AND verification_codes.id_user <> $2
+            `,
+            [
+                account.code,
+                idUser
+            ]
+        )
+
+        if (codeOwner.rows.length) {
+            throw new Error(`Review code for ${account.email} is already used by another account`)
+        }
+
+        await pg.query(
+            "rw",
+            `
+                INSERT INTO verification_codes (code, id_user)
+                VALUES ($1, $2)
+                ON CONFLICT (id_user) DO UPDATE
+                SET code = EXCLUDED.code
+            `,
+            [
+                account.code,
+                idUser
+            ]
+        )
+
+        if (account.premium) {
+            const subscriptionId = `review:${entityUuid}`
+            const productId = account.billingProvider === "google" ? "premium" : "premium_yearly"
+            const storeStatus = account.billingProvider === "google" ? "SUBSCRIPTION_STATE_ACTIVE" : "APPLE_ACTIVE"
+            const saved = await pg.query(
+                "rw",
+                `
+                    INSERT INTO customers (
+                        subscription_id,
+                        customer_id,
+                        subscription_tier,
+                        subscription_status,
+                        interval,
+                        billing_provider,
+                        product_id,
+                        expires_at,
+                        store_status,
+                        id_user
+                    )
+                    VALUES ($1, $1, 'Premium', 'active', 'year', $3, $4, NOW() + INTERVAL '10 years', $5, $2)
+                    ON CONFLICT (id_user) DO UPDATE
+                    SET subscription_tier = 'Premium',
+                        subscription_status = 'active',
+                        interval = 'year',
+                        billing_provider = EXCLUDED.billing_provider,
+                        product_id = EXCLUDED.product_id,
+                        expires_at = NOW() + INTERVAL '10 years',
+                        store_status = EXCLUDED.store_status
+                    WHERE customers.purchase_token IS NULL
+                    AND customers.subscription_id LIKE 'review:%'
+                    RETURNING id_customer
+                `,
+                [
+                    subscriptionId,
+                    idUser,
+                    account.billingProvider,
+                    productId,
+                    storeStatus
+                ]
+            )
+
+            if (!saved.rows.length) {
+                logger.warn(`Review account ${account.email} already has a store subscription. Premium seed was left unchanged.`)
+            }
+        }
+
+        logger.info(`Review account ${account.email} seeded.`)
+    }
+}
+
 async function runSeed() {
     try {
         await seedLanguages()
         await seedAdmins()
         await seedBibleVersions()
+        await seedReviewAccounts()
 
         logger.info("All seeds completed successfully.")
     } catch (error) {

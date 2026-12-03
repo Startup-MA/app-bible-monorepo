@@ -16,7 +16,7 @@ if (!indexable) {
 }
 
 if (indexable) {
-    const pages = ["/", "/pricing", "/contact", "/privacy", "/terms", "/refund"]
+    const pages = ["/", "/pricing", "/contact", "/privacy", "/terms", "/refund", "/delete-account"]
     const urls = pages.map((page) => `  <url><loc>${origin}${page}</loc></url>`).join("\n")
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
     fs.writeFileSync(path.join(buildDir, "sitemap.xml"), sitemap)
@@ -69,6 +69,16 @@ const legalPages = [
         image: `${origin}/og-refund.jpg`,
         imageAlt: "The Bible — Refund Policy",
         requiredText: "Merchant of Record"
+    },
+    {
+        file: "delete-account.html",
+        source: path.join(__dirname, "..", "src", "pages", "DeleteAccount.js"),
+        title: "Delete your Bible account | The Bible",
+        description: "How to delete a Bible account on the website or in the app, what is removed, and what is kept.",
+        path: "/delete-account.html",
+        image: `${origin}/og-privacy.jpg`,
+        imageAlt: "The Bible — Delete your account",
+        requiredText: "Delete your Bible account"
     }
 ]
 

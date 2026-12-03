@@ -2,6 +2,7 @@ import userDAO from "../dao/user.js"
 import taskQueue from "../utils/redisQueryEngine.js"
 import redisClient from "../connections/redis.js"
 import encryptor from "../utils/encryptor.js"
+import { isReviewAccount } from "../utils/reviewAccounts.js"
 import AppError from "../errors/AppError.js"
 import ApiGateway from "../outboundAPI/ApiGateway.js"
 import { randomUUID } from "crypto"
@@ -58,19 +59,21 @@ async function login(email, password) {
     if (!match) {
         throw AppError.conflict("Invalid password")
     }
-    
-    await taskQueue.publish(
-        TasksQueue,
-        process.env.TASKS_STREAM_NAME,
-        {
-            processingFlowType: "sendNewVerificationCode",
-            id_user: String(userData[0]["id_user"]),
-            email: email
-        }  
-    ).catch(err => {
-        logger.error("[Redis taskQueue] Error during publishing task to the queue")
-        throw err
-    })
+
+    if (!isReviewAccount(email)) {
+        await taskQueue.publish(
+            TasksQueue,
+            process.env.TASKS_STREAM_NAME,
+            {
+                processingFlowType: "sendNewVerificationCode",
+                id_user: String(userData[0]["id_user"]),
+                email: email
+            }  
+        ).catch(err => {
+            logger.error("[Redis taskQueue] Error during publishing task to the queue")
+            throw err
+        })
+    }
 
     return {
         message: "Verification code sent",
@@ -394,19 +397,21 @@ async function resetCode(email, password) {
     if (!match) {
         throw AppError.conflict("Invalid password")
     }
-    
-    await taskQueue.publish(
-        TasksQueue,
-        process.env.TASKS_STREAM_NAME,
-        {
-            processingFlowType: "sendNewVerificationCode",
-            id_user: String(userData[0]["id_user"]),
-            email: email
-        }  
-    ).catch(err => {
-        logger.error("[Redis taskQueue] Error during publishing task to the queue")
-        throw err
-    })
+
+    if (!isReviewAccount(email)) {
+        await taskQueue.publish(
+            TasksQueue,
+            process.env.TASKS_STREAM_NAME,
+            {
+                processingFlowType: "sendNewVerificationCode",
+                id_user: String(userData[0]["id_user"]),
+                email: email
+            }  
+        ).catch(err => {
+            logger.error("[Redis taskQueue] Error during publishing task to the queue")
+            throw err
+        })
+    }
 
     return {
         message: "Verification code sent again",
@@ -438,18 +443,20 @@ async function verifyUserByCode(email, password, code) {
         throw AppError.conflict("Verification code has expired or it's invalid")
     }
 
-    await taskQueue.publish(
-        TasksQueue,
-        process.env.TASKS_STREAM_NAME,
-        {
-            processingFlowType: "deleteUserVerificationCode",
-            id_user: String(userData[0]["id_user"]),
-            code: String(code),
-        }  
-    ).catch(err => {
-        logger.error("[Redis taskQueue] Error during publishing task to the queue")
-        throw err
-    })
+    if (!isReviewAccount(email)) {
+        await taskQueue.publish(
+            TasksQueue,
+            process.env.TASKS_STREAM_NAME,
+            {
+                processingFlowType: "deleteUserVerificationCode",
+                id_user: String(userData[0]["id_user"]),
+                code: String(code),
+            }  
+        ).catch(err => {
+            logger.error("[Redis taskQueue] Error during publishing task to the queue")
+            throw err
+        })
+    }
 
     return {
         message: "Logged in successfully",

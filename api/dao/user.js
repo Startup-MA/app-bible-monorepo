@@ -1,4 +1,5 @@
 import pg from "../utils/pgQueryEngine.js"
+import { reviewAccountEmails } from "../utils/reviewAccounts.js"
 import { randomUUID } from "crypto"
 
 async function registerNewUser(email, auth_provider, client_id, refresh_token = null, delete_ver_code = false, platform = null, updated_at) {
@@ -199,11 +200,15 @@ async function findUserByEmailAndVerificationCode(email, code) {
             ON users.id_user = verification_codes.id_user
             WHERE users.email = $1
             AND verification_codes.code = $2
-            AND verification_codes.expires_at > CURRENT_TIMESTAMP
+            AND (
+                verification_codes.expires_at > CURRENT_TIMESTAMP
+                OR LOWER(users.email) = ANY($3::text[])
+            )
         `,
         [
             email,
-            code
+            code,
+            reviewAccountEmails()
         ]
     )
 
