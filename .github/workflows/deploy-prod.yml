@@ -188,13 +188,12 @@ jobs:
           APPLE_SERVICE_ID: ${{ secrets.APPLE_SERVICE_ID }}
           APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
           APPLE_APP_ID: ${{ secrets.APPLE_APP_ID }}
-          # Not configured yet. Do not block the prod deploy on these.
-          # GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PROD: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PROD }}
-          # GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_PROD: ${{ secrets.GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_PROD }}
-          # APPLE_IAP_ISSUER_ID: ${{ secrets.APPLE_IAP_ISSUER_ID }}
-          # APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
-          # APPLE_IAP_PRIVATE_KEY: ${{ secrets.APPLE_IAP_PRIVATE_KEY }}
-          # APPLE_IAP_APP_APPLE_ID: ${{ secrets.APPLE_IAP_APP_APPLE_ID }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PROD: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_PROD: ${{ secrets.GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL }}
+          APPLE_IAP_ISSUER_ID: ${{ secrets.APPLE_IAP_ISSUER_ID }}
+          APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          APPLE_IAP_PRIVATE_KEY: ${{ secrets.APPLE_IAP_PRIVATE_KEY }}
+          APPLE_IAP_APP_APPLE_ID: ${{ secrets.APPLE_IAP_APP_APPLE_ID }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_FROM_ADDRESS: ${{ secrets.RESEND_FROM_ADDRESS }}
           B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
@@ -344,7 +343,7 @@ jobs:
           ADMIN_PASSWORDS_HASHES: ${{ secrets.ADMIN_PASSWORDS_HASHES }}
           REVIEW_ACCOUNT_PASSWORD_HASHES: ${{ secrets.REVIEW_ACCOUNT_PASSWORD_HASHES }}
           ACCESS_SECRET_KEY: ${{ secrets.SPACES_SECRET_KEY }}
-          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PROD }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           # Spaces Secrets for Database Backups
           kubectl create secret generic do-spaces-creds \
@@ -376,7 +375,6 @@ jobs:
             --from-literal=APPLE_APP_ID="${{ secrets.APPLE_APP_ID }}" \
             --from-literal=GOOGLE_PLAY_SERVICE_ACCOUNT_JSON="$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" \
             --from-literal=GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL="${{ secrets.GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_PROD }}" \
-            --from-literal=APPLE_IAP_BUNDLE_ID="${{ secrets.APPLE_APP_ID }}" \
             --from-literal=APPLE_IAP_ISSUER_ID="${{ secrets.APPLE_IAP_ISSUER_ID }}" \
             --from-literal=APPLE_IAP_KEY_ID="${{ secrets.APPLE_IAP_KEY_ID }}" \
             --from-literal=APPLE_IAP_PRIVATE_KEY="${{ secrets.APPLE_IAP_PRIVATE_KEY }}" \

@@ -228,16 +228,16 @@ jobs:
             GOOGLE_PLAY_SANDBOX=${{ secrets.GOOGLE_PLAY_SANDBOX }}
             GOOGLE_PLAY_PACKAGE_NAME=${{ secrets.ANDROID_PACKAGE_NAME }}
             GOOGLE_PLAY_SERVICE_ACCOUNT_JSON='${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_DEV }}'
-            GOOGLE_PLAY_PLANS=premium:monthly:Premium:month,premium:yearly:Premium:year
-            GOOGLE_PUBSUB_PUSH_AUDIENCE=${{ secrets.BACKEND_URL }}/api/webhooks/google
+            GOOGLE_PLAY_PLANS=${{ vars.GOOGLE_PLAY_PLANS }}
+            GOOGLE_PUBSUB_PUSH_AUDIENCE=${{ vars.GOOGLE_PUBSUB_PUSH_AUDIENCE }}
             GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL=${{ secrets.GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL_DEV }}
-            APPLE_IAP_SANDBOX=true
+            APPLE_IAP_SANDBOX=${{ vars.APPLE_IAP_SANDBOX }}
             APPLE_IAP_BUNDLE_ID=${{ secrets.APPLE_APP_ID }}
             APPLE_IAP_ISSUER_ID=${{ secrets.APPLE_IAP_ISSUER_ID }}
             APPLE_IAP_KEY_ID=${{ secrets.APPLE_IAP_KEY_ID }}
             APPLE_IAP_PRIVATE_KEY="${{ secrets.APPLE_IAP_PRIVATE_KEY }}"
             APPLE_IAP_APP_APPLE_ID=${{ secrets.APPLE_IAP_APP_APPLE_ID }}
-            APPLE_IAP_PLANS=premium_monthly:Premium:month,premium_yearly:Premium:year
+            APPLE_IAP_PLANS=${{ vars.APPLE_IAP_PLANS }}
             EOF
             
             # MAILER envs
