@@ -8,6 +8,7 @@ import Contact from "./pages/Contact.js"
 import Privacy from "./pages/Privacy.js"
 import Terms from "./pages/Terms.js"
 import Refund from "./pages/Refund.js"
+import DeleteAccount from "./pages/DeleteAccount.js"
 import Profile from "./pages/Profile.js"
 import Billing from "./pages/Billing.js"
 import Tickets from "./pages/Tickets.js"
@@ -45,6 +46,8 @@ root.render(
                     <Route path="/terms.html" element={<Terms/>}/>
                     <Route path="/refund" element={<Refund/>}/>
                     <Route path="/refund.html" element={<Refund/>}/>
+                    <Route path="/delete-account" element={<DeleteAccount/>}/>
+                    <Route path="/delete-account.html" element={<DeleteAccount/>}/>
                     <Route path="/verifyEmail/:uuid" element={<VerifyEmailPage/>}/>
                     <Route path="/apple-email-unavailable" element={<AppleEmailUnavailable/>}/>
                     <Route path="/reset/:uuid" element={<ResetPage/>}/>

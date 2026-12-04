@@ -76,14 +76,18 @@ export const uuid = Joi.string()
         "any.required": "uuid is required"
    })
 
-export const bible_id = Joi.number()
-    .integer()
-    .positive()
+export const bible_code = Joi.string()
+    .trim()
+    .lowercase()
+    .pattern(/^[a-z0-9]+$/)
+    .max(100)
     .required()
     .messages({
-        "number.base": "bible_id must be a number",
-        "number.empty": "bible_id connot be empty",
-        "any.required": "bible_id is required"
+        "string.base": "bible_code must be a string",
+        "string.empty": "bible_code connot be empty",
+        "string.pattern.base": "bible_code must be a bible version code",
+        "string.max": "bible_code could not exceed 100 characters",
+        "any.required": "bible_code is required"
     })
 
 
@@ -93,7 +97,7 @@ const createBookmarkSchema = Joi.object({
     verses_combination: verses_combination,
     date: date,
     uuid: uuid,
-    bible_id: bible_id
+    bible_code: bible_code
 })
 
 export const syncBookmarksSchema = Joi.object({

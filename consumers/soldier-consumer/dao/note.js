@@ -8,7 +8,7 @@ async function syncNotes(notes, id_user) {
         contents: [],
         dates: [],
         uuids: [],
-        bible_ids: []
+        bible_codes: []
     }
 
     const updated = {
@@ -25,7 +25,7 @@ async function syncNotes(notes, id_user) {
             created.contents.push(note.content)
             created.dates.push(note.date)
             created.uuids.push(note.uuid)
-            created.bible_ids.push(note.bible_id)
+            created.bible_codes.push(note.bible_code)
         }
     }
 
@@ -50,7 +50,7 @@ async function syncNotes(notes, id_user) {
                         date,
                         entity_uuid,
                         id_user,
-                        id_bible_text_version
+                        bible_code
                     ) SELECT * FROM UNNEST(
                         $1::varchar[],
                         $2::int[],
@@ -59,11 +59,11 @@ async function syncNotes(notes, id_user) {
                         $5::date[],
                         $6::uuid[],
                         $7::int[],
-                        $8::int[]
-                    ) AS temp(book, chapter, verses_combination, content, date, uuid, id_user, bible_id)
+                        $8::varchar[]
+                    ) AS temp(book, chapter, verses_combination, content, date, uuid, id_user, bible_code)
                     WHERE EXISTS (
                         SELECT 1 FROM bible_text_versions
-                        WHERE id_bible_text_version = temp.bible_id 
+                        WHERE bible_text_versions.bible_code = temp.bible_code 
                     )
                     ON CONFLICT (entity_uuid) DO NOTHING
                 `,
@@ -75,7 +75,7 @@ async function syncNotes(notes, id_user) {
                     created.dates,
                     created.uuids,
                     Array(created.uuids.length).fill(id_user),
-                    created.bible_ids
+                    created.bible_codes
                 ]
             )
         }   

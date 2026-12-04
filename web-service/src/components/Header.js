@@ -5,11 +5,14 @@ import Logo from "../assets/Logo.svg"
 import Hamburger from "../assets/Hamburger.svg"
 import Close from "../assets/Close.svg"
 
+import { getMenuSession, loadMenuSession } from "../utils/menuSession.js"
+
 import "../styles/Header.css"
 
 function Header({isAdmin, isUserLoggedIn, currentPage, hideElement, setIsSignUp, setIsLogin}) {
     const [isVisible, setIsVisible] = useState(true)
     const [lastScrollY, setLastScrollY] = useState(0)
+    const [menuAuth, setMenuAuth] = useState(getMenuSession)
 
     const handleForm = (event) => {
         if (event.target.innerText === "Sign Up") {
@@ -39,6 +42,22 @@ function Header({isAdmin, isUserLoggedIn, currentPage, hideElement, setIsSignUp,
         }
     }, [lastScrollY])
 
+    useEffect(() => {
+        let alive = true
+
+        loadMenuSession().then(session => {
+            if (alive && session) setMenuAuth(session)
+        })
+
+        return () => {
+            alive = false
+        }
+    }, [])
+
+    const authPending = menuAuth === null && !isUserLoggedIn
+    const loggedIn = Boolean(menuAuth?.loggedIn || isUserLoggedIn)
+    const admin = Boolean(menuAuth?.isAdmin || isAdmin)
+
     return (
         <div className={`Header ${isVisible ? "show" : "hide"}`}>
             <input type="checkbox" id="Hamburger" className="Hamburger"/>
@@ -53,7 +72,7 @@ function Header({isAdmin, isUserLoggedIn, currentPage, hideElement, setIsSignUp,
             </div>
             <nav className="menu" >
                 <ul>
-                    { isAdmin ? (
+                    { admin ? (
                         <>
                             <li>
                                 <Link  to="/version" currentpage={currentPage === "version" ? "true" : "false"}>Version</Link>
@@ -71,7 +90,9 @@ function Header({isAdmin, isUserLoggedIn, currentPage, hideElement, setIsSignUp,
                     <li >
                         <Link  to="/contact" currentpage={currentPage === "contact" ? "true" : "false"}>Contact</Link>
                     </li>
-                    {!isUserLoggedIn ? (
+                    {authPending ? (
+                        <li className="menu-auth-pending" aria-hidden="true"></li>
+                    ) : !loggedIn ? (
                         <>
                             <li  style={hideElement === "signup" ? {display: "none"} : {}} onClick={handleForm}>
                                 <Link  to="#" >Sign Up</Link>

@@ -424,9 +424,9 @@ function Billing() {
                                         </div>
                                         <div className="billing-warning">
                                             <p>{subscriptionData.billing_provider === "apple" ? "This subscription is managed in the App Store. Change or cancel it in your Apple account." : "This subscription is managed in Google Play. Change or cancel it in the Play Store."}</p>
-                                            <p><a href={subscriptionData.manage_url} target="_blank" rel="noopener noreferrer">{subscriptionData.billing_provider === "apple" ? "Open App Store subscriptions" : "Open Google Play subscriptions"}</a></p>
+                                            <p><br></br><a href={subscriptionData.manage_url} target="_blank" rel="noopener noreferrer">{subscriptionData.billing_provider === "apple" ? "Open App Store subscriptions" : "Open Google Play subscriptions"}</a></p>
                                             {subscriptionData.next_billed_at ? (
-                                                <p>Renews on <u>{datePrettify(subscriptionData.next_billed_at)}</u></p>
+                                                <p><br></br>Renews on <u>{datePrettify(subscriptionData.next_billed_at)}</u></p>
                                             ) : (
                                                 <></>
                                             )}

@@ -27,9 +27,6 @@ data:
   # HASHING
   SALT_ROUNDS: "12"
 
-  # PADDLE API URL
-  PADDLE_API_URL: sandbox-api.paddle.com
-
   BACKEND_URL: https://stage-api.app-bible.com
   ANDROID_PACKAGE_NAME: com.scripture.reader.stage
 
@@ -41,4 +38,5 @@ data:
 
   # App Store Server API
   APPLE_IAP_SANDBOX: "true"
+  APPLE_IAP_BUNDLE_ID: com.scripture.reader.stage
   APPLE_IAP_PLANS: premium_monthly:Premium:month,premium_yearly:Premium:year

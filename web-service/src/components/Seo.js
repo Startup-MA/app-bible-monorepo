@@ -46,6 +46,14 @@ export const termsSeo = {
     imageAlt: "The Bible — Terms and Conditions"
 }
 
+export const deleteAccountSeo = {
+    title: "Delete your Bible account | The Bible",
+    description: "How to delete a Bible account on the website or in the app, what is removed, and what is kept.",
+    path: "/delete-account",
+    image: `${SITE_ORIGIN}/og-privacy.jpg`,
+    imageAlt: "The Bible — Delete your account"
+}
+
 export const refundSeo = {
     title: "Refund Policy | The Bible",
     description: "How do I get a refund for Premium on The Bible website, iOS or Android?",

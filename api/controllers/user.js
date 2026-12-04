@@ -288,11 +288,11 @@ async function getUserReadingHistory(req, res, next) {
 
 async function getUserHighlights(req, res, next) {
     const { id, device } = req.session.user
-    const { book, bible_id } = req.query
+    const { book, bible_code } = req.query
 
     logger.info(`Retrieving highlights for user: ${id} device: ${device}`)
     
-    const result = await userService.getUserHighlights(book, bible_id, id)
+    const result = await userService.getUserHighlights(book, bible_code, id)
 
     return res.status(StatusCodes.OK).json({
         status: "success",

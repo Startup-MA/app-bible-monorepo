@@ -157,11 +157,11 @@ export const up = (pgm) => {
             created_at TIMESTAMPTZ DEFAULT NOW(),
             updated_at TIMESTAMPTZ DEFAULT NOW(),
             id_user INT REFERENCES users(id_user) ON DELETE CASCADE,
-            id_bible_text_version INT REFERENCES bible_text_versions(id_bible_text_version)
+            bible_code VARCHAR(100) REFERENCES bible_text_versions(bible_code)
         );
 
         CREATE INDEX idx_bookmarks_id_user ON bookmarks(id_user);
-        CREATE INDEX idx_bookmarks_id_bible_text_version ON bookmarks(id_bible_text_version);
+        CREATE INDEX idx_bookmarks_bible_code ON bookmarks(bible_code);
 
         CREATE TABLE notes (
             id_note INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -174,11 +174,11 @@ export const up = (pgm) => {
             created_at TIMESTAMPTZ DEFAULT NOW(),
             updated_at TIMESTAMPTZ DEFAULT NOW(),
             id_user INT REFERENCES users(id_user) ON DELETE CASCADE,
-            id_bible_text_version INT REFERENCES bible_text_versions(id_bible_text_version)
+            bible_code VARCHAR(100) REFERENCES bible_text_versions(bible_code)
         );
 
         CREATE INDEX idx_notes_id_user ON notes(id_user);
-        CREATE INDEX idx_notes_id_bible_text_version ON notes(id_bible_text_version);
+        CREATE INDEX idx_notes_bible_code ON notes(bible_code);
 
         CREATE TABLE highlights (
             id_highlight INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -189,11 +189,11 @@ export const up = (pgm) => {
             created_at TIMESTAMPTZ DEFAULT NOW(),
             updated_at TIMESTAMPTZ DEFAULT NOW(),
             id_user INT REFERENCES users(id_user) ON DELETE CASCADE,
-            id_bible_text_version INT REFERENCES bible_text_versions(id_bible_text_version)
+            bible_code VARCHAR(100) REFERENCES bible_text_versions(bible_code)
         );
 
         CREATE INDEX idx_highlights_id_user ON highlights(id_user);
-        CREATE INDEX idx_highlights_id_bible_text_version ON highlights(id_bible_text_version);
+        CREATE INDEX idx_highlights_bible_code ON highlights(bible_code);
 
         CREATE TABLE users_reading_history (
             id_user_reading_history INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

@@ -14,7 +14,7 @@ async function getUserNotesByUserIdAndStartId(id_user, start_id, number) {
             entity_uuid AS uuid,
             created_at,
             updated_at,
-            id_bible_text_version AS bible_id
+            bible_code
             FROM notes
             WHERE id_user = $1
             AND id_note >= $2
