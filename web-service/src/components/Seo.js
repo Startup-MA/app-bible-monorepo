@@ -50,7 +50,7 @@ export const deleteAccountSeo = {
     title: "Delete your Bible account | The Bible",
     description: "How to delete a Bible account on the website or in the app, what is removed, and what is kept.",
     path: "/delete-account",
-    image: `${SITE_ORIGIN}/og-privacy.jpg`,
+    image: `${SITE_ORIGIN}/og-delete-account.jpg`,
     imageAlt: "The Bible — Delete your account"
 }
 
