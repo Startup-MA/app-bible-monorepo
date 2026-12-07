@@ -76,7 +76,7 @@ const legalPages = [
         title: "Delete your Bible account | The Bible",
         description: "How to delete a Bible account on the website or in the app, what is removed, and what is kept.",
         path: "/delete-account.html",
-        image: `${origin}/og-privacy.jpg`,
+        image: `${origin}/og-delete-account.jpg`,
         imageAlt: "The Bible — Delete your account",
         requiredText: "Delete your Bible account"
     }
