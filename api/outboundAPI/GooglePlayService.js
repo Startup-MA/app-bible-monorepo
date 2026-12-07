@@ -90,8 +90,7 @@ class GooglePlayService extends BaseApiClient {
 
             await this.request({
                 method: "POST",
-                url: `/applications/${this.packageName()}/purchases/subscriptions/${encodeURIComponent(subscriptionId)}:acknowledge`,
-                params: { token: purchaseToken },
+                url: `/applications/${this.packageName()}/purchases/subscriptions/${encodeURIComponent(subscriptionId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
                 data: {},
                 headers
             })
