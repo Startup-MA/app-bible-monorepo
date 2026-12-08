@@ -2,6 +2,13 @@ import { GoogleAuth } from "google-auth-library"
 import BaseApiClient from "./BaseApiClient.js"
 import AppError from "../errors/AppError.js"
 import { logger } from "../utils/logger.js"
+import {
+    ACKNOWLEDGE_ATTEMPTS,
+    acknowledgeRetryDelay,
+    googleErrorDetails,
+    isConcurrentGoogleUpdate,
+    wait
+} from "../utils/googlePlayError.js"
 
 class GooglePlayService extends BaseApiClient {
     constructor() {
@@ -85,34 +92,52 @@ class GooglePlayService extends BaseApiClient {
     }
 
     async acknowledge(subscriptionId, purchaseToken) {
-        try {
-            const headers = await this.authorizationHeader()
+        for (let attempt = 1; attempt <= ACKNOWLEDGE_ATTEMPTS; attempt++) {
+            try {
+                const headers = await this.authorizationHeader()
 
-            await this.request({
-                method: "POST",
-                url: `/applications/${this.packageName()}/purchases/subscriptions/${encodeURIComponent(subscriptionId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
-                data: {},
-                headers
-            })
-        } catch (err) {
-            if (err.statusCode === 400 && /acknowledg/i.test(err.googleMessage || "")) {
-                logger.warn("Google Play purchase was already acknowledged")
+                await this.request({
+                    method: "POST",
+                    url: `/applications/${this.packageName()}/purchases/subscriptions/${encodeURIComponent(subscriptionId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
+                    data: {},
+                    headers
+                })
+
                 return
-            }
+            } catch (err) {
+                if (err.statusCode === 400 && /acknowledg/i.test(err.googleMessage || "")) {
+                    logger.warn("Google Play purchase was already acknowledged")
+                    return
+                }
 
-            throw err
+                if (err.googleConcurrentUpdate && attempt < ACKNOWLEDGE_ATTEMPTS) {
+                    logger.warn("Google Play purchase is being updated. Retrying acknowledgement")
+                    await wait(acknowledgeRetryDelay(attempt))
+                    continue
+                }
+
+                throw err
+            }
         }
     }
 
     handleError(error, url) {
         if (error.response) {
-            const reason = (error.response.data && error.response.data.error && error.response.data.error.message) || ""
+            const details = googleErrorDetails(error.response.data)
 
             logger.error(`[API Error] ${url} returned ${error.response.status}: ${JSON.stringify(error.response.data)}`)
 
             if (error.response.status === 400 || error.response.status === 404) {
                 const appError = AppError.bad_request("Google Play purchase was not found")
-                appError.googleMessage = reason
+                appError.googleMessage = details.message
+                throw appError
+            }
+
+            const concurrent = isConcurrentGoogleUpdate(error.response.status, details)
+
+            if (concurrent) {
+                const appError = AppError.bad_gateway("API Service Error")
+                appError.googleConcurrentUpdate = true
                 throw appError
             }
 
