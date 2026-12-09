@@ -64,10 +64,6 @@ The website signs in with a session. The mobile apps sign in with an access toke
 
 Website checkout and billing go through Paddle. The iOS app sells Premium through the App Store. The Android app sells Premium through Google Play. The API records the subscription and can show its status. A store subscription is cancelled in that store.
 
-## Data
-
-Postgres holds accounts, reading data, subscriptions, Bible text versions, and support tickets. Redis holds short-lived data and the queues for the soldier and the mailer.
-
 ## Deployment
 
 Pushing `dev` deploys the droplet. Pushing `stage` or `master` deploys that Kubernetes environment. Secrets stay in the host’s secret store and are not committed.
