@@ -110,6 +110,14 @@ jobs:
         # Syncs the built files and deletes old ones not in the build
         run: b2 sync --delete ./web-service/build b2://${{ secrets.B2_BUCKET_NAME }}
 
+      - name: Upload .well-known files as JSON
+        # apple-app-site-association has no extension, so B2 would not serve it as JSON on its own
+        run: |
+          for file in ./web-service/build/.well-known/*; do
+            [ -e "$file" ] || continue
+            b2 file upload --content-type application/json "${{ secrets.B2_BUCKET_NAME }}" "$file" ".well-known/$(basename "$file")"
+          done
+
   # ==========================================
   # PHASE 3: Deploy Backend to Kubernetes
   # ==========================================
