@@ -18,6 +18,6 @@ export default session({
         secure: process.env.NODE_ENV !== "development" ? true : false,
         // secure: true,
         httpOnly: process.env.NODE_ENV !== "development" ? true : false,
-        maxAge: process.env.NODE_ENV !== "development" ? 1000 * 60 * 60 * 24 * 30 : 1000 * 60 * 120 // ms
+        maxAge: 1000 * 60 * 60 * 2 // ms
     }
 })

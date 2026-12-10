@@ -27,7 +27,8 @@ import {
     userHiddenEmailCodeResetRateLimiter,
     userVerifyCodeRateLimiter,
     userResetCodeRateLimiter,
-    userLogoutRateLimiter
+    userLogoutRateLimiter,
+    userRefreshRateLimiter
 } from "../middleware/userSpecificRateLimiter.js"
 
 const authRouter = express.Router()
@@ -104,6 +105,7 @@ authRouter.post("/resetCode",
 authRouter.post("/refresh",
     publicRefreshRateLimiter,
     validate(refreshTokenSchema, "body"),
+    userRefreshRateLimiter,
     authController.refresh
 )
 

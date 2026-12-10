@@ -1,10 +1,27 @@
 import { rateLimit } from "express-rate-limit"
 import { RedisStore } from "rate-limit-redis"
 import redisClient from "../connections/redis.js"
+import { hashRefreshToken } from "../utils/mobileToken.js"
 
 const { Cache } = redisClient
 
 // Auth
+
+export const userRefreshRateLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        status: "error",
+        message: "The maximum number of attempts was reached"
+    },
+    store: new RedisStore({
+        sendCommand: (...args) => Cache.sendCommand(args),
+        prefix: "rl:refresh:"
+    }),
+    keyGenerator: (req, res) => hashRefreshToken(req.body.refreshToken)
+})
 
 export const userRegisterRateLimiter = rateLimit({
     windowMs: 10 * 60 * 1000,

@@ -32,7 +32,7 @@ paths:
                 - code
       responses:
         200:
-          description: The email is verified and the user is signed in. A browser gets the sessionId cookie. A mobile app gets the access token and the refresh token in data, and no cookie is set.
+          description: The email is verified and the user is signed in. A browser gets the sessionId cookie and data holds only created. A mobile app gets created, the access token and the refresh token in data, and no cookie is set.
           content:
             application/json:
               schema:
@@ -47,9 +47,17 @@ paths:
                   created:
                     type: boolean
                     example: true
-                    description: True when this call created the account.
+                    description: True when this call created the account. The same value is in data.created. The top-level field is kept for the website.
                   data:
-                    $ref: '#/components/schemas/MobileLoginTokens'
+                    allOf:
+                      - type: object
+                        properties:
+                          created:
+                            type: boolean
+                            example: true
+                            description: True when this call created the account. Sent to both devices.
+                      - $ref: '#/components/schemas/MobileLoginTokens'
+                    description: A browser gets only created. A mobile app also gets the tokens.
         400:
           description: Validation for the given input did not passed (Unprocessible format of the entity).
           content:

@@ -66,7 +66,7 @@ paths:
                           type: string
                           example: refreshToken is invalid
         401:
-          description: No refreshToken was sent, and the website session or the access token is missing, invalid, or expired.
+          description: No refreshToken was sent, and the website session or the access token is missing, invalid, or expired. An access token from a mobile login that a newer mobile sign-in replaced gets "Signed in on another device". In both cases the user is already signed out on this phone.
           content:
             application/json:
               schema:
@@ -79,7 +79,7 @@ paths:
                     type: string
                     example: Access forbidden
         429:
-          description: More than 30 logout requests from this IP in one minute.
+          description: More than 100 logout requests from this IP in one minute ("Too many requests"). A logout with the cookie or the access token is also limited to 3 per user in 15 minutes ("The maximum number of attempts was reached"). A logout with refreshToken has only the IP limit.
           content:
             application/json:
               schema:

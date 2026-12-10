@@ -105,7 +105,7 @@ paths:
                           type: string
                           example: number must be less than or equal to 100
         401:
-          description: The access token is missing, invalid, or expired, or the mobile login was ended. The message is "Access forbidden". A website session cookie gets "Only mobile session is allowed". After "Access forbidden", call POST /api/auth/refresh and retry once. If the refresh also returns 401, sign in again.
+          description: The access token is missing, invalid, or expired, or the mobile login was ended. The message is "Access forbidden". A website session cookie gets "Only mobile session is allowed". After "Access forbidden", call POST /api/auth/refresh and retry once. If the refresh also returns 401, sign in again. "Signed in on another device" means a newer mobile sign-in on this account ended this login. Do not call refresh then. Show the sign-in screen with that reason.
           content:
             application/json:
               schema:

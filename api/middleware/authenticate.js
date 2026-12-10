@@ -15,12 +15,12 @@ async function session(req, res, next) {
     const token = bearerToken(req)
 
     if (token) {
-        const user = await userFromAccessToken(token)
+        const { user, message } = await userFromAccessToken(token)
 
         if (!user) {
             return res.status(StatusCodes.UNAUTHORIZED).json({
                 status: "error",
-                message: "Access forbidden"
+                message
             })
         }
 

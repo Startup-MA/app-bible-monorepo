@@ -53,7 +53,7 @@ paths:
                 error:
                   type: string
                   example: user_cancelled_authorize
-                  description: Set by Apple when the user cancels the authorization. code and id_token are then omitted.
+                  description: Set by Apple when the authorization did not finish. user_cancelled_authorize means the user cancelled. Any other value means Apple failed. code and id_token are then omitted.
               required:
                 - state
       responses:
@@ -81,8 +81,21 @@ paths:
                             format: uuid
                             example: 89392837-edf0-4683-ab2b-87861220a366
                             description: It allows backend to understand who you are (so you don't need to provide "code", "id_token" and "state" every time). Save it you will use during the "Hidden Email Apple Auth Flow".
+        400:
+          description: Mobile session only. Apple sent an error other than user_cancelled_authorize, so nobody is signed in. Show a sign-in error and let the user try again. A browser session is redirected (302) instead. The message is "Validation error" when the body itself is invalid.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Apple authorization failed
         302:
-          description: Browser session only. The Location path is returnTo from state. Sign-in success falls back to /dashboard/profile. Cancellation (error is user_cancelled_authorize) falls back to /. A missing Apple email also falls back to /. Hidden email verification does not use returnTo and redirects to /verifyEmail/{uuid}. Mobile sessions are not redirected.
+          description: Browser session only. The Location path is returnTo from state. Sign-in success falls back to /dashboard/profile. Any Apple error, including a cancellation, falls back to /. A missing Apple email also falls back to /. Hidden email verification does not use returnTo and redirects to /verifyEmail/{uuid}. Mobile sessions are not redirected.
           headers:
             Location:
               schema:

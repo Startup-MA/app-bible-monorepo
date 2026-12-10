@@ -190,7 +190,7 @@ async function findUserByToken(table_name, uuid) {
 
 async function findUserByEmailAndVerificationCode(email, code) {
     const result = await pg.query(
-        "r",
+        "rw",
         `
             SELECT
             users.id_user,
@@ -217,7 +217,7 @@ async function findUserByEmailAndVerificationCode(email, code) {
 
 async function findUserByEmailAndCode(email, code) {
     const result = await pg.query(
-        "r",
+        "rw",
         `
             SELECT
             email

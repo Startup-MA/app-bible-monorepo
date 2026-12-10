@@ -56,6 +56,9 @@ export async function refreshMobileAccess(refreshToken) {
     }
 }
 
+const ACCESS_FORBIDDEN = "Access forbidden"
+const SIGNED_IN_ON_ANOTHER_DEVICE = "Signed in on another device"
+
 export async function userFromAccessToken(token) {
     let claims
 
@@ -63,23 +66,30 @@ export async function userFromAccessToken(token) {
         claims = verifyAccessToken(token)
     } catch (err) {
         if (err instanceof AppError) throw err
-        return null
+        return { user: null, message: ACCESS_FORBIDDEN }
     }
 
     if (!claims || claims.device !== "mobile" || !claims.sid || !claims.sub) {
-        return null
+        return { user: null, message: ACCESS_FORBIDDEN }
     }
 
     const row = await mobileSessionDAO.findByUserId(claims.sub)
 
-    if (!sessionIsCurrent(row) || row.sid !== claims.sid) {
-        return null
+    if (!sessionIsCurrent(row)) {
+        return { user: null, message: ACCESS_FORBIDDEN }
+    }
+
+    if (row.sid !== claims.sid) {
+        return { user: null, message: SIGNED_IN_ON_ANOTHER_DEVICE }
     }
 
     return {
-        id: row.id_user,
-        device: "mobile",
-        is_admin: row.is_admin === true
+        user: {
+            id: row.id_user,
+            device: "mobile",
+            is_admin: row.is_admin === true
+        },
+        message: null
     }
 }
 

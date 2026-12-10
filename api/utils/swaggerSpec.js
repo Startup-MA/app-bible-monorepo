@@ -6,7 +6,7 @@ const swaggerOptions = {
     info: {
       title: "The Bible API",
       version: "1.0.0",
-      description: "The website signs in with a session cookie. The mobile apps sign in with an access token and a refresh token. Send the access token as `Authorization: Bearer {accessToken}`. It lasts 24 hours. When it expires, call `POST /api/auth/refresh` with the refresh token. The refresh token lasts one year from sign-in. It is not extended and not replaced. After that year the user signs in again. One mobile login is kept per account, so a new mobile sign-in ends the previous one.",
+      description: "The website signs in with a session cookie that lasts 2 hours from sign-in. The mobile apps sign in with an access token and a refresh token. Send the access token as `Authorization: Bearer {accessToken}`. It lasts 24 hours. When it expires, call `POST /api/auth/refresh` with the refresh token. The refresh token lasts one year from sign-in. It is not extended and not replaced. After that year the user signs in again. One mobile login is kept per account, so a new mobile sign-in ends the previous one. The replaced login then gets 401 `Signed in on another device`.",
     },
     servers: [
       {

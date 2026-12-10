@@ -22,7 +22,7 @@ paths:
                     type: string
                     example: User successfully logged out
         401:
-          description: The website session has expired, or the mobile access token is missing, invalid, or expired, or the mobile login was ended. A mobile app calls POST /api/auth/refresh and retries once. If the refresh also returns 401, the user signs in again.
+          description: The website session has expired, or the mobile access token is missing, invalid, or expired, or the mobile login was ended. A mobile app calls POST /api/auth/refresh and retries once. If the refresh also returns 401, the user signs in again. If the message is "Signed in on another device", a newer mobile sign-in on this account ended this login. The app skips the refresh and shows the sign-in screen with that reason.
           content:
             application/json:
               schema:

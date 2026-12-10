@@ -100,14 +100,21 @@ async function appleAuth(req, res, next) {
     logger.info(`Logging a user using Apple Auth Service from device: ${device} platform: ${platform}`)
 
     if (error) {
-        if (error === "user_cancelled_authorize") {
-            return device === "browser" ?
-                res.redirect(`${process.env.FRONT_URL}${browserAppleReturnPath(returnTo, "/")}`) :
-                res.status(StatusCodes.OK).json({
-                    status: "success",
-                    message: "User cancelled authorization"
-                })
+        if (device === "browser") {
+            return res.redirect(`${process.env.FRONT_URL}${browserAppleReturnPath(returnTo, "/")}`)
         }
+
+        if (error === "user_cancelled_authorize") {
+            return res.status(StatusCodes.OK).json({
+                status: "success",
+                message: "User cancelled authorization"
+            })
+        }
+
+        return res.status(StatusCodes.BAD_REQUEST).json({
+            status: "error",
+            message: "Apple authorization failed"
+        })
     }
 
     const decodedToken = await authService.extractUserInfoFromAppleToken(
@@ -298,7 +305,10 @@ async function hiddenEmailCodeVerify(req, res, next) {
         body: {
             status: "success",
             message: userData.message,
-            created: Boolean(userData.created)
+            created: Boolean(userData.created),
+            data: {
+                created: Boolean(userData.created)
+            }
         },
         sendBrowser: () => {
             return res
@@ -306,7 +316,10 @@ async function hiddenEmailCodeVerify(req, res, next) {
                 .json({
                     status: "success",
                     message: userData.message,
-                    created: Boolean(userData.created)
+                    created: Boolean(userData.created),
+                    data: {
+                        created: Boolean(userData.created)
+                    }
                 })
         }
     })

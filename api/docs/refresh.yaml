@@ -5,7 +5,7 @@ paths:
         - Auth
       summary: Mobile apps only. Returns a new access token for the refresh token issued at sign-in.
       description: |
-        Call this a few minutes before `accessTokenExpiresAt`, or after a protected request returns 401 `Access forbidden`. Then retry that request once with the new access token.
+        Call this a few minutes before `accessTokenExpiresAt`, or after a protected request returns 401 `Access forbidden`. Then retry that request once with the new access token. Do not call it after 401 `Signed in on another device`, because that login has been replaced and its refresh token no longer works.
 
         The refresh token is not replaced and its expiry is not moved. It works until `refreshTokenExpiresAt`, which is one year after sign-in. It stops working earlier when the user logs out, signs in on another phone, resets the password, or deletes the account. After a 401 here, delete both tokens on the phone and show the sign-in screen.
 
@@ -66,7 +66,7 @@ paths:
                           type: string
                           example: refreshToken is required
         401:
-          description: The refresh token is unknown, its year has ended, or the mobile login was ended. The user must sign in again.
+          description: The refresh token is unknown, its year has ended, or the mobile login was ended. A sign-in on another device also gives "Access forbidden" here, because the old refresh token was removed. The user must sign in again.
           content:
             application/json:
               schema:
@@ -79,7 +79,7 @@ paths:
                     type: string
                     example: Access forbidden
         429:
-          description: More than 30 refresh requests from this IP in one minute.
+          description: More than 10 refresh requests with this refresh token in one minute ("The maximum number of attempts was reached"), or more than 300 refresh requests from this IP in one minute ("Too many requests"). Wait for the RateLimit-Reset header before trying again. Do not delete the tokens.
           content:
             application/json:
               schema:
@@ -90,7 +90,7 @@ paths:
                     example: error
                   message:
                     type: string
-                    example: Too many requests
+                    example: The maximum number of attempts was reached
         500:
           description: If internal server error occurs.
           content:

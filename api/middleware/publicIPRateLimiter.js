@@ -8,7 +8,7 @@ const { Cache } = redisClient
 
 export const publicRegisterRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 60,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -23,7 +23,7 @@ export const publicRegisterRateLimiter = rateLimit({
 
 export const publicRefreshRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 300,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -38,7 +38,7 @@ export const publicRefreshRateLimiter = rateLimit({
 
 export const publicLoginRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 60,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -53,7 +53,7 @@ export const publicLoginRateLimiter = rateLimit({
 
 export const publicGoogleAuthRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -68,7 +68,7 @@ export const publicGoogleAuthRateLimiter = rateLimit({
 
 export const publicAppleAuthRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -83,7 +83,7 @@ export const publicAppleAuthRateLimiter = rateLimit({
 
 export const publicHiddenEmailVerifyRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 60,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -98,7 +98,7 @@ export const publicHiddenEmailVerifyRateLimiter = rateLimit({
 
 export const publicHiddenEmailCodeVerifyRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 60,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -113,7 +113,7 @@ export const publicHiddenEmailCodeVerifyRateLimiter = rateLimit({
 
 export const publicHiddenEmailCodeResetRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 60,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -128,7 +128,7 @@ export const publicHiddenEmailCodeResetRateLimiter = rateLimit({
 
 export const publicVerifyCodeRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 60,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -143,7 +143,7 @@ export const publicVerifyCodeRateLimiter = rateLimit({
 
 export const publicResetCodeRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 60,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -158,7 +158,7 @@ export const publicResetCodeRateLimiter = rateLimit({
 
 export const publicLogoutRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -273,7 +273,7 @@ export const publicProfileRateLimiter = rateLimit({
 
 export const publicNeedToUpdateRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 100,
+    limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -318,7 +318,7 @@ export const publicGetCurrentAppVersionRateLimiter = rateLimit({
 
 export const publicGetAllBibleTextVersionsRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 500,
+    limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -333,7 +333,7 @@ export const publicGetAllBibleTextVersionsRateLimiter = rateLimit({
 
 export const publicGetBibleTextVersionsRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 500,
+    limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -348,7 +348,7 @@ export const publicGetBibleTextVersionsRateLimiter = rateLimit({
 
 export const publicGetAllLangsRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 500,
+    limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -363,7 +363,7 @@ export const publicGetAllLangsRateLimiter = rateLimit({
 
 export const publicCreateTicketRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 500,
+    limit: 10,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -425,7 +425,7 @@ export const publicGetTicketsCountRateLimiter = rateLimit({
 
 export const publicSkipPersonalInfoRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -440,7 +440,7 @@ export const publicSkipPersonalInfoRateLimiter = rateLimit({
 
 export const publicUpdateProfileRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -502,7 +502,7 @@ export const publicGetUserTopicsRateLimiter = rateLimit({
 
 export const publicGenerateDailyVersePrayerRateLimiter = rateLimit({
     windowMs: 24 * 60 * 60 * 1000,
-    limit: 100,
+    limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -517,7 +517,7 @@ export const publicGenerateDailyVersePrayerRateLimiter = rateLimit({
 
 export const publicGetUserDailyPrayerTranslationRateLimiter = rateLimit({
     windowMs: 24 * 60 * 60 * 1000,
-    limit: 200,
+    limit: 2000,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -532,7 +532,7 @@ export const publicGetUserDailyPrayerTranslationRateLimiter = rateLimit({
 
 export const publicGetUserDailyVersePrayerRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 100,
+    limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -549,7 +549,7 @@ export const publicGetUserDailyVersePrayerRateLimiter = rateLimit({
 
 export const publicSyncBookmarksRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 100,
+    limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -564,7 +564,7 @@ export const publicSyncBookmarksRateLimiter = rateLimit({
 
 export const publicGetUserBookmarksRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 200,
+    limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -579,7 +579,7 @@ export const publicGetUserBookmarksRateLimiter = rateLimit({
 
 export const publicSyncNotesRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 100,
+    limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -594,7 +594,7 @@ export const publicSyncNotesRateLimiter = rateLimit({
 
 export const publicGetUserNotesRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 200,
+    limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -609,7 +609,7 @@ export const publicGetUserNotesRateLimiter = rateLimit({
 
 export const publicSyncUserReadingHistoryRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 100,
+    limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -624,7 +624,7 @@ export const publicSyncUserReadingHistoryRateLimiter = rateLimit({
 
 export const publicGetUserReadingHistoryRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 200,
+    limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -639,7 +639,7 @@ export const publicGetUserReadingHistoryRateLimiter = rateLimit({
 
 export const publicSyncHighlightsRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 100,
+    limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -654,7 +654,7 @@ export const publicSyncHighlightsRateLimiter = rateLimit({
 
 export const publicGetUserHighlightsRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 200,
+    limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -669,7 +669,7 @@ export const publicGetUserHighlightsRateLimiter = rateLimit({
 
 export const publicSyncPrayersRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 100,
+    limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -684,7 +684,7 @@ export const publicSyncPrayersRateLimiter = rateLimit({
 
 export const publicGetUserPrayersRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 200,
+    limit: 1000,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -701,7 +701,7 @@ export const publicGetUserPrayersRateLimiter = rateLimit({
 
 export const publicGetSubscriptionRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 100,
+    limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -821,7 +821,7 @@ export const publicAppleWebhooksRateLimiter = rateLimit({
 
 export const publicApplePurchaseRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -836,7 +836,7 @@ export const publicApplePurchaseRateLimiter = rateLimit({
 
 export const publicGooglePurchaseRateLimiter = rateLimit({
     windowMs: 60 * 1000,
-    limit: 30,
+    limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
