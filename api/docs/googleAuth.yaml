@@ -3,7 +3,7 @@ paths:
     get:
       tags:
         - Auth
-      summary: You need to provide this exact url as redirect URI in Google Cloud Console. Verifies user via Google Auth service and logs in giving a newly created session.
+      summary: You need to provide this exact url as redirect URI in Google Cloud Console. Verifies user via Google Auth service and signs the user in. A browser gets a session cookie and a redirect. A mobile app gets an access token and a refresh token.
       parameters:
         - in: query
           name: state
@@ -29,7 +29,7 @@ paths:
       responses:
 
         200:
-          description: Mobile session. User verification was successful and a newly created session was set and sent in the headers field "Set-Cookie". A cancelled mobile authorization returns message "User cancelled authorization".
+          description: Mobile sign-in. data holds the access token and the refresh token. No cookie is set. A new mobile sign-in ends the earlier mobile login of this account. A cancelled mobile authorization returns message "User cancelled authorization" and no data.
           content:
             application/json:
               schema:
@@ -41,8 +41,10 @@ paths:
                   message:
                     type: string
                     example: Logged in successfully
+                  data:
+                    $ref: '#/components/schemas/MobileLoginTokens'
         302:
-          description: Browser session only. The Location path is returnTo from state. Sign-in success falls back to /dashboard/profile. Cancellation falls back to /. A mobile session receives 200 instead.
+          description: Browser session only. The sessionId cookie is set on success. The Location path is returnTo from state. Sign-in success falls back to /dashboard/profile. Cancellation falls back to /. A mobile session receives 200 instead.
           headers:
             Location:
               schema:

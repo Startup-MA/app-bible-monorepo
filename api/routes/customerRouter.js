@@ -34,7 +34,7 @@ const customerRouter = express.Router()
 customerRouter.get("/getSubscription",
     publicGetSubscriptionRateLimiter,
     authenticate.session,
-    cache(600, (req) => `subscription:${req.session.user.id}:${req.originalUrl}`),
+    cache(600, (req) => `subscription:${req.user.id}:${req.originalUrl}`),
     userGetSubscriptionRateLimiter, 
     customerController.getSubscription
 )
@@ -42,7 +42,7 @@ customerRouter.get("/getSubscription",
 customerRouter.get("/getCurrentPaymentMethod",
     publicGetCurrentPaymentMethodRateLimiter,
     authenticate.session,
-    cache(600, (req) => `subscription:${req.session.user.id}:${req.originalUrl}`),
+    cache(600, (req) => `subscription:${req.user.id}:${req.originalUrl}`),
     userGetCurrentPaymentMethodRateLimiter,
     customerController.getCurrentPaymentMethod
 )
@@ -50,7 +50,7 @@ customerRouter.get("/getCurrentPaymentMethod",
 customerRouter.get("/getLastYearTransactions",
     publicGetLastYearTransactionsRateLimiter,
     authenticate.session,
-    cache(600, (req) => `subscription:${req.session.user.id}:${req.originalUrl}`),
+    cache(600, (req) => `subscription:${req.user.id}:${req.originalUrl}`),
     userGetLastYearTransactionsRateLimiter,
     customerController.getLastYearTransactions
 )

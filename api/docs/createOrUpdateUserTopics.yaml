@@ -3,7 +3,9 @@ paths:
     post:
       tags:
         - User (Requires "Mobile" authentication)
-      summary: Accepts list of topics choosen by the user (Requires authentication - "Cookie" headers field to be filled with active mobile session).
+      summary: Accepts list of topics choosen by the user (Requires a mobile access token in the Authorization header as Bearer {accessToken}).
+      security:
+        - mobileAccessToken: []
       requestBody:
         description: Body object of choosen topics. Available topics -> Love, Peace, Hope, Faith, Joy, God, Anxiety, Rest, Courage, Forgiveness, Health, Family, Child, Home, Spirit, Protection, Trust, Gratitude, Wisdom, Purpose, Patience, Kindness, Mercy, Woman, Man, Death, Truth, Humility, Providence, Obedience, World
         required: true
@@ -63,7 +65,7 @@ paths:
                           type: string
                           example: topics must contain at least 1 items
         401:
-          description: Authentication error (Session has expired or there is no such session).
+          description: The access token is missing, invalid, or expired, or the mobile login was ended. The message is "Access forbidden". A website session cookie gets "Only mobile session is allowed". After "Access forbidden", call POST /api/auth/refresh and retry once. If the refresh also returns 401, sign in again.
           content:
             application/json:
               schema:

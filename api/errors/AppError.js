@@ -14,6 +14,10 @@ class AppError extends Error {
         return new AppError(message, StatusCodes.BAD_REQUEST)
     }
 
+    static unauthorized(message) {
+        return new AppError(message, StatusCodes.UNAUTHORIZED)
+    }
+
     static forbidden(message) {
         return new AppError(message, StatusCodes.FORBIDDEN)
     }

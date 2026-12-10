@@ -31,7 +31,7 @@ app.set("trust proxy", 1)
 app.use(cors({
     origin: process.env.FRONT_URL, // Specify the allowed origin
     methods: ["GET", "POST", "PATCH", "DELETE"], // Specify allowed HTTP methods
-    allowedHeaders: ["Content-Type"], // Specify allowed headers
+    allowedHeaders: ["Content-Type", "Authorization"], // Specify allowed headers
     credentials: true
 }))
 

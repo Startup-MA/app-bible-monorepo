@@ -1,0 +1,119 @@
+paths:
+  /api/auth/refresh:
+    post:
+      tags:
+        - Auth
+      summary: Mobile apps only. Returns a new access token for the refresh token issued at sign-in.
+      description: |
+        Call this a few minutes before `accessTokenExpiresAt`, or after a protected request returns 401 `Access forbidden`. Then retry that request once with the new access token.
+
+        The refresh token is not replaced and its expiry is not moved. It works until `refreshTokenExpiresAt`, which is one year after sign-in. It stops working earlier when the user logs out, signs in on another phone, resets the password, or deletes the account. After a 401 here, delete both tokens on the phone and show the sign-in screen.
+
+        No cookie and no Authorization header are needed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+                  minLength: 20
+                  maxLength: 200
+                  example: Vb3n2k9sQ1xY7pLr0aWmE5tUcHfZ8dGjKoNiR4yBqTs
+                  description: The refreshToken returned at mobile sign-in.
+      responses:
+        200:
+          description: A new access token. Keep using the same refresh token.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Access token refreshed
+                  data:
+                    $ref: '#/components/schemas/RefreshedAccessToken'
+        400:
+          description: refreshToken is missing or is not a valid string.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Validation error
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                          example: refreshToken
+                        message:
+                          type: string
+                          example: refreshToken is required
+        401:
+          description: The refresh token is unknown, its year has ended, or the mobile login was ended. The user must sign in again.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Access forbidden
+        429:
+          description: More than 30 refresh requests from this IP in one minute.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Too many requests
+        500:
+          description: If internal server error occurs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Internal Server Error
+        502:
+          description: The server signing secret is not configured.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: API Service Error

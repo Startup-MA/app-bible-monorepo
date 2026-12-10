@@ -5,6 +5,7 @@ import authenticate from "../middleware/authenticate.js"
 import { registerSchema, loginSchema, resetCodeSchema, verifyUserUUIDSchema, verifyUserCodeSchema, userHiddenEmailVerifySchema, userHiddenEmailVerifyCodeSchema } from "../validation/schemas/user.schema.js"
 import { appleAuthSchema } from "../validation/schemas/appleAuth.schema.js"
 import { googleAuthSchema } from "../validation/schemas/googleAuth.schema.js"
+import { refreshTokenSchema } from "../validation/schemas/refreshToken.schema.js"
 import { 
     publicRegisterRateLimiter,
     publicLoginRateLimiter,
@@ -15,7 +16,8 @@ import {
     publicHiddenEmailCodeResetRateLimiter,
     publicVerifyCodeRateLimiter,
     publicResetCodeRateLimiter,
-    publicLogoutRateLimiter
+    publicLogoutRateLimiter,
+    publicRefreshRateLimiter
 } from "../middleware/publicIPRateLimiter.js"
 import { 
     userRegisterRateLimiter,
@@ -99,6 +101,18 @@ authRouter.post("/resetCode",
     authController.resetCode
 )
 
-authRouter.post("/logout", publicLogoutRateLimiter, authenticate.session, userLogoutRateLimiter, authController.logout)
+authRouter.post("/refresh",
+    publicRefreshRateLimiter,
+    validate(refreshTokenSchema, "body"),
+    authController.refresh
+)
+
+authRouter.post("/logout",
+    publicLogoutRateLimiter,
+    authController.logoutByRefreshToken,
+    authenticate.session,
+    userLogoutRateLimiter,
+    authController.logout
+)
 
 export default authRouter

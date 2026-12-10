@@ -4,12 +4,14 @@ paths:
       tags:
         - Customer (Requires "Mobile" authentication)
       summary: Records a Google Play subscription for the signed-in user.
+      security:
+        - mobileAccessToken: []
       description: |
         Call this after a Google Play subscription purchase succeeds. The API loads that purchase from Google Play, checks that it belongs to this user, and stores one subscription on the account. The server acknowledges the purchase with Play when acknowledgement is still pending. The app does not acknowledge it.
 
         Before opening the billing flow:
 
-        1. Sign in with a mobile session. Send that session cookie on this request. A browser session is rejected.
+        1. Sign in on the phone. Send the access token on this request as `Authorization: Bearer {accessToken}`. A website session is rejected.
         2. Read `uuid` from `GET /api/authMe`. That value is the user's `entity_uuid`.
         3. Set the Play Billing obfuscated account id to that uuid before the user pays. Play stores it on the purchase. This endpoint rejects a purchase with no obfuscated account id, and a purchase whose id belongs to another user.
         4. Buy the Premium subscription. The server accepts the Play subscription id `premium` with base plan `monthly` or `yearly`. Any other product is rejected.
@@ -108,7 +110,7 @@ paths:
                           type: string
                           example: purchaseToken is required
         401:
-          description: The session is missing, expired, or not a mobile session.
+          description: The access token is missing, invalid, or expired, or the mobile login was ended. The message is "Access forbidden". A website session cookie gets "Only mobile session is allowed". After "Access forbidden", call POST /api/auth/refresh and retry once. If the refresh also returns 401, sign in again.
           content:
             application/json:
               schema:

@@ -4,7 +4,7 @@ import userService from "../service/user.js"
 import { logger } from "../utils/logger.js"
 
 async function dashboard(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`[Auth Me] Getting all customer/user info for user: ${id} device: ${device}`)
 
@@ -25,7 +25,7 @@ async function dashboard(req, res, next) {
 }
 
 async function profile(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Getting profile info for user: ${id} device: ${device}`)
 

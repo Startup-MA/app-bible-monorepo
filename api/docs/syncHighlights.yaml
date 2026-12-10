@@ -3,7 +3,9 @@ paths:
     post:
       tags:
         - User (Requires "Mobile" authentication)
-      summary: Accepts user highlights object for sync ONLY ONE PER USER (Requires authentication - "Cookie" headers field to be filled with active mobile session).
+      summary: Accepts user highlights object for sync ONLY ONE PER USER (Requires a mobile access token in the Authorization header as Bearer {accessToken}).
+      security:
+        - mobileAccessToken: []
       requestBody:
         description: Body object for sync. Available HSLA color codes 69,69,132,1 | 137,38,59,1 | 92,81,113,1 | 26,77,89,1 | 161,134,26,1 | 106,102,163,0.78 | 72,48,117,0.78 | 223,41,53,0.78 | 243,66,19,0.78 | 255,164,0,0.78 
         required: true
@@ -119,7 +121,7 @@ paths:
                           type: string
                           example: Some message
         401:
-          description: Authentication error (Session has expired or there is no such session).
+          description: The access token is missing, invalid, or expired, or the mobile login was ended. The message is "Access forbidden". A website session cookie gets "Only mobile session is allowed". After "Access forbidden", call POST /api/auth/refresh and retry once. If the refresh also returns 401, sign in again.
           content:
             application/json:
               schema:

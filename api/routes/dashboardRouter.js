@@ -10,14 +10,14 @@ const dashboardRouter = express.Router()
 dashboardRouter.get("/authMe", 
     publicAuthMeRateLimiter,
     authenticate.session,
-    cache(600, (req) => `dashboard:${req.session.user.id}:${req.originalUrl}`),
+    cache(600, (req) => `dashboard:${req.user.id}:${req.originalUrl}`),
     userAuthMeRateLimiter,
     dashboardController.dashboard
 )
 dashboardRouter.get("/profile",
     publicProfileRateLimiter,
     authenticate.session,
-    cache(600, (req) => `dashboard:${req.session.user.id}:${req.originalUrl}`),
+    cache(600, (req) => `dashboard:${req.user.id}:${req.originalUrl}`),
     userProfileRateLimiter,
     dashboardController.profile
 )

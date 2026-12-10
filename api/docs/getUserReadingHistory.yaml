@@ -3,7 +3,9 @@ paths:
     get:
       tags:
         - User (Requires "Mobile" authentication)
-      summary: Returns user reading history object in JSON format (Requires authentication - "Cookie" headers field to be filled with active mobile session).
+      summary: Returns user reading history object in JSON format (Requires a mobile access token in the Authorization header as Bearer {accessToken}).
+      security:
+        - mobileAccessToken: []
       responses:
         200:
           description: User reading history object.
@@ -61,7 +63,7 @@ paths:
                               format: date-time
                               example: "2026-04-24T00:30:00+00:00"
         401:
-          description: Authentication error (Session has expired or there is no such session).
+          description: The access token is missing, invalid, or expired, or the mobile login was ended. The message is "Access forbidden". A website session cookie gets "Only mobile session is allowed". After "Access forbidden", call POST /api/auth/refresh and retry once. If the refresh also returns 401, sign in again.
           content:
             application/json:
               schema:

@@ -52,13 +52,13 @@ One browser session is kept per account. A new browser login replaces the previo
 
 The API is Node.js and Express. It covers registration and sign-in, the profile, reading data, subscriptions, support tickets, and Bible text versions. A few of the routes:
 
-- `POST /api/auth/registration`, `POST /api/auth/login`, `GET /api/auth/google`, `POST /api/auth/apple`, `POST /api/auth/logout`
+- `POST /api/auth/registration`, `POST /api/auth/login`, `GET /api/auth/google`, `POST /api/auth/apple`, `POST /api/auth/refresh`, `POST /api/auth/logout`
 - `GET /api/profile`
 - `POST /api/user/syncNotes`, `GET /api/user/getUserBookmarks`, `POST /api/user/syncHighlights`
 - `GET /api/customer/getSubscription`, `POST /api/customer/apple/purchase`, `POST /api/customer/google/purchase`
 - `GET /api/sys/getBibleTextVersions`, `POST /api/sys/createTicket`
 
-The website signs in with a session. The mobile apps sign in with an access token and a refresh token. One mobile login is kept per account.
+The website signs in with a session. The mobile apps sign in with an access token and a refresh token, and use the refresh token to get a new access token. One mobile login is kept per account. Signing out, or signing in on another phone, ends the previous mobile login.
 
 ## Subscriptions
 

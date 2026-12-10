@@ -131,7 +131,7 @@ export const userLogoutRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:logout:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 // Pass
@@ -183,7 +183,7 @@ export const userAuthMeRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:authMe:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userProfileRateLimiter = rateLimit({
@@ -199,7 +199,7 @@ export const userProfileRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:profile:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 // Sys
@@ -217,7 +217,7 @@ export const userUpdateAppVersionRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:updateAppVersion:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetCurrentAppVersionRateLimiter = rateLimit({
@@ -233,7 +233,7 @@ export const userGetCurrentAppVersionRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getCurrentAppVersion:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userDeleteTicketsRateLimiter = rateLimit({
@@ -249,7 +249,7 @@ export const userDeleteTicketsRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:deleteTickets:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetTicketsPerPageRateLimiter = rateLimit({
@@ -265,7 +265,7 @@ export const userGetTicketsPerPageRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getTicketsPerPage:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetTicketsCountRateLimiter = rateLimit({
@@ -281,7 +281,7 @@ export const userGetTicketsCountRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getTicketsCount:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 // User
@@ -299,7 +299,7 @@ export const userSkipPersonalInfoRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:skipPersonalInfo:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userUpdateProfileRateLimiter = rateLimit({
@@ -315,7 +315,7 @@ export const userUpdateProfileRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:updateProfile:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userDeleteAccountRateLimiter = rateLimit({
@@ -331,7 +331,7 @@ export const userDeleteAccountRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:deleteAccount:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 // Verses Prayers generation
@@ -349,7 +349,7 @@ export const userCreateOrUpdateUserTopicsRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:createOrUpdateUserTopics:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetUserTopicsRateLimiter = rateLimit({
@@ -365,7 +365,7 @@ export const userGetUserTopicsRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getUserTopics:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGenerateDailyVersePrayerRateLimiter = rateLimit({
@@ -381,7 +381,7 @@ export const userGenerateDailyVersePrayerRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:generateDailyVersePrayer:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetUserDailyPrayerTranslationRateLimiter = rateLimit({
@@ -397,7 +397,7 @@ export const userGetUserDailyPrayerTranslationRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getUserDailyPrayerTranslation:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetUserDailyVersePrayerRateLimiter = rateLimit({
@@ -413,7 +413,7 @@ export const userGetUserDailyVersePrayerRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getUserDailyVersePrayer:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 // User sync content
@@ -431,7 +431,7 @@ export const userSyncBookmarksRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:syncBookmarks:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetUserBookmarksRateLimiter = rateLimit({
@@ -447,7 +447,7 @@ export const userGetUserBookmarksRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getUserBookmarks:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userSyncNotesRateLimiter = rateLimit({
@@ -463,7 +463,7 @@ export const userSyncNotesRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:syncNotes:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetUserNotesRateLimiter = rateLimit({
@@ -479,7 +479,7 @@ export const userGetUserNotesRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getUserNotes:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userSyncUserReadingHistoryRateLimiter = rateLimit({
@@ -495,7 +495,7 @@ export const userSyncUserReadingHistoryRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:syncUserReadingHistory:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetUserReadingHistoryRateLimiter = rateLimit({
@@ -511,7 +511,7 @@ export const userGetUserReadingHistoryRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getUserReadingHistory:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userSyncHighlightsRateLimiter = rateLimit({
@@ -527,7 +527,7 @@ export const userSyncHighlightsRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:syncHighlights:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetUserHighlightsRateLimiter = rateLimit({
@@ -543,7 +543,7 @@ export const userGetUserHighlightsRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getUserHighlights:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userSyncPrayersRateLimiter = rateLimit({
@@ -559,7 +559,7 @@ export const userSyncPrayersRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:syncPrayers:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetUserPrayersRateLimiter = rateLimit({
@@ -575,7 +575,7 @@ export const userGetUserPrayersRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getUserPrayers:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 
@@ -594,7 +594,7 @@ export const userGetSubscriptionRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getSubscription:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetCurrentPaymentMethodRateLimiter = rateLimit({
@@ -610,7 +610,7 @@ export const userGetCurrentPaymentMethodRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getCurrentPaymentMethod:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetLastYearTransactionsRateLimiter = rateLimit({
@@ -626,7 +626,7 @@ export const userGetLastYearTransactionsRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getLastYearTransactions:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userCancelSubscriptionRateLimiter = rateLimit({
@@ -642,7 +642,7 @@ export const userCancelSubscriptionRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:cancelSubscription:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userCancelScheduledCancelRateLimiter = rateLimit({
@@ -658,7 +658,7 @@ export const userCancelScheduledCancelRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:cancelScheduledCancel:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGetUpdatePaymentMethodTransactionRateLimiter = rateLimit({
@@ -674,7 +674,7 @@ export const userGetUpdatePaymentMethodTransactionRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:getUpdatePaymentMethodTransaction:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userApplePurchaseRateLimiter = rateLimit({
@@ -690,7 +690,7 @@ export const userApplePurchaseRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:applePurchase:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userGooglePurchaseRateLimiter = rateLimit({
@@ -706,7 +706,7 @@ export const userGooglePurchaseRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:googlePurchase:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })
 
 export const userUpgradePlanRateLimiter = rateLimit({
@@ -722,5 +722,5 @@ export const userUpgradePlanRateLimiter = rateLimit({
         sendCommand: (...args) => Cache.sendCommand(args),
         prefix: "rl:upgradePlan:"
     }),
-    keyGenerator: (req, res) => req.session.user.id
+    keyGenerator: (req, res) => req.user.id
 })

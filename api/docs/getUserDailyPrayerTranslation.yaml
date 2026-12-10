@@ -3,7 +3,9 @@ paths:
     post:
       tags:
         - User (Requires "Mobile" authentication)
-      summary: It allows you to get a prayer translation for a particular user (Requires authentication - "Cookie" headers field to be filled with active mobile session).
+      summary: It allows you to get a prayer translation for a particular user (Requires a mobile access token in the Authorization header as Bearer {accessToken}).
+      security:
+        - mobileAccessToken: []
       requestBody:
         description: Body object of desired content translation language. For the available languages see /api/sys/getAllLangs.
         required: true
@@ -68,7 +70,7 @@ paths:
                           type: string
                           example: language must be one of [Albanian, Armenian, Bosnian, Bulgarian, Chinese, Croatian, Estonian, Finnish, French, German, Greek, Hindi, Hungarian, Indonesian, Italian, Korean, Latvian, Lithuanian, Malagasy, Montenegrin, Norwegian, Polish, Portuguese, Romanian, Russian, English, Serbian, Slovak, Slovenian, Spanish, Swedish, Tok Pisin, Vietnamese]
         401:
-          description: Authentication error (Session has expired or there is no such session).
+          description: The access token is missing, invalid, or expired, or the mobile login was ended. The message is "Access forbidden". A website session cookie gets "Only mobile session is allowed". After "Access forbidden", call POST /api/auth/refresh and retry once. If the refresh also returns 401, sign in again.
           content:
             application/json:
               schema:

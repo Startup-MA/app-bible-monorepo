@@ -3,10 +3,33 @@ paths:
     post:
       tags:
         - Auth
-      summary: Logouts the user and destroyes his session (Requires authentication - "Cookie" headers field to be filled with active session).
+      summary: Signs the user out. The website sends its session cookie. A mobile app sends its refresh token in the body, or its access token in the Authorization header.
+      description: |
+        Mobile apps should send the refresh token in the body. That works even after the access token has expired, and the access token is then not needed. The mobile login is ended at once. Its access token and refresh token stop working on the next request.
+
+        Without `refreshToken` in the body, the request needs the website session cookie or `Authorization: Bearer {accessToken}`. A website logout destroys the browser session.
+
+        An unknown or already ended refresh token still returns 200.
+      security:
+        - {}
+        - browserSession: []
+        - mobileAccessToken: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+                  minLength: 20
+                  maxLength: 200
+                  example: Vb3n2k9sQ1xY7pLr0aWmE5tUcHfZ8dGjKoNiR4yBqTs
+                  description: The refreshToken returned at mobile sign-in.
       responses:
         200:
-          description: User was successfully verified -> logged out -> his session was destroyed (mobile or browser).
+          description: The user was signed out (mobile or browser).
           content:
             application/json:
               schema:
@@ -18,8 +41,32 @@ paths:
                   message:
                     type: string
                     example: User successfully logged out
+        400:
+          description: refreshToken was sent but is not a valid string.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Validation error
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                          example: refreshToken
+                        message:
+                          type: string
+                          example: refreshToken is invalid
         401:
-          description: Authentication error (Session has expired or there is no such session).
+          description: No refreshToken was sent, and the website session or the access token is missing, invalid, or expired.
           content:
             application/json:
               schema:
@@ -31,6 +78,19 @@ paths:
                   message:
                     type: string
                     example: Access forbidden
+        429:
+          description: More than 30 logout requests from this IP in one minute.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Too many requests
         500:
           description: If internal server error occurs.
           content:

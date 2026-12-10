@@ -4,7 +4,7 @@ The iOS app restores an App Store subscription with the existing purchase call. 
 
 `POST /api/customer/apple/purchase`
 
-The request uses the mobile session cookie. A browser session is rejected. The body is the StoreKit transaction id, digits only. The original transaction id is also accepted.
+The request sends the mobile access token as `Authorization: Bearer {accessToken}`. A website session is rejected. The body is the StoreKit transaction id, digits only. The original transaction id is also accepted.
 
 ```json
 { "transactionId": "2000000123456789" }
@@ -77,7 +77,8 @@ Show `message` from the error body. Do not finish the StoreKit transaction after
 | 400 | `App Store subscription status was not found` | Apple returned no status for that subscription. |
 | 400 | `Sandbox mode only accepts App Store sandbox purchases` | The server is in sandbox mode and the transaction is a production purchase. |
 | 400 | `Validation error` | `transactionId` is missing or is not digits. `errors` lists the field. |
-| 401 | `Only mobile session is allowed` | The session is missing, expired, or is not a mobile session. |
+| 401 | `Access forbidden` | The access token is missing, invalid, or expired, or the mobile login was ended. Call `POST /api/auth/refresh` and retry once. If the refresh also returns 401, sign in again. |
+| 401 | `Only mobile session is allowed` | The request used a website session instead of a mobile access token. |
 | 409 | `This purchase is linked to another account` | The account token, or the stored purchase, belongs to another user. |
 | 409 | `User already has a subscription` | A Google, Paddle, or different App Store subscription is still in force. |
 | 429 | `The maximum number of attempts was reached` | Too many attempts, or the App Store is busy. |

@@ -3,7 +3,7 @@ paths:
     post:
       tags:
         - Auth
-      summary: You need to provided this exact url as a redirect URI in the configuration of Apple Developer Console. Verifies user via Apple Auth service and logs in giving a newly created session (if public email). Otherwise "Hidden Email Apple Auth Flow".
+      summary: You need to provided this exact url as a redirect URI in the configuration of Apple Developer Console. Verifies user via Apple Auth service and signs the user in when the email is known. A browser gets a session cookie and a redirect. A mobile app gets an access token and a refresh token. Otherwise "Hidden Email Apple Auth Flow".
       requestBody:
         description: Body of the request. 
         required: true
@@ -58,7 +58,7 @@ paths:
                 - state
       responses:
         200:
-          description: Mobile session. A new session is returned in Set-Cookie when the email is public. A hidden email returns "Email verification required" and a uuid. If the user cancels (error is user_cancelled_authorize), the message is "User cancelled authorization" and no session is created. A browser session is redirected instead of receiving this body.
+          description: Mobile sign-in. When the email is known, data holds the access token and the refresh token, and no cookie is set. A new mobile sign-in ends the earlier mobile login of this account. A hidden email returns "Email verification required" and data holds only a uuid. If the user cancels (error is user_cancelled_authorize), the message is "User cancelled authorization" and no tokens are issued. A browser session is redirected instead of receiving this body.
           content:
             application/json:
               schema:
@@ -71,13 +71,16 @@ paths:
                     type: string
                     example: Email verification required
                   data:
-                    type: object
-                    properties:
-                      uuid: 
-                        type: string
-                        format: uuid
-                        example: 89392837-edf0-4683-ab2b-87861220a366
-                        description: It allows backend to understand who you are (so you don't need to provide "code", "id_token" and "state" every time). Save it you will use during the "Hidden Email Apple Auth Flow".
+                    oneOf:
+                      - $ref: '#/components/schemas/MobileLoginTokens'
+                      - type: object
+                        description: Hidden email. No tokens yet.
+                        properties:
+                          uuid:
+                            type: string
+                            format: uuid
+                            example: 89392837-edf0-4683-ab2b-87861220a366
+                            description: It allows backend to understand who you are (so you don't need to provide "code", "id_token" and "state" every time). Save it you will use during the "Hidden Email Apple Auth Flow".
         302:
           description: Browser session only. The Location path is returnTo from state. Sign-in success falls back to /dashboard/profile. Cancellation (error is user_cancelled_authorize) falls back to /. A missing Apple email also falls back to /. Hidden email verification does not use returnTo and redirects to /verifyEmail/{uuid}. Mobile sessions are not redirected.
           headers:

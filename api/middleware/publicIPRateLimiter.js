@@ -21,6 +21,21 @@ export const publicRegisterRateLimiter = rateLimit({
     })
 })
 
+export const publicRefreshRateLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        status: "error",
+        message: "Too many requests"
+    },
+    store: new RedisStore({
+        sendCommand: (...args) => Cache.sendCommand(args),
+        prefix: "rl:refresh:"
+    })
+})
+
 export const publicLoginRateLimiter = rateLimit({
     windowMs: 60 * 1000,
     limit: 30,

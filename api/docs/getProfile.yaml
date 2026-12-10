@@ -3,7 +3,10 @@ paths:
     get:
       tags:
         - Dashboard (Requires authentication)
-      summary: Sends the signed-in user's profile (Requires authentication - "Cookie" headers field to be filled with active session).
+      summary: Sends the signed-in user's profile (Requires the website session cookie, or a mobile access token in the Authorization header as Bearer {accessToken}).
+      security:
+        - browserSession: []
+        - mobileAccessToken: []
       responses:
         200:
           description: Profile was found and sent. data is an array with one profile object. Personal fields are null until the user saves them.
@@ -59,7 +62,7 @@ paths:
                           type: boolean
                           example: false
         401:
-          description: Authentication error (Session has expired or there is no such session).
+          description: The website session has expired, or the mobile access token is missing, invalid, or expired, or the mobile login was ended. A mobile app calls POST /api/auth/refresh and retries once. If the refresh also returns 401, the user signs in again.
           content:
             application/json:
               schema:

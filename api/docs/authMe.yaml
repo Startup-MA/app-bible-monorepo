@@ -3,7 +3,10 @@ paths:
     get:
       tags:
         - Dashboard (Requires authentication)
-      summary: Sends users/customer available information (Requires authentication - "Cookie" headers field to be filled with active session).
+      summary: Sends users/customer available information (Requires the website session cookie, or a mobile access token in the Authorization header as Bearer {accessToken}).
+      security:
+        - browserSession: []
+        - mobileAccessToken: []
       responses:
         200:
           description: User was successfully verified and info about him was sent.
@@ -61,7 +64,7 @@ paths:
                         example: 89392837-edf0-4683-ab2b-87861220a366
                         description: This user's entity_uuid. The mobile app must send this exact value as the Google Play obfuscated account id and as the StoreKit appAccountToken before a purchase. The purchase endpoints reject a store purchase linked to any other value.
         401:
-          description: Authentication error (Session has expired or there is no such session).
+          description: The website session has expired, or the mobile access token is missing, invalid, or expired, or the mobile login was ended. A mobile app calls POST /api/auth/refresh and retries once. If the refresh also returns 401, the user signs in again.
           content:
             application/json:
               schema:

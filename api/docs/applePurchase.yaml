@@ -4,12 +4,14 @@ paths:
       tags:
         - Customer (Requires "Mobile" authentication)
       summary: Records an App Store subscription for the signed-in user.
+      security:
+        - mobileAccessToken: []
       description: |
         Call this after a StoreKit subscription purchase succeeds. The API loads that transaction from Apple, checks the signed payload, checks that it belongs to this user, and stores one subscription on the account. The server does not finish the transaction. The app finishes it on the device after this call succeeds.
 
         Before starting the purchase:
 
-        1. Sign in with a mobile session. Send that session cookie on this request. A browser session is rejected.
+        1. Sign in on the phone. Send the access token on this request as `Authorization: Bearer {accessToken}`. A website session is rejected.
         2. Read `uuid` from `GET /api/authMe`. That value is the user's `entity_uuid`.
         3. Set StoreKit `appAccountToken` to that uuid before the user pays. It must be a UUID. Apple stores it on the signed transaction. This endpoint rejects a purchase with no app account token, and a purchase whose token belongs to another user.
         4. Buy the Premium subscription. The server accepts product ids `premium_monthly` and `premium_yearly`. Any other product is rejected.
@@ -110,7 +112,7 @@ paths:
                           type: string
                           example: transactionId must contain only digits
         401:
-          description: The session is missing, expired, or not a mobile session.
+          description: The access token is missing, invalid, or expired, or the mobile login was ended. The message is "Access forbidden". A website session cookie gets "Only mobile session is allowed". After "Access forbidden", call POST /api/auth/refresh and retry once. If the refresh also returns 401, sign in again.
           content:
             application/json:
               schema:

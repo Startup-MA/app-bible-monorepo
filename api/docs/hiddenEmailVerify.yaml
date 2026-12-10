@@ -3,7 +3,7 @@ paths:
     post:
       tags:
         - Auth
-      summary: Neccessery Step for Hidden Email Apple Auth Flow. This method verifies if the user has Apple ID bound to his account and sends back a session via "Set-Cookie" header if he does. And if he doesn't it starts the "Hidden Email Apple Auth Flow" by verifying user email authenticity.
+      summary: Neccessery Step for Hidden Email Apple Auth Flow. This method verifies if the user has Apple ID bound to his account and signs him in if he does. A browser gets a session cookie. A mobile app gets an access token and a refresh token. The device is the one sent to /api/auth/apple. And if he doesn't it starts the "Hidden Email Apple Auth Flow" by verifying user email authenticity.
       parameters:
         - in: path
           name: uuid
@@ -28,7 +28,7 @@ paths:
                 - email
       responses:
         200:
-          description: Two answers are possible. New session in Set-Cookie (if a user has already bound his Apple ID to the account). Or an answer with a message "Verification code sent".
+          description: Two answers are possible. If the user has already bound his Apple ID to the account, he is signed in. A browser gets the sessionId cookie. A mobile app gets the access token and the refresh token in data. Otherwise the message is "Verification code sent" and there is no data.
           content:
             application/json:
               schema:
@@ -40,6 +40,8 @@ paths:
                   message:
                     type: string
                     example: Verification code sent
+                  data:
+                    $ref: '#/components/schemas/MobileLoginTokens'
         400:
           description: Validation for the given input did not passed (Unprocessible format of the entity).
           content:

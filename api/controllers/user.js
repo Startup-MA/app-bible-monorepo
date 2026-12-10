@@ -6,7 +6,7 @@ import { clearUserSession } from "../utils/clearUserSession.js"
 import { clearCacheFields } from "../utils/clearCacheFields.js"
 
 async function deleteAccount(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Deleting account for user: ${id}`)
 
@@ -34,7 +34,7 @@ async function deleteAccount(req, res, next) {
 }
 
 async function skipPersonalInfo(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Setting skipped profile info modal for user: ${id} device: ${device}`)
 
@@ -49,7 +49,7 @@ async function skipPersonalInfo(req, res, next) {
 async function updateProfile(req, res, next) {
     const updatedProfileData = req.body 
 
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Updating profile info for user: ${id} device: ${device}`)
 
@@ -64,7 +64,7 @@ async function updateProfile(req, res, next) {
 async function createOrUpdateUserTopics(req, res, next) {
     const userTopics = req.body
 
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Creating or Updating topics for user: ${id} device: ${device}`)
 
@@ -77,7 +77,7 @@ async function createOrUpdateUserTopics(req, res, next) {
 }
 
 async function getUserTopics(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Retrieving topics for user: ${id} device: ${device}`)
 
@@ -93,7 +93,7 @@ async function getUserTopics(req, res, next) {
 async function generateDailyVersePrayer(req, res, next) {
     const userLanguage = req.body
 
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Preparing verse and prayer for user: ${id} device: ${device}`)
 
@@ -107,7 +107,7 @@ async function generateDailyVersePrayer(req, res, next) {
 }
 
 async function getUserDailyVersePrayer(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Retrieving verse and prayer for user: ${id} device: ${device}`)
 
@@ -123,7 +123,7 @@ async function getUserDailyVersePrayer(req, res, next) {
 async function getUserDailyPrayerTranslation(req, res, next) {
     const userLanguage = req.body
 
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Preparing prayer translation for user: ${id} device: ${device}`)
 
@@ -137,7 +137,7 @@ async function getUserDailyPrayerTranslation(req, res, next) {
 }
 
 async function syncBookmarks(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Syncing bookmarks for user: ${id} device: ${device}`)
     
@@ -154,7 +154,7 @@ async function syncBookmarks(req, res, next) {
 }
 
 async function syncNotes(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Syncing notes for user: ${id} device: ${device}`)
     
@@ -171,7 +171,7 @@ async function syncNotes(req, res, next) {
 }
 
 async function syncUserReadingHistory(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Syncing reading history for user: ${id} device: ${device}`)
     
@@ -196,7 +196,7 @@ async function syncUserReadingHistory(req, res, next) {
 }
 
 async function syncHighlights(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Syncing highlights for user: ${id} device: ${device}`)
 
@@ -213,7 +213,7 @@ async function syncHighlights(req, res, next) {
 }
 
 async function syncPrayers(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Syncing prayers for user: ${id} device: ${device}`)
     
@@ -230,7 +230,7 @@ async function syncPrayers(req, res, next) {
 }
 
 async function getUserBookmarks(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
     const { start_id, number } = req.query
 
     logger.info(`Retrieving bookmarks for user: ${id} device: ${device}`)
@@ -250,7 +250,7 @@ async function getUserBookmarks(req, res, next) {
 }
 
 async function getUserNotes(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
     const { start_id, number } = req.query
     
     logger.info(`Retrieving notes for user: ${id} device: ${device}`)
@@ -270,7 +270,7 @@ async function getUserNotes(req, res, next) {
 }
 
 async function getUserReadingHistory(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
     
     logger.info(`Retrieving reading history for user: ${id} device: ${device}`)
     
@@ -287,7 +287,7 @@ async function getUserReadingHistory(req, res, next) {
 }
 
 async function getUserHighlights(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
     const { book, bible_code } = req.query
 
     logger.info(`Retrieving highlights for user: ${id} device: ${device}`)
@@ -303,7 +303,7 @@ async function getUserHighlights(req, res, next) {
 }
 
 async function getUserPrayers(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
     const { start_id, number } = req.query
     
     logger.info(`Retrieving prayers for user: ${id} device: ${device}`)

@@ -3,9 +3,9 @@ paths:
     post:
       tags:
         - Auth
-      summary: Verifies a user by email, password, and code, then logs in with a newly created session.
+      summary: Verifies a user by email, password, and code, then signs the user in. A browser gets a session cookie. A mobile app gets an access token and a refresh token.
       requestBody:
-        description: Account credentials, the verification code, and the device for the new session.
+        description: Account credentials, the verification code, and the device that is signing in.
         required: true
         content:
           application/json:
@@ -23,7 +23,7 @@ paths:
                   example: "123654"
                 device:
                   type: string
-                  description: Device for which a new session will be opened (Mobile session has more access to the different features than browser).
+                  description: Device that is signing in. browser gets a session cookie. mobile gets an access token and a refresh token, and has access to the mobile-only routes.
                   enum:
                     - mobile
                     - browser
@@ -35,7 +35,7 @@ paths:
                 - device
       responses:
         200:
-          description: Code verification was successful and a newly created session was set and sent in the headers field "Set-Cookie".
+          description: Code verification was successful. For browser, the sessionId cookie is set and there is no data. For mobile, data holds the access token and the refresh token, and no cookie is set. A new sign-in ends the earlier login of this account on the same kind of device.
           content:
             application/json:
               schema:
@@ -47,6 +47,8 @@ paths:
                   message:
                     type: string
                     example: Logged in successfully
+                  data:
+                    $ref: '#/components/schemas/MobileLoginTokens'
         400:
           description: Validation for the given input did not passed (Unprocessible format of the entity).
           content:
@@ -73,7 +75,7 @@ paths:
                           type: string
                           example: device must contain mobile or browser
         403:
-          description: This account signs in with Google or Apple, so an email code cannot open a session.
+          description: This account signs in with Google or Apple, so an email code cannot sign it in.
           content:
             application/json:
               schema:

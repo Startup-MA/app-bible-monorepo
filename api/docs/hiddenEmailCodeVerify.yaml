@@ -3,7 +3,7 @@ paths:
     post:
       tags:
         - Auth
-      summary: This method registers a new user or updates the existing one depending on whether he already has an account or not. It sends back a session via "Set-Cookie" header.
+      summary: This method registers a new user or updates the existing one depending on whether he already has an account or not. It then signs the user in. A browser gets a session cookie. A mobile app gets an access token and a refresh token. The device is the one sent to /api/auth/apple.
       parameters:
         - in: path
           name: uuid
@@ -32,7 +32,7 @@ paths:
                 - code
       responses:
         200:
-          description: New session in Set-Cookie if email is verified.
+          description: The email is verified and the user is signed in. A browser gets the sessionId cookie. A mobile app gets the access token and the refresh token in data, and no cookie is set.
           content:
             application/json:
               schema:
@@ -44,6 +44,12 @@ paths:
                   message:
                     type: string
                     example: Logged in successfully
+                  created:
+                    type: boolean
+                    example: true
+                    description: True when this call created the account.
+                  data:
+                    $ref: '#/components/schemas/MobileLoginTokens'
         400:
           description: Validation for the given input did not passed (Unprocessible format of the entity).
           content:

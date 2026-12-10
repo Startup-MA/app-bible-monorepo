@@ -91,7 +91,7 @@ async function createTicket(req, res, next) {
 }
 
 async function deleteTickets(req, res, next) {
-    const { id, device, is_admin } = req.session.user
+    const { id, device, is_admin } = req.user
     const { from, to } = req.body
 
     logger.info(`Deleting tickets from: ${from} to: ${to} user: ${id} device: ${device} isAdmin: ${is_admin}`)
@@ -105,7 +105,7 @@ async function deleteTickets(req, res, next) {
 }
 
 async function getTicketsPerPage(req, res, next) {
-    const { id, device, is_admin } = req.session.user
+    const { id, device, is_admin } = req.user
     const { page } = req.params
 
     logger.info(`Retrieving tickets for page: ${page} user: ${id} device: ${device} isAdmin: ${is_admin}`)
@@ -120,7 +120,7 @@ async function getTicketsPerPage(req, res, next) {
 }   
 
 async function getTicketsCount(req, res, next) {
-    const { id, device, is_admin } = req.session.user
+    const { id, device, is_admin } = req.user
 
     logger.info(`Getting tickets count for user: ${id} device: ${device} isAdmin: ${is_admin}`)
 

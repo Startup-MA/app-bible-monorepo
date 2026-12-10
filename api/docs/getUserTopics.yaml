@@ -4,6 +4,8 @@ paths:
       tags:
         - User (Requires "Mobile" authentication)
       summary: Retrieves a list of all topics choosen by the user.
+      security:
+        - mobileAccessToken: []
       responses:
         200:
           description: A list of all user topics.
@@ -27,7 +29,7 @@ paths:
                           type: string
                           example: "Love, Peace, Hope, Faith, Joy, God, Anxiety, Rest, Courage, Forgiveness, Health, Family, Child, Home, Spirit, Protection, Trust, Gratitude, Wisdom, Purpose, Patience, Kindness, Mercy, Woman, Man, Death, Truth, Humility, Providence, Obedience, World"
         401:
-          description: Authentication error (Session has expired or there is no such session).
+          description: The access token is missing, invalid, or expired, or the mobile login was ended. The message is "Access forbidden". A website session cookie gets "Only mobile session is allowed". After "Access forbidden", call POST /api/auth/refresh and retry once. If the refresh also returns 401, sign in again.
           content:
             application/json:
               schema:

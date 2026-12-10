@@ -6,7 +6,7 @@ import { assertPaddleSubscription, toPaddleShapedView } from "../utils/googleSub
 import { toAppleShapedView } from "../utils/appleSubscription.js"
 
 async function getSubscription(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Retrieving subscription info for user: ${id} device: ${device}`)
 
@@ -49,7 +49,7 @@ async function getSubscription(req, res, next) {
 }
 
 async function getCurrentPaymentMethod(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Getting current payment method for user: ${id} device: ${device}`)
 
@@ -79,7 +79,7 @@ async function getCurrentPaymentMethod(req, res, next) {
 }
 
 async function getLastYearTransactions(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Getting last year transactions for user: ${id} device: ${device}`)
 
@@ -109,7 +109,7 @@ async function getLastYearTransactions(req, res, next) {
 }
 
 async function cancelSubscription(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Cancelling subscription for user: ${id} device: ${device}`)
 
@@ -138,7 +138,7 @@ async function cancelSubscription(req, res, next) {
 }
 
 async function cancelScheduledCancel(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Cancelling subscription Scheduled Cancel for user: ${id} device: ${device}`)
 
@@ -167,7 +167,7 @@ async function cancelScheduledCancel(req, res, next) {
 }
 
 async function getUpdatePaymentMethodTransaction(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Getting update payment method transaction for user: ${id} device: ${device}`)
 
@@ -198,7 +198,7 @@ async function getUpdatePaymentMethodTransaction(req, res, next) {
 }
 
 async function upgradePlan(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
     const body = req.body
 
     logger.info(`Preparing upgrade of subscription plan for user: ${id} device: ${device}`)
@@ -230,7 +230,7 @@ async function upgradePlan(req, res, next) {
 }
 
 async function registerGooglePurchase(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Recording Google Play subscription for user: ${id} device: ${device}`)
 
@@ -244,7 +244,7 @@ async function registerGooglePurchase(req, res, next) {
 }
 
 async function registerApplePurchase(req, res, next) {
-    const { id, device } = req.session.user
+    const { id, device } = req.user
 
     logger.info(`Recording App Store subscription for user: ${id} device: ${device}`)
 
