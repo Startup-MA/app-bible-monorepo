@@ -283,12 +283,6 @@ async function verifyUserByAppleSub(decodedToken, email) {
         }
     }
 
-    let user = await userDAO.findUserByEmail(email)
-
-    if (user.length) {
-        throw AppError.conflict("User with such email already exists")
-    }
-
     await taskQueue.publish(
         TasksQueue,
         process.env.TASKS_STREAM_NAME,
