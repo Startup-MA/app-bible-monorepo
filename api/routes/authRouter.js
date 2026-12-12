@@ -14,6 +14,7 @@ import {
     publicHiddenEmailVerifyRateLimiter,
     publicHiddenEmailCodeVerifyRateLimiter,
     publicHiddenEmailCodeResetRateLimiter,
+    publicHiddenEmailSkipRateLimiter,
     publicVerifyCodeRateLimiter,
     publicResetCodeRateLimiter,
     publicLogoutRateLimiter,
@@ -86,6 +87,12 @@ authRouter.post("/hiddenEmailCodeReset/:uuid",
     validate(userHiddenEmailVerifySchema, "body"),
     userHiddenEmailCodeResetRateLimiter,
     authController.hiddenEmailCodeReset
+)
+
+authRouter.post("/hiddenEmailSkip/:uuid",
+    publicHiddenEmailSkipRateLimiter,
+    validate(verifyUserUUIDSchema, "params"),
+    authController.hiddenEmailSkip
 )
 
 authRouter.post("/verifyCode",

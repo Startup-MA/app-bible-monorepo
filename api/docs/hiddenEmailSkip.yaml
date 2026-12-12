@@ -1,0 +1,110 @@
+paths:
+  /api/auth/hiddenEmailSkip/{uuid}:
+    post:
+      tags:
+        - Auth
+      summary: Optional step of the "Hidden Email Apple Auth Flow". The user keeps the email hidden and is signed in with the private relay address that Apple sent. A browser gets a session cookie. A mobile app gets an access token and a refresh token. The device is the one sent to /api/auth/apple.
+      description: |
+        Call this instead of /api/auth/hiddenEmailVerify when the user does not want to share a real email. No code is sent.
+
+        The account email becomes the relay address (it ends with @privaterelay.appleid.com). If an account with that address already exists, the Apple ID is linked to it. Otherwise a new account is created. Later Apple sign-ins with the same Apple ID sign the user in directly.
+
+        An existing account with a real email is not linked this way. To link one, the user confirms that email with /api/auth/hiddenEmailVerify instead.
+      parameters:
+        - in: path
+          name: uuid
+          schema:
+            type: string
+            format: uuid
+            example: 765aa62c-6ab2-4817-9317-eb882323cb91
+          required: true
+          description: The uuid returned by /api/auth/apple with "Email verification required". It is valid for 15 minutes and works once.
+      responses:
+        200:
+          description: The user is signed in with the relay address. A browser gets the sessionId cookie and data holds only created. A mobile app gets created, the access token and the refresh token in data, and no cookie is set. A new mobile sign-in ends the earlier mobile login of this account.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Logged in successfully
+                  data:
+                    allOf:
+                      - type: object
+                        properties:
+                          created:
+                            type: boolean
+                            example: true
+                            description: True when this call created the account. Sent to both devices.
+                      - $ref: '#/components/schemas/MobileLoginTokens'
+                    description: A browser gets only created. A mobile app also gets the tokens.
+        400:
+          description: The uuid is not a valid UUID.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Validation error
+        409:
+          description: The uuid has expired (15 minutes), was already used, is unknown, or was created before this endpoint existed. Start Sign in with Apple again.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Provided UUID has expired or it's invalid.
+        429:
+          description: More than 60 requests from this IP in one minute.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Too many requests
+        500:
+          description: If internal server error occurs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Internal Server Error
+        502:
+          description: Mobile session only. The server signing secret is not configured.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: API Service Error

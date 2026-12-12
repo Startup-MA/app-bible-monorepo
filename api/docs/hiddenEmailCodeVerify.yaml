@@ -84,7 +84,7 @@ paths:
                           type: string
                           example: code must be minimum 100000
         409:
-          description: User tries to use a broken or expired code.
+          description: User tries to use a broken or expired code. The message is "Provided UUID has expired or it's invalid." when the uuid has expired (15 minutes), was already used, or was created before the Apple code exchange moved to /api/auth/apple. Start Sign in with Apple again in that case.
           content:
             application/json:
               schema:
@@ -110,7 +110,7 @@ paths:
                     type: string
                     example: Internal Server Error
         502:
-          description: If something happens during a talk to Apple API service.
+          description: Mobile session only. The server signing secret is not configured. Apple is not called here, because /api/auth/apple already exchanged the Apple code.
           content:
             application/json:
               schema:

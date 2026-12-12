@@ -126,6 +126,21 @@ export const publicHiddenEmailCodeResetRateLimiter = rateLimit({
     })
 })
 
+export const publicHiddenEmailSkipRateLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        status: "error",
+        message: "Too many requests"
+    },
+    store: new RedisStore({
+        sendCommand: (...args) => Cache.sendCommand(args),
+        prefix: "rl:hiddenEmailSkip:"
+    })
+})
+
 export const publicVerifyCodeRateLimiter = rateLimit({
     windowMs: 60 * 1000,
     limit: 60,

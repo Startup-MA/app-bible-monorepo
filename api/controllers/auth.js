@@ -139,7 +139,7 @@ async function appleAuth(req, res, next) {
         const pendingId = randomUUID()
 
         const pendingUserData = {
-            appleCode: code,
+            appleRefreshToken: userData.appleRefreshToken,
             decodedToken: decodedToken,
             device: device,
             platform: platform,
@@ -287,11 +287,13 @@ async function hiddenEmailCodeVerify(req, res, next) {
     
     const pendingUserData = JSON.parse(rawData)
 
-    const { appleCode, decodedToken, device, platform, updated_at } = pendingUserData
+    const { appleRefreshToken, decodedToken, device, platform, updated_at } = pendingUserData
+
+    if (!appleRefreshToken) throw AppError.conflict("Provided UUID has expired or it's invalid.")
 
     logger.info(`Verifying user code for hidden email in Apple Auth Service from device: ${device} platform: ${platform}`)
 
-    const userData = await authService.verifyUserByEmailAndCode(email, code, decodedToken, appleCode, platform, updated_at)
+    const userData = await authService.verifyUserByEmailAndCode(email, code, decodedToken, appleRefreshToken, platform, updated_at)
     
     await Cache.del(`pending_signup:${uuid}`).catch(err => {
         logger.error(`[Redis Cache] Error deleting pending user signup data`)
@@ -317,6 +319,60 @@ async function hiddenEmailCodeVerify(req, res, next) {
                     status: "success",
                     message: userData.message,
                     created: Boolean(userData.created),
+                    data: {
+                        created: Boolean(userData.created)
+                    }
+                })
+        }
+    })
+}
+
+async function hiddenEmailSkip(req, res, next) {
+    const { uuid } = req.params
+
+    const rawData = await Cache.get(`pending_signup:${uuid}`).catch(err => {
+        logger.error("[Redis Cache] Error extracting user pending data from cache by uuid")
+        throw err
+    })
+
+    if (!rawData) throw AppError.conflict("Provided UUID has expired or it's invalid.")
+
+    const pendingUserData = JSON.parse(rawData)
+
+    const { appleRefreshToken, decodedToken, device, platform, updated_at } = pendingUserData
+
+    if (!appleRefreshToken) throw AppError.conflict("Provided UUID has expired or it's invalid.")
+
+    logger.info(`Skipping hidden email verification in Apple Auth Service from device: ${device} platform: ${platform}`)
+
+    const userData = await authService.skipHiddenEmailVerification(decodedToken, appleRefreshToken, platform, updated_at)
+
+    await Cache.del(`pending_signup:${uuid}`).catch(err => {
+        logger.error(`[Redis Cache] Error deleting pending user signup data`)
+        throw err
+    })
+
+    clearCacheFields([
+        `dashboard:${userData.data[0]["id_user"]}:/api/authMe`
+    ])
+
+    await openDeviceSession(req, res, {
+        id_user: userData.data[0]["id_user"],
+        is_admin: userData.data[0]["is_admin"],
+        device,
+        body: {
+            status: "success",
+            message: userData.message,
+            data: {
+                created: Boolean(userData.created)
+            }
+        },
+        sendBrowser: () => {
+            return res
+                .status(StatusCodes.OK)
+                .json({
+                    status: "success",
+                    message: userData.message,
                     data: {
                         created: Boolean(userData.created)
                     }
@@ -469,6 +525,7 @@ export default {
     appleCallback: appleCallback,
     hiddenEmailVerify: hiddenEmailVerify,
     hiddenEmailCodeVerify: hiddenEmailCodeVerify,
+    hiddenEmailSkip: hiddenEmailSkip,
     hiddenEmailCodeReset: hiddenEmailCodeReset,
     refresh: refresh,
     logoutByRefreshToken: logoutByRefreshToken,

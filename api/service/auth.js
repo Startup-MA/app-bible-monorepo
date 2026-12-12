@@ -224,17 +224,23 @@ async function verifyUserByAppleSubOrEmail(decodedToken, code, platform, updated
         }
     } else if (!decodedToken.data.email) {
         return "Apple email is unavailable"
-    } else if (decodedToken.data.email.endsWith("@privaterelay.appleid.com")) {
+    }
+
+    const result = await ApiGateway.appleAuth.exchangeAppleCode(code, platform)
+
+    if (decodedToken.data.email.endsWith("@privaterelay.appleid.com")) {
         return {
             message: "Email verification required",
+            appleRefreshToken: result.refresh_token,
             data: userData
         }
     }
 
-    const result = await ApiGateway.appleAuth.exchangeAppleCode(code, platform)
-    const refresh_token = result.refresh_token
+    return signInWithAppleEmail(decodedToken, result.refresh_token, platform, updated_at)
+}
 
-    userData = await userDAO.findUserByEmail(decodedToken.data.email)
+async function signInWithAppleEmail(decodedToken, refresh_token, platform, updated_at) {
+    let userData = await userDAO.findUserByEmail(decodedToken.data.email)
 
     if (userData.length) {
         await taskQueue.publish(
@@ -273,6 +279,20 @@ async function verifyUserByAppleSubOrEmail(decodedToken, code, platform, updated
     }
 }
 
+async function skipHiddenEmailVerification(decodedToken, refresh_token, platform, updated_at) {
+    const userData = await userDAO.findUserByAppleSub(decodedToken.data.sub)
+
+    if (userData.length) {
+        return {
+            message: "Logged in successfully",
+            created: false,
+            data: userData
+        }
+    }
+
+    return signInWithAppleEmail(decodedToken, refresh_token, platform, updated_at)
+}
+
 async function verifyUserByAppleSub(decodedToken, email) {
     let userData = await userDAO.findUserByAppleSub(decodedToken.data.sub)
 
@@ -302,7 +322,7 @@ async function verifyUserByAppleSub(decodedToken, email) {
 
 }
 
-async function verifyUserByEmailAndCode(email, verCode, decodedToken, code, platform, updated_at) {
+async function verifyUserByEmailAndCode(email, verCode, decodedToken, refresh_token, platform, updated_at) {
     let userData = []
 
     userData = await userDAO.findUserByEmailAndCode(email, verCode)
@@ -310,9 +330,6 @@ async function verifyUserByEmailAndCode(email, verCode, decodedToken, code, plat
     if (!userData.length) {
         throw AppError.conflict("Verification code has expired or it's invalid.")
     }
-
-    const result = await ApiGateway.appleAuth.exchangeAppleCode(code, platform)
-    const refresh_token = result.refresh_token
 
     userData = await userDAO.findUserByEmail(email)
 
@@ -466,6 +483,7 @@ export default {
     verifyUserByGoogleSubOrEmail: verifyUserByGoogleSubOrEmail,
     verifyUserByAppleSubOrEmail: verifyUserByAppleSubOrEmail,
     verifyUserByAppleSub: verifyUserByAppleSub,
+    skipHiddenEmailVerification: skipHiddenEmailVerification,
     resetCodeForHiddenEmail: resetCodeForHiddenEmail,
     extractUserInfoFromAppleToken: extractUserInfoFromAppleToken,
     resetCode: resetCode,

@@ -109,6 +109,43 @@ function VerifyEmailPage() {
         }
     }
 
+    const skipVerification = () => {
+        setEmailInvalid(false)
+        setValidationError("")
+        setIsLoaded(false)
+
+        axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/auth/hiddenEmailSkip/${uuid}`, {}, {
+            withCredentials: true
+        })
+        .then(data => {
+            window.gtag?.("event", data.data.data?.created ? "sign_up" : "login", { method: "apple" })
+            return navigate("/dashboard/profile")
+        })
+        .catch(error => {
+            setIsLoaded(true)
+
+            if (axios.isCancel?.(error) || error.name === "CanceledError") return
+
+            if (error.response) {
+                const message = requestErrorMessage(error)
+                if (message) {
+                    setError(message)
+                    setIsError(true)
+                }
+
+                setValidationError(requestErrorMessage(error))
+            } else if (error.request) {
+                setError(requestErrorMessage(error))
+                setIsError(true)
+            } else {
+                if (process.env.REACT_APP_NODE_ENV === "development") {
+                    setError(requestErrorMessage(error))
+                    setIsError(true)
+                }
+            }
+        })
+    }
+
     const authMe = async (controller = {}) => {
         axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/authMe`, {
                 signal: controller.signal,
@@ -210,7 +247,7 @@ function VerifyEmailPage() {
                                         <p className="validation-error-message">{validationError}</p>
                                     ) : (
                                         <p className="verifyEmail-info-message">
-                                            Provide us your email in order to approve it.
+                                            You chose to hide your email from us. Enter your email and we will send you a code to confirm it. If you already have an account with us, use its email so that Apple is linked to it.
                                         </p>
                                     ) }
                                     <div className="verifyEmail-inputs">
@@ -221,6 +258,14 @@ function VerifyEmailPage() {
                                     <div className="verifyEmail-controlls">
                                         <button onClick={sendEmail}>
                                             Send
+                                        </button>
+                                    </div>
+                                    <div className="verifyEmail-skip">
+                                        <p>
+                                            Or keep your email hidden. Your account will use the private address Apple created for you, which ends with @privaterelay.appleid.com. Apple forwards our emails sent to that address to your real inbox. You will see this address in your profile.
+                                        </p>
+                                        <button onClick={skipVerification}>
+                                            Keep my email hidden
                                         </button>
                                     </div>
                                 </>

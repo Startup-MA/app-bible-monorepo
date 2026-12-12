@@ -146,7 +146,19 @@ sequenceDiagram
 
 ### Apple with a hidden email
 
-The user chose "Hide My Email", so the API asks for a real email and proves it with a code. The `uuid` from `/api/auth/apple` is valid for 15 minutes. The device type is remembered from that first call, so these steps do not send `device`.
+The user chose "Hide My Email". The app offers two choices: confirm a real email with a code, or keep the email hidden. The `uuid` from `/api/auth/apple` is valid for 15 minutes and works once. The device type is remembered from that first call, so these steps do not send `device`.
+
+#### Keep the email hidden
+
+```
+POST /api/auth/hiddenEmailSkip/{uuid}
+```
+
+No body. The response is the token block plus `data.created`. The account email becomes the relay address Apple sent (it ends with `@privaterelay.appleid.com`), and the profile shows that address. If an account with that address already exists, the Apple ID is linked to it. Later Apple sign-ins with the same Apple ID go straight in, without the hidden email steps.
+
+Tell the user that an existing account with a real email is not linked this way. To link one, they confirm that email with a code instead.
+
+#### Confirm a real email
 
 ```mermaid
 sequenceDiagram

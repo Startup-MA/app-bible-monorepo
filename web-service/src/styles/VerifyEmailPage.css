@@ -98,6 +98,42 @@
     color: black;
 }
 
+.verifyEmail-skip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    border-top: 1px solid #9E9E9E;
+    padding-top: 1.5em;
+}
+
+.verifyEmail-skip p {
+    margin-top: 0;
+    text-align: center;
+    color: #868686;
+}
+
+.verifyEmail-skip button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 55px;
+    border: 1px solid black;
+    border-radius: 10px;
+    background-color: transparent;
+    color: black;
+    font-size: 1.1em;
+  	font-family: 'Inria Serif', serif;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+.verifyEmail-skip button:active {
+    background-color: black;
+    color: white;
+}
+
 .verifyEmail-form-result {
     color: #868686;
     text-align: center;
