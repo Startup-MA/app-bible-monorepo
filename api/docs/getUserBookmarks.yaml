@@ -79,6 +79,11 @@ paths:
                               type: string
                               maxLength: 100
                               example: kjv
+                            color:
+                              type: string
+                              nullable: true
+                              example: "69,69,132,1"
+                              description: One of the highlight color codes. null for bookmarks saved before colors were added.
         400:
           description: Validation for the given input did not passed (Unprocessible format of the entity).
           content:

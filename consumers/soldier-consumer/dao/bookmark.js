@@ -7,7 +7,8 @@ async function syncBookmarks(bookmarks, id_user) {
         verses_combinations: [],
         dates: [],
         uuids: [],
-        bible_codes: []
+        bible_codes: [],
+        colors: []
     }
 
     if (bookmarks["created"]) {
@@ -18,6 +19,7 @@ async function syncBookmarks(bookmarks, id_user) {
             created.dates.push(bookmark.date)
             created.uuids.push(bookmark.uuid)
             created.bible_codes.push(bookmark.bible_code)
+            created.colors.push(bookmark.color)
         }
     }
     
@@ -33,7 +35,8 @@ async function syncBookmarks(bookmarks, id_user) {
                         date,
                         entity_uuid,
                         id_user,
-                        bible_code
+                        bible_code,
+                        color
                     ) SELECT * FROM UNNEST(
                         $1::varchar[],
                         $2::int[],
@@ -41,8 +44,9 @@ async function syncBookmarks(bookmarks, id_user) {
                         $4::date[],
                         $5::uuid[],
                         $6::int[],
-                        $7::varchar[]
-                    ) AS temp(book, chapter, verses_combination, date, uuid, id_user, bible_code)
+                        $7::varchar[],
+                        $8::varchar[]
+                    ) AS temp(book, chapter, verses_combination, date, uuid, id_user, bible_code, color)
                     WHERE EXISTS (
                         SELECT 1 FROM bible_text_versions
                         WHERE bible_text_versions.bible_code = temp.bible_code 
@@ -56,7 +60,8 @@ async function syncBookmarks(bookmarks, id_user) {
                     created.dates,
                     created.uuids,
                     Array(created.uuids.length).fill(id_user),
-                    created.bible_codes
+                    created.bible_codes,
+                    created.colors
                 ]
             )
         }

@@ -47,11 +47,27 @@ paths:
                         maxLength: 100
                         example: kjv
                         description: Bible version code from /api/sys/getAllBibleTextVersions
+                      color:
+                        type: string
+                        enum:
+                          - "69,69,132,1"
+                          - "137,38,59,1"
+                          - "92,81,113,1"
+                          - "26,77,89,1"
+                          - "161,134,26,1"
+                          - "106,102,163,0.78"
+                          - "72,48,117,0.78"
+                          - "223,41,53,0.78"
+                          - "243,66,19,0.78"
+                          - "255,164,0,0.78"
+                        example: "69,69,132,1"
+                        description: Bookmark color. The same color codes as highlights. It is set once when the bookmark is created and cannot be changed later.
                     required:
                       - verses_combination
                       - date
                       - uuid
                       - bible_code
+                      - color
                 deleted:
                   type: array
                   minItems: 1
@@ -94,10 +110,10 @@ paths:
                         path:
                           type: string
                           description: Body field that did not passed the validation process.
-                          example: created,0,verses_combination,1
+                          example: created,0,color
                         message:
                           type: string
-                          example: Verse must match the correct pattern (X or X-Y)
+                          example: color must be one of the allowed colors
         401:
           description: The access token is missing, invalid, or expired, or the mobile login was ended. The message is "Access forbidden". A website session cookie gets "Only mobile session is allowed". After "Access forbidden", call POST /api/auth/refresh and retry once. If the refresh also returns 401, sign in again. "Signed in on another device" means a newer mobile sign-in on this account ended this login. Do not call refresh then. Show the sign-in screen with that reason.
           content:

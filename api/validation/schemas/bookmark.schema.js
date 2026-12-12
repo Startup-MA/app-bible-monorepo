@@ -1,5 +1,6 @@
 import Joi from "joi"
 import { bibleBooksNames } from "../assets/bibleBooksNames.js"
+import { highlightColors } from "../assets/highlightColors.js"
 
 export const id = Joi.number()
     .integer()
@@ -90,6 +91,15 @@ export const bible_code = Joi.string()
         "any.required": "bible_code is required"
     })
 
+const color = Joi.string()
+    .valid(...highlightColors)
+    .required()
+    .messages({
+        "string.base": "color must be a string",
+        "string.empty": "color cannot be empty",
+        "any.only": "color must be one of the allowed colors",
+        "any.required": "color is required"
+    })
 
 const createBookmarkSchema = Joi.object({
     book: Joi.string().valid(...bibleBooksNames),
@@ -97,7 +107,8 @@ const createBookmarkSchema = Joi.object({
     verses_combination: verses_combination,
     date: date,
     uuid: uuid,
-    bible_code: bible_code
+    bible_code: bible_code,
+    color: color
 })
 
 export const syncBookmarksSchema = Joi.object({

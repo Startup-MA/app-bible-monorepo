@@ -13,7 +13,8 @@ async function getUserBookmarksByUserIdAndStartId(id_user, start_id, number) {
             entity_uuid AS uuid,
             created_at,
             updated_at,
-            bible_code
+            bible_code,
+            color
             FROM bookmarks
             WHERE id_user = $1
             AND id_bookmark >= $2
